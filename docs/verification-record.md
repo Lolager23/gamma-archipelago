@@ -1691,3 +1691,28 @@ launch, server restart, save/session switch, private developer-panel modificatio
 or protected normal-game write was performed. Existing Mini check recovery is
 separate operational work; this PR changes no active server progress. Current-head
 Windows/Linux CI must be checked separately before treating the PR as validated.
+
+
+### Remaining discovery page - 28 November 2026
+
+Add a fourth internal PDA page with independently scrollable Artefact, Faction
+and Mutant columns. Generate display labels from the authoritative catalogue and
+derive remaining types from the existing canonical save ledger. Exclusions,
+disabled categories and selected named checks retain their configured meaning.
+Separate type counts from completed quota checks, including after quota saturation,
+manual confirmations and older-save rollback. Generic confirmations never invent
+type identities. Legacy named completions remain readable without a discovery set.
+
+Focused projection/UI/layout assertions passed 26 cases. Regressions cover all
+three groups, named/generic modes, exclusions, disabled and unbound views, quota
+completion, detached copies/save-state copies, stable ordering, long text,
+independent cached scroll positions, page visibility and native-row lifetime under
+mocked garbage collection. Affected verification and exact-head Windows/Linux
+results are recorded on the PR. Lua branch coverage is not measured. Native
+rendering/input acceptance and full release verification are **not run**.
+
+The native PDA entry module remains above the 250-line guideline to keep one
+CUIScriptWnd's child ownership, callbacks and refresh cache together. Discovery
+semantics stay in the small existing discovery module; the window adds no game
+state or networking owner. No installed files, current session, private developer
+panel, normal game, manifests, configuration digests or save schemas are changed.
