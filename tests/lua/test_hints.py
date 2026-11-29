@@ -100,6 +100,10 @@ def test_all_known_hints_are_in_chat_even_after_recent_messages_overflow(lua):
     lines = list(result.lines.values())
     assert "Known hints: 100" in lines[0] and "Known hint 0" in lines and "Known hint 99" in lines
     assert "Recent room chat" in lines and len(lines) == 134
+    lua.globals().game = lua.table(translate_string=lambda key: "Translated %d")
+    assert lua.globals().gamma_ap_hints.view(state, engine.now).lines[1] == "Translated 100"
+    lua.globals().game.translate_string = lambda key: key
+    assert "Known hints: 100" in lua.globals().gamma_ap_hints.view(state, engine.now).lines[1]
     engine.files[ROOT + "known_hints.txt"] = encode_known_hints(
         state.session_key, None, "a" * 16, 2, ()
     )

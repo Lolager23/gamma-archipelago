@@ -1,8 +1,8 @@
 -- Server-owned known hints are independent of bounded recent room chat.
 local function label(key, fallback)
     local id="gamma_ap_pda_"..key
-    local text=game.translate_string(id)
-    return text ~= id and text or fallback
+    local text=game and type(game.translate_string)=="function" and game.translate_string(id)
+    return type(text)=="string" and text ~= id and text or fallback
 end
 
 function request(state, item)
