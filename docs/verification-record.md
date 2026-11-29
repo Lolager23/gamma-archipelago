@@ -1,5 +1,20 @@
 # Verification record
 
+## Retired mutant defaults - 29 November 2026
+
+Exclude Borya, Bibliotekar and Rat in new APWorld, preset and generator defaults.
+Use the existing per-seed exclusions contract, preserving canonical IDs and
+legacy/explicit-empty configuration meaning. New all-types quotas select 22;
+old configurations still select 25. Native adapters already reject excluded
+observations and preserve older canonical observations under their saved config.
+
+Focused discovery/APWorld/preset regressions passed 31 tests. Tests cover named
+and generic selection, preview parity, over-ceiling rejection, independent preset
+defaults and unchanged missing/empty legacy configuration identity. Affected
+verification and exact-head Windows/Linux evidence are recorded on the PR.
+Native acceptance and full release verification are not run. No installation,
+save, developer-panel or protected normal-game file is changed by this PR.
+
 ## 27 November 2026 — suppress message replay on region changes
 
 Room cursors and first-entry/chat counters previously lived only in Lua locals.

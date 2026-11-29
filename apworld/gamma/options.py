@@ -13,6 +13,8 @@ from Options import (
     Toggle,
 )
 
+from gamma_archipelago.discovery import DEFAULT_EXCLUSIONS
+
 
 class RegionalProgression(DefaultOnToggle):
     """Five initial mutant types, two per supported new region and tiered story readiness."""
@@ -708,10 +710,13 @@ class ArtefactFillerTail(MutantFillerTail):
 
 
 class DiscoveryExclusions(OptionSet):
-    """Canonical catalogue tokens, such as faction:stalker or artefact:af_atom."""
+    """Excluded canonical types. Borya, Bibliotekar and Rat are excluded by default.
+
+    Custom modpacks may explicitly replace this list; existing seeds retain theirs.
+    """
 
     display_name = "Excluded discovery types"
-    default = frozenset()
+    default = frozenset(DEFAULT_EXCLUSIONS)
 
 
 class OptionalCheckPolicy(Choice):

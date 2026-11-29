@@ -121,5 +121,8 @@ S.T.A.L.K.E.R. GAMMA:
   - 6
   zone_unlock_travel: 0
   pda_tracker: 1
-  discovery_exclusions: []
+  discovery_exclusions:
+  - mutant:bibliotekar
+  - mutant:borya
+  - mutant:rat
   shared_faction_goodwill: 1
