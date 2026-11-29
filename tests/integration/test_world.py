@@ -106,7 +106,7 @@ def test_category_manifests_pools_and_reachability(maps, settlements, count):
 @pytest.mark.parametrize(
     "category,count",
     [
-        ("checks_mutant_first_kills", 25),
+        ("checks_mutant_first_kills", 22),
         ("checks_faction_first_kills", 13),
         ("checks_kill_milestones", 3),
         ("checks_artefacts", 40),
