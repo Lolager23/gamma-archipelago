@@ -99,3 +99,59 @@ point accounting, equip/use guards, backpack grant/reload, knife availability,
 condition boundaries and skipped-tier credit. Mocked engine tests establish adapter
 behaviour only. No installed files, current session or private panel are changed
 by this source work.
+
+
+## Optional detector and night-vision tier checks (29 November 2026)
+
+`checks_detector_tiers` and `checks_nvg_tiers` are independent APWorld and generator
+checkboxes. Both are enabled in fresh Living Legend, Full Story and Full Labs
+presets; they are off in the small presets and in the raw APWorld defaults.
+The generator previews the selected check counts and includes the toggles in YAML.
+
+| Option | Equipped-device checks | New location IDs |
+|---|---|---|
+| `checks_detector_tiers` | Echo, Bear, Grizzly/Veles, Svarog | 28052761–28052764 |
+| `checks_nvg_tiers` | NVG Generation 1, 2, 3 | 28052771–28052773 |
+
+Equip the item in its native detector slot (9) or torch/NVG slot (10). Carrying,
+buying or receiving a device alone does not complete a check. Any higher tier
+also completes enabled lower-tier checks, and the existing central saved check
+set retains that progress after switching devices or reloading. Known sections
+and native `DET_*` classes / `nv_effect` metadata identify the tiers; unrelated
+RF/anomaly detectors, ordinary headlamps and unknown effects do not qualify.
+A device must have valid positive native condition, but no 65% firearm repair
+threshold or tool permission is required. Native battery/activation rules remain
+GAMMA's responsibility; these are equip checks, not a charge or activation test.
+
+Placement and the PDA require Detector permission for detector checks and
+Utilities permission for NVG checks when that starting group is AP locked. These
+use a conservative Cordon crafting route, without an all-zones gate. They are
+excluded from the special guaranteed-opening reservation candidates; buying/crafting higher devices can still require ordinary
+GAMMA resources. Placement/PDA additionally require enabled Tools, General recipe
+and Crafting workshop permissions for crafted tiers: Bear and NVG 1 need Basic,
+Grizzly/Veles and NVG 2 need Advanced, Svarog and NVG 3 need Expert. Native equip
+observations still count devices bought/looted early without those craft permissions.
+The paced step calculator advances each category one tier per
+step. These options add checks, not new AP detector/NVG tier-use restrictions or
+new device-tier reward items. Existing binary detector/utilities permissions remain.
+
+The existing `Equipment Unlock: Utilities` reward (28051609) now grants the player
+headlamp `device_torch_dummy`, replacing the handheld `device_flashlight` baseline.
+The parent `device_torch` is a native base section and is not the player grant.
+The established per-receipt creation guard is retained. A previously completed
+receipt is not replayed or replaced; pending/future receipts use the new headlamp
+after the add-on update. Existing flashlights are not removed.
+
+Read-only baseline inspection covered the active DEV Wildkins DAO Svarog override,
+Anomaly `items_devices.ltx`, `item_device` detector/torch slots, and the effective
+Artefacts Reinvention crafting definitions and Grizzly inheritance. The explicit
+section/generation mapping matches the enabled Devices of Anomaly and Beef NVG
+setup. This is source evidence; native acceptance is **not run**, reserved for Owen.
+
+Both added settings are zero-default, omitted from old-compatible wire snapshots
+when off, and omitted from the digest at zero. Old configurations retain their
+check IDs and session identity. New enabled categories require a fresh seed and
+matching world, companion and add-on; an existing multiworld cannot gain network
+locations without regeneration. Published IDs are not recycled. No new saved
+state ledger or save-schema migration is introduced. No active session, private
+developer panel or game installation is changed by the source PR.

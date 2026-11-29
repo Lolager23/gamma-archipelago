@@ -60,6 +60,8 @@ LABELS = {
     "checks_armour_tiers": "Armour weight tiers",
     "checks_weapon_tiers": "Weapon classes",
     "checks_knife_tiers": "Knife tiers",
+    "checks_detector_tiers": "Artefact detector tiers",
+    "checks_nvg_tiers": "Night vision generations",
     "checks_kill_milestones": "Kill totals",
     "checks_side_task_milestones": "Side-task totals",
     "checks_story_milestones": "Story milestones",

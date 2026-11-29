@@ -174,7 +174,7 @@ activity_rules = {
     [28053001]={["any_regions"]={"k00_marsh","l01_escape","l02_garbage","l03_agroprom","k01_darkscape","l04_darkvalley","l05_bar","l06_rostok","l07_military","l08_yantar","l09_deadcity","l10_limansk","l10_radar","l10_red_forest","l11_hospital","l11_pripyat","l12_stancia","l12_stancia_2","l13_generators","zaton","jupiter","pripyat","k02_trucks_cemetery","y04_pole"},["all_regions"]={},["reliable"]=true},
     [28053002]={["any_regions"]={"k00_marsh","l01_escape","l02_garbage","l03_agroprom","k01_darkscape","l04_darkvalley","l05_bar","l06_rostok","l07_military","l08_yantar","l09_deadcity","l10_limansk","l10_radar","l10_red_forest","l11_hospital","l11_pripyat","l12_stancia","l12_stancia_2","l13_generators","zaton","jupiter","pripyat","k02_trucks_cemetery","y04_pole"},["all_regions"]={},["reliable"]=true},
 }
-activity_regions = {["checks_kill_milestones"]={"l01_escape","k00_marsh","l02_garbage"},["checks_side_task_milestones"]={"l01_escape"},["checks_rank_milestones"]={"l01_escape"},["checks_armour_tiers"]={"l01_escape"},["checks_weapon_tiers"]={"l01_escape"},["checks_knife_tiers"]={"l01_escape"},["checks_gear_upgrades"]={"l01_escape","l05_bar","l08_yantar"},["checks_faction_standing"]={"l01_escape","l05_bar"}}
+activity_regions = {["checks_kill_milestones"]={"l01_escape","k00_marsh","l02_garbage"},["checks_side_task_milestones"]={"l01_escape"},["checks_rank_milestones"]={"l01_escape"},["checks_armour_tiers"]={"l01_escape"},["checks_weapon_tiers"]={"l01_escape"},["checks_knife_tiers"]={"l01_escape"},["checks_gear_upgrades"]={"l01_escape","l05_bar","l08_yantar"},["checks_faction_standing"]={"l01_escape","l05_bar"},["checks_detector_tiers"]={"l01_escape"},["checks_nvg_tiers"]={"l01_escape"}}
 settlement_rules = {
     [28052103]={["faction"]="army",["label"]="Military",["item"]=28051307,["name"]="Faction Goodwill: army",["copies"]=5,["minimum"]=1001,["neutral"]=-999},
     [28052106]={["faction"]="army",["label"]="Military",["item"]=28051307,["name"]="Faction Goodwill: army",["copies"]=5,["minimum"]=1001,["neutral"]=-999},
@@ -185,6 +185,8 @@ settlement_rules = {
 }
 rank_goodwill_proxy = {["0"]=0,["3999"]=250,["5999"]=500,["9999"]=750,["15999"]=1000,["23999"]=1500,["34999"]=2000,["49999"]=3000}
 northern_equipment_regions = {"jupiter","zaton","l11_pripyat","pripyat","l11_hospital","l12_stancia","l12_stancia_2","l13_generators"}
+device_tiers = {["detector"]={["category"]="checks_detector_tiers",["group"]="detector",["slot"]=9,["sections"]={["detector_simple"]=1,["detector_advanced"]=2,["detector_elite"]=3,["detector_scientific"]=4,["detector_grizzly"]=3},["field"]="class",["values"]={["DET_SIMP"]=1,["DET_ADVA"]=2,["DET_ELIT"]=3,["DET_SCIE"]=4}},["nvg"]={["category"]="checks_nvg_tiers",["group"]="utilities",["slot"]=10,["sections"]={["device_torch_nv_1"]=1,["device_torch_nv_2"]=2,["device_torch_nv_3"]=3},["field"]="nv_effect",["values"]={["nightvision_1"]=1,["nightvision_2"]=2,["nightvision_3"]=3}}}
+device_locations = {["detector"]={["1"]=28052761,["2"]=28052762,["3"]=28052763,["4"]=28052764},["nvg"]={["1"]=28052771,["2"]=28052772,["3"]=28052773}}
 adaptive_ammunition = {["item_id"]=28051903,["max_types"]=32,["fallback"]={"ammo_9x18_fmj","ammo_9x18_pmm","ammo_9x18_ap"}}
 mutant_diversity = {["starting_region_slots"]=5,["additional_region_slots"]=2,["starting_region_overrides"]={["l01_escape"]=3}}
 filler_reward_items = {[28051920]=true,[28051921]=true,[28051922]=true,[28051923]=true,[28051924]=true,[28051925]=true,[28051926]=true,[28051927]=true,[28051928]=true,[28051929]=true,[28051930]=true,[28051931]=true,[28051932]=true,[28051933]=true,[28051934]=true,[28051935]=true,[28051936]=true}
@@ -655,7 +657,7 @@ gear_rewards = {
     [28051606] = {group="helmet", section="helm_respirator"},
     [28051607] = {group="backpack", section="equ_small_pack"},
     [28051608] = {group="tools", section="itm_basickit"},
-    [28051609] = {group="utilities", section="device_flashlight"},
+    [28051609] = {group="utilities", section="device_torch_dummy"},
 }
 permissions = {
     [28051501] = "living_legend",
@@ -1298,6 +1300,13 @@ location_ids = {
     28052752,
     28052753,
     28052754,
+    28052761,
+    28052762,
+    28052763,
+    28052764,
+    28052771,
+    28052772,
+    28052773,
 }
 rank_locations = {
     {id=28052801, name="novice", minimum=0},
@@ -2264,6 +2273,13 @@ location_categories = {
     [28052752] = "checks_weapon_tiers",
     [28052753] = "checks_weapon_tiers",
     [28052754] = "checks_weapon_tiers",
+    [28052761] = "checks_detector_tiers",
+    [28052762] = "checks_detector_tiers",
+    [28052763] = "checks_detector_tiers",
+    [28052764] = "checks_detector_tiers",
+    [28052771] = "checks_nvg_tiers",
+    [28052772] = "checks_nvg_tiers",
+    [28052773] = "checks_nvg_tiers",
 }
 settlements = {
     ["esc_smart_terrain_2_12"] = {id=28052101, level="l01_escape", radius=50},
@@ -2303,6 +2319,7 @@ config_limits = {
     ["basic_toolkits"] = 4000,
     ["checks_armour_tiers"] = 1,
     ["checks_artefacts"] = 1,
+    ["checks_detector_tiers"] = 1,
     ["checks_emissions"] = 1,
     ["checks_faction_first_kills"] = 1,
     ["checks_faction_standing"] = 1,
@@ -2312,6 +2329,7 @@ config_limits = {
     ["checks_maps"] = 1,
     ["checks_mortal_sin"] = 1,
     ["checks_mutant_first_kills"] = 1,
+    ["checks_nvg_tiers"] = 1,
     ["checks_operation_afterglow"] = 1,
     ["checks_psi_storms"] = 1,
     ["checks_quest_types"] = 1,
@@ -2777,6 +2795,13 @@ tracker_checks = {
     [28052752]={name="Use Firearm Repair Class: B",region="Menu",category="checks_weapon_tiers",key="grade_B",weapon_grade="B", quota="", minimum=0, price=0, quests={}},
     [28052753]={name="Use Firearm Repair Class: C",region="Menu",category="checks_weapon_tiers",key="grade_C",weapon_grade="C", quota="", minimum=0, price=0, quests={}},
     [28052754]={name="Use Firearm Repair Class: D",region="Menu",category="checks_weapon_tiers",key="grade_D",weapon_grade="D", quota="", minimum=0, price=0, quests={}},
+    [28052761]={name="Equip Detector Tier: Echo",region="Menu",category="checks_detector_tiers",key="1",weapon_grade="",device_craft_tier=0, quota="", minimum=0, price=0, quests={}},
+    [28052762]={name="Equip Detector Tier: Bear",region="Menu",category="checks_detector_tiers",key="2",weapon_grade="",device_craft_tier=1, quota="", minimum=0, price=0, quests={}},
+    [28052763]={name="Equip Detector Tier: Grizzly / Veles",region="Menu",category="checks_detector_tiers",key="3",weapon_grade="",device_craft_tier=2, quota="", minimum=0, price=0, quests={}},
+    [28052764]={name="Equip Detector Tier: Svarog",region="Menu",category="checks_detector_tiers",key="4",weapon_grade="",device_craft_tier=3, quota="", minimum=0, price=0, quests={}},
+    [28052771]={name="Equip NVG Tier: Generation 1",region="Menu",category="checks_nvg_tiers",key="1",weapon_grade="",device_craft_tier=1, quota="", minimum=0, price=0, quests={}},
+    [28052772]={name="Equip NVG Tier: Generation 2",region="Menu",category="checks_nvg_tiers",key="2",weapon_grade="",device_craft_tier=2, quota="", minimum=0, price=0, quests={}},
+    [28052773]={name="Equip NVG Tier: Generation 3",region="Menu",category="checks_nvg_tiers",key="3",weapon_grade="",device_craft_tier=3, quota="", minimum=0, price=0, quests={}},
 }
 tracker_regions = {
     ["k00_marsh"]="Great Swamps",
@@ -3459,9 +3484,11 @@ config_defaults = {
     ["artefact_rewards"]=0,
     ["basic_loot_stashes"]=0,
     ["basic_toolkits"]=0,
+    ["checks_detector_tiers"]=0,
     ["checks_emissions"]=0,
     ["checks_faction_standing"]=0,
     ["checks_mortal_sin"]=0,
+    ["checks_nvg_tiers"]=0,
     ["checks_operation_afterglow"]=0,
     ["checks_psi_storms"]=0,
     ["checks_shop_purchases"]=0,

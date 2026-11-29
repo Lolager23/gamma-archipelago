@@ -25,6 +25,8 @@ def tracker_lines(catalogue: dict[str, Any]) -> list[str]:
                 ("weapon_grade", "weapon_grade", ""),
             )
         )
+        if "device_craft_tier" in row:
+            fields += f",device_craft_tier={row['device_craft_tier']}"
         quota = quoted(row.get("quota_group", ""))
         minimum = row.get("minimum", 0)
         lines.append(

@@ -865,7 +865,7 @@
       "category": "rewards_starting_gear_unlocks",
       "permission": "gear_utilities",
       "group": "utilities",
-      "baseline": "device_flashlight"
+      "baseline": "device_torch_dummy"
     },
     {
       "id": 28051701,
@@ -9209,6 +9209,62 @@
       "readiness": {
         "tools": 3
       }
+    },
+    {
+      "id": 28052761,
+      "name": "Equip Detector Tier: Echo",
+      "category": "checks_detector_tiers",
+      "level": "Menu",
+      "key": "1",
+      "device_craft_tier": 0
+    },
+    {
+      "id": 28052762,
+      "name": "Equip Detector Tier: Bear",
+      "category": "checks_detector_tiers",
+      "level": "Menu",
+      "key": "2",
+      "device_craft_tier": 1
+    },
+    {
+      "id": 28052763,
+      "name": "Equip Detector Tier: Grizzly / Veles",
+      "category": "checks_detector_tiers",
+      "level": "Menu",
+      "key": "3",
+      "device_craft_tier": 2
+    },
+    {
+      "id": 28052764,
+      "name": "Equip Detector Tier: Svarog",
+      "category": "checks_detector_tiers",
+      "level": "Menu",
+      "key": "4",
+      "device_craft_tier": 3
+    },
+    {
+      "id": 28052771,
+      "name": "Equip NVG Tier: Generation 1",
+      "category": "checks_nvg_tiers",
+      "level": "Menu",
+      "key": "1",
+      "device_craft_tier": 1
+    },
+    {
+      "id": 28052772,
+      "name": "Equip NVG Tier: Generation 2",
+      "category": "checks_nvg_tiers",
+      "level": "Menu",
+      "key": "2",
+      "device_craft_tier": 2
+    },
+    {
+      "id": 28052773,
+      "name": "Equip NVG Tier: Generation 3",
+      "category": "checks_nvg_tiers",
+      "level": "Menu",
+      "key": "3",
+      "device_craft_tier": 3
     }
   ],
   "content_inventory": {
@@ -9963,6 +10019,12 @@
     "checks_faction_standing": [
       "l01_escape",
       "l05_bar"
+    ],
+    "checks_detector_tiers": [
+      "l01_escape"
+    ],
+    "checks_nvg_tiers": [
+      "l01_escape"
     ]
   },
   "story_goal_checks": {
@@ -10275,5 +10337,42 @@
       "ammo_9x18_pmm",
       "ammo_9x18_ap"
     ]
+  },
+  "device_tiers": {
+    "detector": {
+      "category": "checks_detector_tiers",
+      "group": "detector",
+      "slot": 9,
+      "sections": {
+        "detector_simple": 1,
+        "detector_advanced": 2,
+        "detector_elite": 3,
+        "detector_scientific": 4,
+        "detector_grizzly": 3
+      },
+      "field": "class",
+      "values": {
+        "DET_SIMP": 1,
+        "DET_ADVA": 2,
+        "DET_ELIT": 3,
+        "DET_SCIE": 4
+      }
+    },
+    "nvg": {
+      "category": "checks_nvg_tiers",
+      "group": "utilities",
+      "slot": 10,
+      "sections": {
+        "device_torch_nv_1": 1,
+        "device_torch_nv_2": 2,
+        "device_torch_nv_3": 3
+      },
+      "field": "nv_effect",
+      "values": {
+        "nightvision_1": 1,
+        "nightvision_2": 2,
+        "nightvision_3": 3
+      }
+    }
   }
 }

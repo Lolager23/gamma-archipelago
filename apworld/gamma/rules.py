@@ -78,6 +78,7 @@ def apply_access_rules(world: "GammaWorld", catalog: dict[str, Any]) -> None:
                 }
         category = definition["category"]
         required = []
+        device_tools = definition.get("device_craft_tier", 0)
         if category in {"checks_artefacts"}:
             required.append("detector")
             if melter_check(world.configuration, definition) and not tool_permissions_enabled(
@@ -90,13 +91,17 @@ def apply_access_rules(world: "GammaWorld", catalog: dict[str, Any]) -> None:
             "checks_story_milestones",
         }:
             required.append("pda")
+        if category == "checks_detector_tiers":
+            required.append("detector")
+        if category == "checks_nvg_tiers":
+            required.append("utilities")
         if category == "checks_armour_tiers":
             required.append("outfit")
         if category == "checks_weapon_tiers":
             required.append("firearms")
         if category == "checks_knife_tiers":
             required.append("melee")
-        if category == "checks_gear_upgrades":
+        if category == "checks_gear_upgrades" or device_tools:
             required.append("tools")
         names = [
             "Equipment Unlock: " + ("PDA" if group == "pda" else group.title())
@@ -127,6 +132,13 @@ def apply_access_rules(world: "GammaWorld", catalog: dict[str, Any]) -> None:
             and "rewards_workshop_access" in world.configuration.rewards
         ):
             names.append("Workshop Access: Upgrades")
+        if device_tools:
+            if "rewards_progressive_tools" in world.configuration.rewards:
+                tool_tier = max(tool_tier, device_tools)
+            if "rewards_recipe_access" in world.configuration.rewards:
+                names.append("Recipe Access: General")
+            if "rewards_workshop_access" in world.configuration.rewards:
+                names.append("Workshop Access: Crafting")
         previous = location.access_rule
         regional = regional_requirement(definition, world.configuration)
         settlement = requirement(world.configuration, location.address)

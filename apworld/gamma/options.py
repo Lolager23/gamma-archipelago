@@ -308,6 +308,18 @@ class ChecksKnifeTiers(Toggle):
     display_name = "Checks: Knife Tiers"
 
 
+class ChecksDetectorTiers(Toggle):
+    """Equip Echo, Bear, Grizzly/Veles and Svarog; higher tiers credit lower tiers."""
+
+    display_name = "Checks: Artefact Detector Tiers"
+
+
+class ChecksNvgTiers(Toggle):
+    """Equip NVG generations 1, 2 and 3; higher generations credit lower ones."""
+
+    display_name = "Checks: Night Vision Tiers"
+
+
 class ChecksKillMilestones(Toggle):
     """Enable kill milestones checks."""
 
@@ -812,6 +824,8 @@ class GammaOptions(PerGameCommonOptions):
     checks_armour_tiers: ChecksArmourTiers
     checks_weapon_tiers: ChecksWeaponTiers
     checks_knife_tiers: ChecksKnifeTiers
+    checks_detector_tiers: ChecksDetectorTiers
+    checks_nvg_tiers: ChecksNvgTiers
     checks_kill_milestones: ChecksKillMilestones
     checks_side_task_milestones: ChecksSideTaskMilestones
     checks_story_milestones: ChecksStoryMilestones
