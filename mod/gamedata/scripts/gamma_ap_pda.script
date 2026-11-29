@@ -83,20 +83,25 @@ function ap_tracker_window:send_chat()
     self:refresh()
 end
 
-function ap_tracker_window:OnMouse(x,y,event)
-    if event == ui_events.WINDOW_RBUTTON_DOWN and self.checks_page:IsShown() then
-        local cursor = GetCursorPosition()
-        for _,name in ipairs({"region","status"}) do
-            local button,rect = self.buttons[name],Frect():set(0,0,0,0)
-            button:GetAbsoluteRect(rect)
-            if button:IsEnabled() and cursor.x >= rect.x1 and cursor.x <= rect.x2
-                and cursor.y >= rect.y1 and cursor.y <= rect.y2 then
-                self:change(name,-1)
-                return true
-            end
+-- May 2026 GAMMA has no Lua OnMouse virtual. The actor key callback runs
+-- before native PDA mouse routing and also works when newer engines consume it.
+function on_key_press(key)
+    if key ~= DIK_keys.MOUSE_2 or not singleton then return false end
+    local menu = ActorMenu.get_pda_menu()
+    if not menu:IsShown() or not menu:IsEnabled() or menu:GetActiveSection() ~= "eptArchipelago"
+        or not singleton:IsShown() or not singleton:IsEnabled()
+        or not singleton.checks_page:IsShown() then return false end
+    local cursor = GetCursorPosition()
+    for _,name in ipairs({"region","status"}) do
+        local button,rect = singleton.buttons[name],Frect():set(0,0,0,0)
+        button:GetAbsoluteRect(rect)
+        if button:IsShown() and button:IsEnabled() and cursor.x >= rect.x1 and cursor.x <= rect.x2
+            and cursor.y >= rect.y1 and cursor.y <= rect.y2 then
+            singleton:change(name,-1)
+            return true
         end
     end
-    return CUIScriptWnd.OnMouse(self,x,y,event)
+    return false
 end
 
 function ap_tracker_window:change(action,direction)
@@ -293,4 +298,5 @@ end
 function on_game_start()
     singleton = nil
     RegisterScriptCallback("on_game_load",install)
+    RegisterScriptCallback("on_key_press",on_key_press)
 end

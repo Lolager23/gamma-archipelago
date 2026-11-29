@@ -10,10 +10,28 @@ share a rectangle but only the active one is shown.
 
 Checks opens with the **Available** filter. Region and status have visible labels
 and an instruction: left-click cycles forward, right-click cycles backward,
-wrapping at either end. Right-click is handled through the native script window's
-`OnMouse` override and absolute cursor/rectangle hit tests. A button-click callback
-alone cannot handle it: native `CUIButton` only emits its click event for the left
-button. Other mouse input retains the native delegate.
+wrapping at either end. Right-click uses the native actor `on_key_press` callback
+for `DIK_keys.MOUSE_2`, with absolute cursor/button rectangle hit tests. It acts
+only while the native PDA and AP Checks page are visible/enabled and the AP tab
+is selected. Hidden/disabled filter buttons and clicks outside them do nothing.
+Only press is registered, so release/hold cannot cycle again. There is no
+`OnMouse` override, preventing duplicate handling on newer engines.
+
+The original handler assumed the newer Lua `CUIScriptWnd.OnMouse` virtual. The
+Dev log identifies Modded Exes MT-TEST 2026.05.15; the upstream source preceding
+that date has no Lua mouse virtual/export. Directly calling the method in the
+old mock hid this mismatch. Native button clicks still handle left-click as
+before; neither the AP state nor other tabs' native input is replaced.
+
+Primary references: [older Lua virtual wrapper](https://github.com/themrdemonized/xray-monolith/blob/d369db0ce75b8101c8d0fe1b2fa7a84b04910a35/src/xrGame/ui/uiscriptwnd_script.h),
+[older UI exports](https://github.com/themrdemonized/xray-monolith/blob/d369db0ce75b8101c8d0fe1b2fa7a84b04910a35/src/xrGame/ui/uiscriptwnd_script2.cpp),
+and [actor key callback before UI routing](https://github.com/themrdemonized/xray-monolith/blob/d369db0ce75b8101c8d0fe1b2fa7a84b04910a35/src/xrGame/Level_input.cpp).
+These sources explain compatibility; they do not establish an exact binary/source
+match. Installed `bind_stalker`/`bind_stalker_ext` forward the actor key callback,
+and the base PDA documents `ActorMenu.get_pda_menu():GetActiveSection()`.
+Regression tests now dispatch the registered callback with no native Lua mouse
+export, including wraparound and inactive/hidden/disabled UI cases. Native
+right-click acceptance remains **not run**, reserved for Owen.
 
 The full-width native list shows four checks per page. Each measured row has a
 text status, region and check name; status colours are supplementary. Clicking a
