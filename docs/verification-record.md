@@ -1,5 +1,23 @@
 # Verification record
 
+## Call North calibrated-device logic - 29 November 2026
+
+Require calibrated psi protection for Call North and Breakthrough in the AP
+placement graph and the generated native tracker projection. Preserve normal
+Sakharov acquisition when AP progression stash rewards are disabled, including
+story-enabled pilot configurations without regional/quest-zone logic.
+
+Focused regional-story assertions passed 26 tests. New regressions supply all
+other items and Yantar access while withholding the helmet reward, then verify
+that both checks reject access and self-placement until the Cordon claim event
+becomes possible. Two filled Living Legend seeds remain beatable and their helmet
+placements are reachable without that same reward. Native tests exercise blocked,
+available and already-completed PDA rows. The actual task observer is unchanged.
+Affected verification and exact-head Windows/Linux evidence are recorded on the
+PR; Lua branch coverage is not measured. Native acceptance and full release
+verification are not run. Current Owen/Mini placements/progress and all installed
+files, including the private developer panel and normal game, are unchanged.
+
 ## 27 November 2026 — suppress message replay on region changes
 
 Room cursors and first-entry/chat counters previously lived only in Lua locals.

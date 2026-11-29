@@ -44,6 +44,9 @@ end
 
 local function blocked(state, row, regions, psi, id)
     local config = options(state)
+    if row.requires_calibrated_psi and psi ~= true then
+        return "Usable calibrated psi protection required"
+    end
     local class_problem=gamma_ap_equipment_classes.check_reason(state,row)
     if class_problem then return class_problem end
     if row.region ~= "Menu" and not regions[row.region] then

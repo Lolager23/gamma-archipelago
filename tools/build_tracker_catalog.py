@@ -27,9 +27,10 @@ def tracker_lines(catalogue: dict[str, Any]) -> list[str]:
         )
         quota = quoted(row.get("quota_group", ""))
         minimum = row.get("minimum", 0)
+        psi = ",requires_calibrated_psi=true" if row.get("requires_calibrated_psi") else ""
         lines.append(
             f"    [{row['id']}]={{{fields}, quota={quota}, minimum={minimum},"
-            f" price={row.get('price', 0)}, quests={{{permissions}}}}},"
+            f" price={row.get('price', 0)}, quests={{{permissions}}}{psi}}},"
         )
     lines.extend(["}", "tracker_regions = {"])
     lines.extend(f"    [{quoted(row['id'])}]={quoted(row['name'])}," for row in catalogue["levels"])

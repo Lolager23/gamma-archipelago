@@ -5746,7 +5746,8 @@
         "reliable": true,
         "combat": false
       },
-      "story_arc": "living_legend"
+      "story_arc": "living_legend",
+      "requires_calibrated_psi": true
     },
     {
       "id": 28052606,
@@ -5772,7 +5773,8 @@
         "reliable": true,
         "combat": true
       },
-      "story_arc": "living_legend"
+      "story_arc": "living_legend",
+      "requires_calibrated_psi": true
     },
     {
       "id": 28052607,
