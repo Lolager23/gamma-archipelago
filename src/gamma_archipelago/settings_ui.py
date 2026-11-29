@@ -4,6 +4,7 @@ from .expansion_settings import EXPANSION_LIMITS
 from .reward_quantities import DEFAULT_COUNTS
 
 CHOICES = {
+    "combined_story_checks": ["Legacy two-check manifest", "One Barkeep-or-Aslan story check"],
     "shared_faction_goodwill": [
         "Legacy faction-specific goodwill",
         "Twelve all-faction goodwill rewards",

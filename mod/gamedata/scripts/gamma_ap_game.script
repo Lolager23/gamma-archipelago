@@ -174,6 +174,7 @@ function actor_on_update()
     if not zone_valid then report_error(zone_reason); return end
     gamma_ap_combat.configure(state.combat, configuration)
     gamma_ap_tasks.configure(state.tasks, configuration)
+    gamma_ap_tasks.reconcile(state)
     local ranked, rank_error = gamma_ap_rank.poll(state, configuration)
     if not ranked then report_error(rank_error); return end
     gamma_ap_state.merge_confirmed(state, confirmed)

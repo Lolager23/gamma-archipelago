@@ -173,8 +173,9 @@ def generate_catalogues() -> None:
         if loc["category"] == "checks_quest_types"
     )
     lines.extend(["}", "story_task_locations = {"])
+    combined = {group["combined_id"] for group in catalogue["story_check_groups"]}
     for loc in catalogue["locations"]:
-        for task_id in loc.get("tasks", []):
+        for task_id in loc.get("tasks", []) if loc["id"] not in combined else []:
             lines.append(f'    ["{task_id}"] = {loc["id"]},')
     lines.append("}")
     milestone = catalogue["milestones"]["checks_side_task_milestones"]

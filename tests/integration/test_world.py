@@ -152,7 +152,7 @@ def test_single_threshold_seed_has_one_reward_without_pool_overflow():
     "category,count",
     [
         ("checks_quest_types", 13),
-        ("checks_story_milestones", 21),
+        ("checks_story_milestones", 20),
         ("checks_side_task_milestones", 3),
     ],
 )

@@ -157,6 +157,10 @@ progression or replace the native modifier system.
 regions and cumulative story routes to both the AP world and PDA. Distinct quotas
 count supported non-excluded source types; uncertain sources and excess quotas
 remain optional filler checks and are excluded before progression budgeting.
+Alternative native story tasks share a catalogue group: fresh worlds select one
+combined location, while older configurations retain both published IDs. The
+existing task observation map in the central save supports legacy backfill;
+neither server-confirmed checks nor the grouping creates native quest completion.
 
 [Quest-restricted travel](quest-zone-logic.md) shares catalogue-backed northern
 gates between the world and PDA. Local AP shutdown events model achievable native

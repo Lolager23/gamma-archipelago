@@ -95,9 +95,15 @@ def catalogue() -> dict[str, Any]:
 def metadata() -> dict[str, object]:
     data = catalogue()
     check_counts = Counter(row["category"] for row in data["locations"] if "quota_group" not in row)
+    legacy_story_ids = {
+        identity for group in data["story_check_groups"] for identity in group["legacy_ids"]
+    }
     for arc in ("living_legend", "mortal_sin", "operation_afterglow"):
         key = "checks_story_milestones" if arc == "living_legend" else "checks_" + arc
-        check_counts[key] = sum(row.get("story_arc") == arc for row in data["locations"])
+        check_counts[key] = sum(
+            row.get("story_arc") == arc and row["id"] not in legacy_story_ids
+            for row in data["locations"]
+        )
     check_counts.update({"checks_kill_milestones": 4, "checks_side_task_milestones": 4})
     reward_counts = Counter(row.get("category") for row in data["items"])
     return {

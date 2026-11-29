@@ -89,7 +89,9 @@ def regional_requirement(
         return RegionalRequirement(
             sources, min(minimum, len(sources)), (), minimum <= len(sources), start
         )
-    logic = definition.get("logic")
+    logic = (
+        definition.get("combined_logic") if configuration.option("combined_story_checks") else None
+    ) or definition.get("logic")
     if logic is not None:
         regions = tuple(logic["any_regions"])
         return RegionalRequirement(

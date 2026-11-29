@@ -55,7 +55,10 @@ def configured_location_ids(configuration: "SeedConfiguration") -> frozenset[int
         raise ValueError("Extra artefacts require a 40-type base, melter and sufficient ceiling")
     ids = set(
         enabled_location_ids(
-            configuration.checks, configuration.kill_milestones, configuration.side_task_milestones
+            configuration.checks,
+            configuration.kill_milestones,
+            configuration.side_task_milestones,
+            bool(configuration.option("combined_story_checks")),
         )
     )
     excluded = set(configuration.discovery_exclusions)

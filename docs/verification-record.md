@@ -1691,3 +1691,40 @@ launch, server restart, save/session switch, private developer-panel modificatio
 or protected normal-game write was performed. Existing Mini check recovery is
 separate operational work; this PR changes no active server progress. Current-head
 Windows/Linux CI must be checked separately before treating the PR as validated.
+
+### Combine alternative Living Legend branches - 29 November 2026
+
+Fresh worlds use one Following the Trail (Barkeep or Aslan) location, 28052680.
+Either completed native task qualifies. The combined Free Stalker route and
+subsequent Living Legend checks no longer inherit the alternate branch's Dead
+City requirement. All other regional, equipment and quest gates are retained.
+Legacy configurations keep both published IDs, names, manifests, digests and
+placements; either native task supplies both entries. Saved native observations
+backfill their partner on a validated update, without granting native story flags
+or interpreting server confirmations as story completion.
+
+The native task reproducer failed on the previous adapter in both configuration
+modes and passed on the replacement. New tests exercise both tasks/modes, failed
+and cancelled tasks, deduplication, save/reload, disabled/refused states, exact
+world/generator/client manifests and Python/Lua route agreement. Two filled AP
+worlds are beatable; the combined route and Living Legend finish remain reachable
+without the Dead City key. Actual archived two-player configurations retained
+their exact digests and manifests under the updated decoder.
+
+The normal affected verifier ran against `origin/main` using a separate AP
+runtime: lint, formatting, typing, Node checks, catalogue generation, reproducible
+packages and archive loading completed. Its covered pass ran 2,667 cases: 2,665
+passed and two obsolete manifest assertions failed. Only those test expectations
+were corrected; the complete affected world/preset files then passed 39 tests.
+No runtime source changed after the covered pass. Follow-up static checks and
+independent Python coverage gates passed: every changed runtime module measured
+100% lines and branches. Changed Lua activity, game, state and task modules
+measured 100% executable lines; Lua branch coverage is not measured. The separate
+untraced real AP server boundary passed all 19 tests. The original verifier's
+nonzero result is retained alongside these focused follow-up results, rather than
+claiming that invocation passed. Current-head Windows/Linux CI is recorded on
+the PR separately. Full release sweeps and native acceptance are not run.
+
+No game launch, deployment, native save edit, private developer-panel change or
+protected normal-game write was performed. Separately requested live check
+releases use backed-up server recovery and do not form part of this source PR.
