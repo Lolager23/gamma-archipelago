@@ -1,4 +1,4 @@
-from gamma_archipelago.room_feed import RoomMessage, encode_feed
+from gamma_archipelago.room_feed import RoomMessage, encode_feed, encode_known_hints
 
 from .test_communication import ROOT, setup, tick
 from .test_game_adapter import saved_state
@@ -79,6 +79,37 @@ def test_hint_tab_submits_item_and_refresh_requests_with_scrollable_replies(lua)
     window.refresh(window)
     assert not window.hints_page.IsShown(window.hints_page)
     assert not window.buttons.request_hint.IsEnabled(window.buttons.request_hint)
+
+
+def test_all_known_hints_are_in_chat_even_after_recent_messages_overflow(lua):
+    game, engine, _ = setup(lua)
+    tick(game, engine)
+    state = saved_state(lua, game).gamma_archipelago_v1
+    hints = tuple(RoomMessage(i + 1, f"Known hint {i}") for i in range(100))
+    engine.files[ROOT + "known_hints.txt"] = encode_known_hints(
+        state.session_key, None, "a" * 16, 1, hints
+    )
+    engine.files[ROOT + "room_feed.txt"] = encode_feed(
+        state.session_key,
+        None,
+        "a" * 16,
+        1,
+        tuple(RoomMessage(i + 1, f"Chat {i}") for i in range(64)),
+    )
+    result = lua.globals().gamma_ap_hints.view(state, engine.now)
+    lines = list(result.lines.values())
+    assert "Known hints: 100" in lines[0] and "Known hint 0" in lines and "Known hint 99" in lines
+    assert "Recent room chat" in lines and len(lines) == 134
+    engine.files[ROOT + "known_hints.txt"] = encode_known_hints(
+        state.session_key, None, "a" * 16, 2, ()
+    )
+    assert "No known hints yet." in list(
+        lua.globals().gamma_ap_hints.view(state, engine.now).lines.values()
+    )
+    engine.files[ROOT + "known_hints.txt"] = "partial"
+    assert "room feed" in lua.globals().gamma_ap_hints.view(state, engine.now).lines[1]
+    engine.files[ROOT + "known_hints.txt"] = encode_known_hints("f" * 64, None, "a" * 16, 2, hints)
+    assert "identity mismatch" in lua.globals().gamma_ap_hints.view(state, engine.now).lines[1]
 
 
 def test_disabled_scouting_hides_button_rewards_and_previews_but_keeps_hints(lua):

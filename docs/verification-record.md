@@ -1,5 +1,28 @@
 # Verification record
 
+## Known hints in tracker chat - 29 November 2026
+
+The chat view now keeps the complete server-known hint list separate from its
+bounded recent-room history. Show my hints reads the current slot's upstream
+hint datastore with Get; it does not buy a hint or broadcast its contents.
+Found entries remain visible, unresolved entries sort first, and plain-text
+rendering prevents ANSI colour fragments in the PDA. The optional known-hints
+snapshot is session/configuration bound and bounded separately; old room-feed
+limits and check/receipt/save formats remain unchanged.
+
+Focused Python/client assertions passed 39 tests. Added regressions cover
+100 known hints despite room overflow, found records, empty lists, malformed
+fields, wrong-session native data and atomic snapshot writing. The actual AP
+server boundary exercises an unresolved hint and its subsequent found state,
+checking that a refresh leaves hint points, checks and received history unchanged.
+Affected verification, per-module coverage and current-head Windows/Linux CI
+are recorded on the PR. Lua branch coverage is not measured. Full release
+verification and native engine acceptance are not run.
+
+Source-only increment: no installed-file update, game launch, session switch,
+developer-panel change or normal-game write. Existing Owen/Mini progress stays
+intact. Upgrade the companion and add-on together for the new presentation file.
+
 ## 27 November 2026 — suppress message replay on region changes
 
 Room cursors and first-entry/chat counters previously lived only in Lua locals.

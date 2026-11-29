@@ -87,6 +87,9 @@ and uses DXML to extend the existing profile layout. No network work runs in UI
 refresh or the game update loop.
 
 The PDA Chat & hints composer owns only a transient input draft and feedback.
+Known hints are a detached presentation of CommonClient's server-owned stored
+data. A separate bounded snapshot keeps that list independent of room-chat
+overflow; it never owns hint payment, placement discovery, checks or receipts.
 It delegates unchanged player text to the existing bounded game request queue;
 the companion submits upstream Say, and server echoes/replies populate the
 existing room feed. Explicit submission and the visible page can flush bounded

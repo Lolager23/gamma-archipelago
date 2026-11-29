@@ -1,4 +1,10 @@
--- AP item hints remain server-owned; this page only submits Say and shows replies.
+-- Server-owned known hints are independent of bounded recent room chat.
+local function label(key, fallback)
+    local id="gamma_ap_pda_"..key
+    local text=game.translate_string(id)
+    return text ~= id and text or fallback
+end
+
 function request(state, item)
     if type(item) ~= "string" then return false,"Enter an item name" end
     item = item:gsub("^%s+",""):gsub("%s+$","")
@@ -10,8 +16,17 @@ function view(state, now)
     local status = gamma_ap_communication.view(state,now)
     local lines = {}
     local frame,reason
+    if state.session_key then
+        local known,problem=gamma_ap_room.snapshot(state,true)
+        if known then
+            lines[#lines+1]=string.format(label("known_hints","Known hints: %d (including found)"),#known.messages)
+            for _,message in ipairs(known.messages) do lines[#lines+1]=message.text end
+            if #known.messages == 0 then lines[#lines+1]=label("known_hints_empty","No known hints yet.") end
+        elseif problem then lines[#lines+1]=problem end
+    end
     if state.session_key then frame,reason = gamma_ap_room.snapshot(state) end
     if frame then
+        if #lines > 0 and #frame.messages > 0 then lines[#lines+1]=label("recent_chat","Recent room chat") end
         for index=#frame.messages,math.max(1,#frame.messages-31),-1 do
             lines[#lines+1] = frame.messages[index].text
         end
