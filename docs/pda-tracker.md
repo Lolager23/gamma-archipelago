@@ -198,7 +198,8 @@ points and the pinned server's cost formula, with stale connection state explici
 The chat starts with a separate server-known hint list, unresolved first, followed
 by the latest 32 room messages. Hint records remain visible when ordinary chat
 overflows. This is a read-only projection of CommonClient's server data, not a
-second hint database. It uses the plain text parser so ANSI colour sequences do
+second hint database. Show my hints returns the chat viewport to the list's top.
+It uses the plain text parser so ANSI colour sequences do
 not leak into game text. Refreshing existing hints does not buy hints, scout checks,
 announce player entry or broadcast their contents to other players.
 Buttons only enqueue bounded data requests. No networking runs in native UI code.

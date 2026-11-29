@@ -109,6 +109,7 @@ function ap_tracker_window:change(action,direction)
     elseif action == "request_hint" or action == "refresh_hints" then
         local _,reason = gamma_ap_game.request_hint(action == "request_hint" and self.hint_input:GetText() or "")
         self.feedback = reason
+        if action == "refresh_hints" then self.hints:SetScrollPos(0) end
     elseif action == "send_chat" then self:send_chat(); return
     elseif action == "scout" and self.selected_id and self.scouting_enabled then
         local _,reason = gamma_ap_game.request_scout(self.selected_id)

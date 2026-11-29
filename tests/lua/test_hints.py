@@ -72,7 +72,9 @@ def test_hint_tab_submits_item_and_refresh_requests_with_scrollable_replies(lua)
     assert "A hint" in panel_text(window.hints)
     window.hint_input.SetText(window.hint_input, "Progressive Tools")
     window.callbacks["request_hint"]()
+    window.hints.SetScrollPos(window.hints, 12)
     window.callbacks["refresh_hints"]()
+    assert window.hints.GetCurrentScrollPos(window.hints) == 0
     assert requested == ["Progressive Tools", ""]
     assert "Queued" in panel_text(window.notice)
     current.bound = False
