@@ -622,9 +622,9 @@ class ChecksShops(Toggle):
 
 
 class ChecksShopPurchases(Toggle):
-    """Buy three named AP checks each at Sidorovich, Barman and Sakharov.
+    """Buy three named AP checks each at Sidorovich, Barman, Sakharov and Beard.
 
-    Each trader offers checks costing 2,500, 7,500 and 15,000 RU (75,000 RU total).
+    Each trader offers checks costing 2,500, 7,500 and 15,000 RU (100,000 RU total).
     The Archipelago shop button is in the trader window. Purchases are saved once;
     these are separate locations from the first ordinary trader purchase checks.
     Named NPC availability follows the missable service-check policy.

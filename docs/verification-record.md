@@ -1691,3 +1691,34 @@ launch, server restart, save/session switch, private developer-panel modificatio
 or protected normal-game write was performed. Existing Mini check recovery is
 separate operational work; this PR changes no active server progress. Current-head
 Windows/Linux CI must be checked separately before treating the PR as validated.
+
+## 1 December 2026 - Beard AP shop contracts
+
+Beard now has three catalogue-backed contracts in Zaton, using the inspected
+native story ID `zat_a2_stalker_barmen`: Skadovsk Trade (2,500 RU), Zaton Supply
+(7,500 RU) and Zaton Expedition (15,000 RU). New IDs 28052930-28052932 extend the
+paid category to twelve contracts and 100,000 RU total. Every previously published
+catalogue definition is unchanged. The ordinary purchase category remains three
+traders. Existing purchase, payment-intent, save and regional-placement rules are
+reused; generated world/Lua catalogues and offer/notice strings were rebuilt.
+
+Affected verification (`tools/verify.py --base origin/main` with a separate AP
+runtime) **passed**: lint, format, typing, thirteen Node tests, reproducible
+packages and actual APWorld archive loading, **2,654 covered regressions** and
+**19 untraced real AP server tests**. Changed Python modules `web_planner` and
+`worlds.gamma.options` reached 100% line coverage; `web_planner` also reached
+100% branch coverage and `options` has no branches. All seventy owned Lua modules
+passed the executable-line gate (minimum 96.08%); Lua branch coverage is not
+measured. Tests cover Beard's exact prices, trader isolation, save/load and
+repeat-purchase refusal, Zaton key and northern shutdown requirements, placement
+restrictions, preview totals and inclusion in real server check manifests.
+
+This is the twelve-contract catalogue revision for fresh shop-enabled seeds.
+The client rejects an older nine-contract manifest before bridge publication;
+retain its matching earlier bundle to finish that seed. Shop-disabled legacy
+configuration identity and manifests remain compatible. No save schema or
+original contract ID changed. See [shop contracts](shop-purchases.md).
+
+Native acceptance and full release sweeps are **not run**. No game launch,
+deployment, active-session/server change or protected normal-game write was
+performed. Current-head Windows/Linux CI is separate evidence on the draft PR.
