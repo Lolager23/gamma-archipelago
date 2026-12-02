@@ -1,14 +1,22 @@
 -- Explicit adapter for the four Haruka skills and GAMMA's active stat formula.
-local LEVELS_PER_REWARD = 3
+local SKILLS = {"strength", "endurance", "survival", "scavenging"}
+
+local function copy_plan(plan)
+    local cloned = {skill=plan.skill}
+    if plan.skills then
+        cloned.skills = {}
+        for skill,target in pairs(plan.skills) do cloned.skills[skill] = copy_plan(target) end
+    else
+        cloned.levels, cloned.stats = {}, {}
+        for key,value in pairs(plan.levels) do cloned.levels[key] = value end
+        for key,value in pairs(plan.stats) do cloned.stats[key] = value end
+    end
+    return cloned
+end
 
 function copy(plans)
     local result = {}
-    for receipt,plan in pairs(plans or {}) do
-        local cloned = {skill=plan.skill, levels={}, stats={}}
-        for key,value in pairs(plan.levels) do cloned.levels[key] = value end
-        for key,value in pairs(plan.stats) do cloned.stats[key] = value end
-        result[receipt] = cloned
-    end
+    for receipt,plan in pairs(plans or {}) do result[receipt] = copy_plan(plan) end
     return result
 end
 
@@ -16,7 +24,7 @@ local function finite(value)
     return type(value) == "number" and value == value and math.abs(value) < 1e12
 end
 
-local function build_plan(skill, levels, stats, increments)
+local function build_plan(skill, levels, stats, increments, count)
     for _,key in ipairs({"current_level", "max_level", "base_requirement", "requirement", "experience"}) do
         if not finite(levels[key]) or levels[key] < 0 then return nil end
     end
@@ -24,7 +32,7 @@ local function build_plan(skill, levels, stats, increments)
     if levels.current_level ~= math.floor(levels.current_level)
         or (levels.max_level ~= 15 and levels.max_level ~= 30)
         or levels.current_level > levels.max_level or levels.base_requirement <= 0 then return nil end
-    local target = math.min(levels.max_level, levels.current_level + LEVELS_PER_REWARD)
+    local target = math.min(levels.max_level, levels.current_level + count)
     local plan = {skill=skill, levels={}, stats={}}
     if target == levels.current_level then return plan end
     local requirement, experience = levels.requirement, levels.experience
@@ -45,6 +53,33 @@ local function build_plan(skill, levels, stats, increments)
     return plan
 end
 
+local function prepare_plan(api, skill, count)
+    local plan = {skill=skill, skills={}}
+    for _,name in ipairs(skill == "all" and SKILLS or {skill}) do
+        local levels, stats, increments = api.skills_levels[name], api.skills_stats[name], api.skills_increments[name]
+        if type(levels) ~= "table" or type(stats) ~= "table" or type(increments) ~= "table"
+            or (name ~= "scavenging" and type(api["update_" .. name]) ~= "function") then
+            return nil, "The selected Haruka skill has not initialized"
+        end
+        local target = build_plan(name, levels, stats, increments, count)
+        if not target then return nil, "The installed skill schema is incompatible" end
+        plan.skills[name] = target
+    end
+    return skill == "all" and plan or plan.skills[skill]
+end
+
+local function apply_target(api, plan)
+    local levels, stats = api.skills_levels[plan.skill], api.skills_stats[plan.skill]
+    -- Retry saved targets, preserving natural XP/levels earned since the first attempt.
+    if plan.levels.current_level and levels.current_level < plan.levels.current_level then
+        local experience = math.max(levels.experience, plan.levels.experience)
+        for key,value in pairs(plan.levels) do levels[key] = value end
+        levels.experience = experience
+        for key,value in pairs(plan.stats) do stats[key] = value end
+    end
+    return plan.skill == "scavenging" or pcall(api["update_" .. plan.skill])
+end
+
 function receive(state, item_id)
     local skill = gamma_ap_catalog.skill_rewards[item_id]
     if not state.session_key or not state.expanded or not state.allowed_items[item_id] or not skill then
@@ -55,27 +90,21 @@ function receive(state, item_id)
         or type(api.skills_increments) ~= "table" then
         return false, "Skill rewards require the supported Haruka/GAMMA skill system"
     end
-    local levels, stats, increments = api.skills_levels[skill], api.skills_stats[skill], api.skills_increments[skill]
-    local recalculate = skill ~= "scavenging" and api["update_" .. skill] or nil
-    if type(levels) ~= "table" or type(stats) ~= "table" or type(increments) ~= "table"
-        or (skill ~= "scavenging" and type(recalculate) ~= "function") then
-        return false, "The selected Haruka skill has not initialized"
+    local count = state.configuration.options.skill_reward_levels
+    if not finite(count) or count < 1 or count > 30 or count ~= math.floor(count) then
+        return false, "Skill reward levels must be an integer from 1 to 30"
     end
+    -- Validate every skill before saving a target or mutating any native levels.
+    local candidate, reason = prepare_plan(api, skill, count)
+    if not candidate then return false, reason end
     local receipt = state.received_count + 1
-    local candidate = build_plan(skill, levels, stats, increments)
     local plan = state.skill_plans[receipt] or candidate
-    if not candidate or plan.skill ~= skill then return false, "The installed skill schema is incompatible" end
+    if plan.skill ~= skill then return false, "The installed skill schema is incompatible" end
     state.skill_plans[receipt] = plan
-    -- Once the target level exists, retry only its effects. Native XP and later
-    -- levels may advance while recalculation is pending and must never roll back.
-    if plan.levels.current_level and levels.current_level < plan.levels.current_level then
-        local experience = math.max(levels.experience, plan.levels.experience)
-        for key,value in pairs(plan.levels) do levels[key] = value end
-        levels.experience = experience
-        for key,value in pairs(plan.stats) do stats[key] = value end
+    local success = true
+    for _,target in pairs(plan.skills or {plan}) do
+        if not apply_target(api, target) then success = false end
     end
-    if recalculate and not pcall(recalculate) then
-        return false, "Skill effects failed to recalculate; the saved target will retry"
-    end
+    if not success then return false, "Skill effects failed to recalculate; the saved target will retry" end
     return true
 end

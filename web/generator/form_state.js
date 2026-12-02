@@ -42,13 +42,13 @@ export function validSeed(value) {
 export function rewardQuantityState(definition, options) {
   const value = options[definition.key];
   const maximum = definition.maximum;
-  const valid = Number.isSafeInteger(value) && value >= 0 && value <= maximum;
+  const valid = Number.isSafeInteger(value) && value >= (definition.minimum ?? 0) && value <= maximum;
   return {
     value,
     valid,
     maximum,
     sliderMaximum: Math.max(definition.suggested_max, valid ? value : 0),
-    enabled: options.reward_quantities === 1 &&
+    enabled: (definition.requires_quantities === false || options.reward_quantities === 1) &&
       (!definition.category || options[definition.category] === 1),
   };
 }

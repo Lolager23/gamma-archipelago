@@ -8,8 +8,13 @@ from .test_loadout import KEY
 from .test_stashes import poll, progress, stash_game
 
 
-def skill_game(lua, item=28051401):
-    game, engine = stash_game(lua, items=(item,), rewards_stat_levels=1)
+def skill_game(lua, item=28051401, **options):
+    game, engine = stash_game(
+        lua,
+        items=(item,),
+        rewards_stat_levels=1,
+        **{"skill_reward_levels": 3, "combined_skill_rewards": int(item == 28051405), **options},
+    )
     lua.execute("""
         engine.recalculations=0
         haru_skills={skills_levels={}, skills_stats={}, skills_increments={}}
@@ -269,3 +274,84 @@ def test_pending_legacy_one_level_plan_keeps_its_target_after_update(lua):
     assert progress(lua, game).received_count == 1
     assert lua.globals().haru_skills.skills_levels.strength.current_level == 1
     assert lua.globals().haru_skills.skills_stats.strength.effect == pytest.approx(1.1)
+
+
+@pytest.mark.parametrize("count", [1, 2, 3, 7, 30])
+@pytest.mark.parametrize("cap", [15, 30])
+def test_combined_receipt_grants_configured_levels_in_every_skill_once(lua, count, cap):
+    game, engine = skill_game(lua, 28051405, skill_reward_levels=count)
+    for name in ("strength", "endurance", "survival", "scavenging"):
+        lua.globals().haru_skills.skills_levels[name].max_level = cap
+    engine.fail_recalculate = True
+    poll(game, engine)
+    api = lua.globals().haru_skills
+    for name in ("strength", "endurance", "survival", "scavenging"):
+        assert api.skills_levels[name].current_level == min(cap, count)
+        assert api.skills_stats[name].effect == pytest.approx(1 + min(cap, count) * 0.1)
+    assert progress(lua, game).received_count == 0
+    snapshot = saved_state(lua, game)
+    game.load_state(snapshot)
+    engine.fail_recalculate = False
+    poll(game, engine)
+    assert progress(lua, game).received_count == 1
+    for name in ("strength", "endurance", "survival", "scavenging"):
+        assert api.skills_levels[name].current_level == min(cap, count)
+    assert engine.recalculations == 3
+    poll(game, engine)
+    assert engine.recalculations == 3
+
+
+def test_combined_plan_validates_all_skills_before_mutation_and_clamps_independently(lua):
+    game, engine = skill_game(lua, 28051405)
+    api = lua.globals().haru_skills
+    api.skills_increments.scavenging.effect = None
+    poll(game, engine)
+    assert progress(lua, game).received_count == 0
+    assert api.skills_levels.strength.current_level == 0
+    api.skills_increments.scavenging.effect = 0.1
+    api.skills_levels.strength.current_level = 14
+    api.skills_levels.endurance.current_level = 15
+    api.skills_levels.survival.current_level = 13
+    poll(game, engine)
+    assert progress(lua, game).received_count == 1
+    for name, current in (("strength", 14), ("endurance", 15), ("survival", 13), ("scavenging", 0)):
+        assert api.skills_levels[name].current_level == min(15, current + 3)
+        assert api.skills_stats[name].effect == pytest.approx(1 + min(15 - current, 3) * 0.1)
+
+
+def test_combined_retry_preserves_natural_progress_in_individual_skills(lua):
+    game, engine = skill_game(lua, 28051405)
+    engine.fail_recalculate = True
+    poll(game, engine)
+    levels = lua.globals().haru_skills.skills_levels.strength
+    levels.current_level, levels.experience = 4, 5000
+    stats = lua.globals().haru_skills.skills_stats.strength
+    stats.effect = 1.4
+    game.load_state(saved_state(lua, game))
+    engine.fail_recalculate = False
+    poll(game, engine)
+    assert progress(lua, game).received_count == 1
+    assert levels.current_level == 4 and levels.experience == 5000
+    assert stats.effect == 1.4
+
+
+@pytest.mark.parametrize("value", [0, 31, 1.5])
+def test_invalid_skill_level_count_is_refused_without_native_mutation(lua, value):
+    game, engine = skill_game(lua)
+    state = lua.globals().gamma_ap_state.new_state()
+    state.session_key, state.expanded = KEY, True
+    state.allowed_items[28051401] = True
+    state.configuration = lua.table(options=lua.table(skill_reward_levels=value))
+    assert lua.globals().gamma_ap_skills.receive(state, 28051401)[0] is False
+    assert lua.globals().haru_skills.skills_levels.strength.current_level == 0
+
+
+def test_legacy_named_reward_keeps_one_level_when_new_settings_are_absent(lua):
+    game, engine = skill_game(lua, skill_reward_levels=1)
+    assert (
+        "option|skill_reward_levels|"
+        not in engine.files["D:/AnomalyAP/appdata/archipelago\\configuration.txt"]
+    )
+    poll(game, engine)
+    assert progress(lua, game).received_count == 1
+    assert lua.globals().haru_skills.skills_levels.strength.current_level == 1

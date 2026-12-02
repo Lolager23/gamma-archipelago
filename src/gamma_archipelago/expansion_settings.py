@@ -29,6 +29,8 @@ EXPANSION_LIMITS = {
     "advanced_loot_stashes": 4000,
     "extra_faction_goodwill": 4000,
     "stat_level_rewards": 4000,
+    "skill_reward_levels": 30,
+    "combined_skill_rewards": 1,
     "content_progression": 1,
     "infinite_stamina": 1,
     "playability_logic": 1,
@@ -57,6 +59,7 @@ EXPANSION_LIMITS = {
     "optional_check_policy": 2,
 }
 EXPANSION_DEFAULTS = dict.fromkeys(EXPANSION_LIMITS, 0)
+EXPANSION_DEFAULTS["skill_reward_levels"] = 1
 LEGACY_REWARD_DEFAULTS = {
     "rewards_artefacts": 0,
     "rewards_drug_making_tools": 0,

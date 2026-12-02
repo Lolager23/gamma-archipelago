@@ -4,6 +4,7 @@ import pytest
 
 from gamma_archipelago.artefact_capacity import resolve_capacity
 from gamma_archipelago.configuration import build_configuration, defaults, legacy_defaults
+from gamma_archipelago.content_progression import configured_item_ids
 from gamma_archipelago.discovery import QUOTAS, configured_location_ids
 from gamma_archipelago.pool_budget import budget_pool
 from gamma_archipelago.presets import presets
@@ -99,3 +100,24 @@ def test_conditional_artefacts_add_only_the_required_nonfiller_capacity():
 def test_invalid_derived_capacity_is_refused(values):
     with pytest.raises(ValueError, match="Extra artefacts"):
         config(**values)
+
+
+def test_new_skill_defaults_reserve_four_combined_rewards_and_keep_legacy_ids_separate():
+    configuration = config(rewards_stat_levels=1)
+    assert configuration.option("skill_reward_levels") == 3
+    assert requested(configuration) == Counter({"Skill Levels: All Skills": 4})
+    assert 28051405 in configured_item_ids(configuration)
+    assert not set(range(28051401, 28051405)) & configured_item_ids(configuration)
+    legacy = config(rewards_stat_levels=1, combined_skill_rewards=0, stat_level_rewards=9)
+    assert requested(legacy) == Counter(
+        {
+            "Skill Level: Strength": 3,
+            "Skill Level: Endurance": 2,
+            "Skill Level: Survival": 2,
+            "Skill Level: Scavenging": 2,
+        }
+    )
+    assert 28051405 not in configured_item_ids(legacy)
+    assert set(range(28051401, 28051405)) <= configured_item_ids(legacy)
+    assert not requested(config(rewards_stat_levels=1, stat_level_rewards=0))
+    assert requested(config(rewards_stat_levels=1, stat_level_rewards=21)).total() == 21

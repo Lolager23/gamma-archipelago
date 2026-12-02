@@ -8,6 +8,19 @@ from gamma_archipelago.web_estimates import ASSUMPTIONS, estimate_playtime
 from gamma_archipelago.web_planner import metadata, player_document, preview
 
 
+def test_skill_metadata_exposes_separate_reward_count_and_levels_controls():
+    controls = {row["key"]: row for row in metadata()["reward_quantities"]}
+    assert controls["stat_level_rewards"]["default"] == 4
+    levels = controls["skill_reward_levels"]
+    assert levels["default"] == 3 and levels["minimum"] == 1 and levels["maximum"] == 30
+    assert levels["requires_quantities"] is False
+    document = player_document(
+        "Owen", {**defaults(), "skill_reward_levels": 7, "stat_level_rewards": 8}
+    )
+    assert document["S.T.A.L.K.E.R. GAMMA"]["skill_reward_levels"] == 7
+    assert document["S.T.A.L.K.E.R. GAMMA"]["stat_level_rewards"] == 8
+
+
 def test_metadata_and_all_presets_match_authoritative_catalogues():
     data = metadata()
     assert len(data["checks"]) == 21 and len(data["rewards"]) == 19

@@ -180,6 +180,19 @@ test("class loadout controls replace binary groups and allow a zero-class start"
 const medicalCount = {key:"medical_packages", label:"Medical packages", suggested_max:50,
   maximum:4000, category:"rewards_supply_medical"};
 
+test("skill level amount is independent of reward count mode and respects positive native caps", () => {
+  const definition={key:"skill_reward_levels",label:"Levels per skill reward",minimum:1,
+    maximum:30,suggested_max:10,category:"rewards_stat_levels",requires_quantities:false};
+  const options={reward_quantities:0,rewards_stat_levels:1,skill_reward_levels:3};
+  assert.equal(rewardQuantityState(definition,options).enabled,true);
+  assert.equal(rewardQuantityState(definition,options).valid,true);
+  for (const value of [0,-1,31,1.5,NaN])
+    assert.equal(rewardQuantityState(definition,{...options,skill_reward_levels:value}).valid,false);
+  const manual=rewardQuantityState(definition,{...options,skill_reward_levels:25});
+  assert.equal(manual.valid,true); assert.equal(manual.sliderMaximum,25);
+  assert.equal(rewardQuantityState(definition,{...options,rewards_stat_levels:0}).enabled,false);
+});
+
 test("reward counts allow manual values above suggestions but reject invalid transport counts", () => {
   const options={reward_quantities:1,rewards_supply_medical:1,medical_packages:72};
   assert.deepEqual(rewardQuantityState(medicalCount,options),
@@ -235,6 +248,32 @@ test("reward inputs stay synchronized without shrinking a dragged range or losin
     number.value="";number.listeners.input();
     assert.equal(options.medical_packages,null);assert.equal(number.attributes["aria-invalid"],"true");
     assert.deepEqual(edits,[["medical_packages",72],["medical_packages",20],["medical_packages",null]]);
+  } finally {globalThis.document=previous;}
+});
+
+test("skill card renders independent count and levels controls with the right lower bounds", () => {
+  const previous=globalThis.document;
+  const doc=rewardDocument();globalThis.document=doc;
+  try {
+    const levelControl={key:"skill_reward_levels",label:"Levels per skill reward",minimum:1,
+      maximum:30,suggested_max:10,category:"rewards_stat_levels",requires_quantities:false};
+    const countControl={key:"stat_level_rewards",label:"Skill reward count",maximum:4000,
+      suggested_max:30,category:"rewards_stat_levels"};
+    const metadata={rewards:[{key:"rewards_stat_levels",label:"Skills",count:1}],
+      reward_quantities:[countControl,levelControl]};
+    const options={reward_quantities:0,rewards_stat_levels:1,stat_level_rewards:4,skill_reward_levels:3};
+    rewardControls(metadata,options,(key,value)=>{options[key]=value;syncRewardControls(metadata,options,null);});
+    const number=doc.root.querySelector('[data-reward-number="skill_reward_levels"]');
+    assert.equal(number.min,1); assert.equal(number.disabled,false); assert.equal(number.value,3);
+    assert.equal(doc.root.querySelector('[data-reward-number="stat_level_rewards"]').disabled,true);
+    number.value="0";number.listeners.input();
+    assert.equal(number.attributes["aria-invalid"],"true");
+    assert.match(doc.root.querySelector('[data-reward-hint="skill_reward_levels"]').textContent,/1 to 30/);
+    number.value="25";number.listeners.input();
+    assert.equal(doc.root.querySelector('[data-reward-slider="skill_reward_levels"]').max,25);
+    options.rewards_stat_levels=0;syncRewardControls(metadata,options,null);
+    assert.equal(number.disabled,true);
+    assert.match(doc.root.querySelector('[data-reward-hint="skill_reward_levels"]').textContent,/Enable this reward category/);
   } finally {globalThis.document=previous;}
 });
 

@@ -40,6 +40,12 @@ def configured_item_ids(configuration: "SeedConfiguration") -> frozenset[int]:
     ids = enabled_item_ids(configuration.rewards, configuration.gear)
     if not shared(configuration):
         ids -= {SHARED_ID}
+    ids -= frozenset(
+        row["id"]
+        for row in _data["items"]
+        if row.get("effect") == "skill"
+        and (row["skill"] == "all") != bool(configuration.option("combined_skill_rewards"))
+    )
     if classes_enabled(configuration):
         ids |= CLASS_ITEM_IDS
     ids &= frozenset(row["id"] for row in _data["items"] if class_item_enabled(configuration, row))

@@ -745,6 +745,14 @@
       "skill": "scavenging"
     },
     {
+      "id": 28051405,
+      "name": "Skill Levels: All Skills",
+      "classification": "useful",
+      "effect": "skill",
+      "category": "rewards_stat_levels",
+      "skill": "all"
+    },
+    {
       "id": 28051501,
       "name": "Quest Key: Living Legend",
       "classification": "progression",

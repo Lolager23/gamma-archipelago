@@ -34,7 +34,8 @@ function parse(content, key, digest)
         if name then
             local value = gamma_ap_protocol.canonical_number(number)
             local maximum = gamma_ap_catalog.config_limits[name]
-            if not value or not maximum or value > maximum or result.options[name] ~= nil then
+            if not value or not maximum or value > maximum or result.options[name] ~= nil
+                or (name == "skill_reward_levels" and value < 1) then
                 return nil, "Unknown, duplicate or invalid configuration option"
             end
             result.options[name] = value

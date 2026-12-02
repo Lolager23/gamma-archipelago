@@ -67,6 +67,12 @@ def test_v2_incoming_requires_a_well_formed_configuration_identity(lua):
     assert_lua_error(protocol.parse_incoming(valid.replace("configuration|", "wrong|")))
 
 
+@pytest.mark.parametrize("levels", [0, 31])
+def test_configuration_rejects_skill_levels_outside_native_range(lua, levels):
+    content = VALID.replace("option|skill_reward_levels|3", f"option|skill_reward_levels|{levels}")
+    assert_lua_error(lua.globals().gamma_ap_configuration.parse(content, KEY, CONFIG.digest))
+
+
 def test_pre_travel_configuration_defaults_the_optional_field_without_changing_identity(lua):
     lines = [
         line for line in VALID.splitlines() if not line.startswith("option|zone_unlock_travel|")

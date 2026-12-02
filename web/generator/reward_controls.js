@@ -33,7 +33,7 @@ function quantity(definition, options, change) {
   const slider = document.createElement("input");
   const number = document.createElement("input");
   slider.type = "range"; number.type = "number";
-  slider.min = number.min = 0;
+  slider.min = number.min = definition.minimum ?? 0;
   slider.step = number.step = 1;
   slider.max = state.sliderMaximum; number.max = definition.maximum;
   slider.value = number.value = options[definition.key];
@@ -71,6 +71,8 @@ function category(definition, metadata, options, change) {
   badge.dataset.count = definition.key;
   badge.title = "Eligible reward types; repeatable copies are configured below.";
   header.append(badge);
+  if (definition.key === "rewards_stat_levels")
+    card.append(element("p", "Combined rewards improve Strength, Endurance, Survival and Scavenging, up to their native caps.", "reward-rule"));
   const requirement = element("p", "Minimum copies follow your checks and starting permissions.", "reward-rule");
   requirement.dataset.requiredCategory = definition.key;
   card.append(header, requirement);
@@ -138,9 +140,9 @@ export function syncRewardControls(metadata, options, result, error = "") {
     }
     number.setAttribute("aria-invalid", String(!state.valid && state.enabled));
     root.querySelector(`[data-reward-hint="${definition.key}"]`).textContent = !state.enabled
-      ? "Enable this category and repeatable quantities to reserve copies."
-      : !state.valid ? `Enter a whole number from 0 to ${state.maximum.toLocaleString()}.`
-      : `Suggested 0–${definition.suggested_max} · exact counts can be higher.`;
+      ? definition.requires_quantities === false ? "Enable this reward category to set its levels." : "Enable this category and repeatable quantities to reserve copies."
+      : !state.valid ? `Enter a whole number from ${definition.minimum ?? 0} to ${state.maximum.toLocaleString()}.`
+      : `Suggested ${definition.minimum ?? 0}–${definition.suggested_max} · exact values can be higher.`;
   }
   const budget = $("reward-budget-summary");
   if (!result) {

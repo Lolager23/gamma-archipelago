@@ -4,6 +4,7 @@ from .expansion_settings import EXPANSION_LIMITS
 from .reward_quantities import DEFAULT_COUNTS
 
 CHOICES = {
+    "combined_skill_rewards": ["Named-skill rewards (legacy)", "All four skills per reward"],
     "shared_faction_goodwill": [
         "Legacy faction-specific goodwill",
         "Twelve all-faction goodwill rewards",
@@ -100,5 +101,11 @@ def advanced_options() -> list[dict[str, object]]:
         }
         for key, maximum in {"pda_tracker": 1, **EXPANSION_LIMITS}.items()
         if key
-        not in {"ap_start", "artefact_overflow_count", "supply_ammo_calibre", *DEFAULT_COUNTS}
+        not in {
+            "ap_start",
+            "artefact_overflow_count",
+            "supply_ammo_calibre",
+            "skill_reward_levels",
+            *DEFAULT_COUNTS,
+        }
     ]
