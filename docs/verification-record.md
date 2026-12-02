@@ -1691,3 +1691,34 @@ launch, server restart, save/session switch, private developer-panel modificatio
 or protected normal-game write was performed. Existing Mini check recovery is
 separate operational work; this PR changes no active server progress. Current-head
 Windows/Linux CI must be checked separately before treating the PR as validated.
+
+## Story-identified faction discoveries (2 December 2026)
+
+The faction observer previously returned before recording any NPC with a story
+ID. Ten new regression cases reproduced the rejection for Ecologists, UNISG,
+Loners and military/Sin community aliases in named and generic discovery modes.
+Observed actor-attributed faction kills now reach the existing distinct-discovery
+owner before the story-object exclusion for cumulative kill totals. Repeated
+callbacks and save/load retain one discovery; attribution, category options and
+seed exclusions remain enforced.
+
+The APWorld and catalogue production sources are unchanged. Added unit tests
+retain the documented regional opportunities and eleven reliable faction types.
+Actual APWorld location tests verify that named Sin/UNISG checks and generic
+faction milestones 12/13 remain excluded from progression placement. Observing a
+scripted victim cannot enlarge the solver's reliable opportunity roster.
+
+Affected verification against `origin/main` passed with a separate tooling runtime:
+lint, formatting, typing, catalogue/package build and **1,541 tests**, with one
+large generation test deselected by normal policy. The changed Lua combat module
+measured **100% executable-line coverage**; Lua branch coverage is not measured.
+The original-source reproducer failed all ten selected cases before the fix.
+Full release verification, real AP websocket sessions and native game acceptance
+are **not run** for this source-only increment. Current-head Windows/Linux CI is
+recorded separately in the PR.
+
+There are no ID, configuration digest, protocol, receipt-history or save-schema
+changes. Previously skipped victims are not reconstructed; manually released
+server checks remain complete. No game launch, deployment, server command,
+session reset, developer-panel change or protected normal-game write was made
+as part of this PR. Earlier requested manual faction-check recovery is separate.

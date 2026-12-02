@@ -96,3 +96,21 @@ def test_unknown_sources_and_quota_excess_reserve_filler_before_pool_budgeting()
     assert budget.eligible_checks <= len(ids - unsafe)
     assert not regional_requirement(ROWS[28052401], options).reliable
     assert regional_requirement(ROWS[28052401], options).accessible(lambda region: False)
+
+
+def test_faction_placement_uses_regional_sources_without_assuming_scripted_victims():
+    options = config(checks_faction_first_kills=1, faction_discovery_mode=1)
+    ecologists = regional_requirement(ROWS[28052306], options)
+    assert not ecologists.accessible(lambda region: region == "l01_escape")
+    assert ecologists.accessible(lambda region: region == "l08_yantar")
+    assert not regional_requirement(ROWS[28052311], options).reliable
+    assert not regional_requirement(ROWS[28052312], options).reliable
+
+    # Observing a scripted Sin/UNISG kill in-game must not create a reliable
+    # generation opportunity or expand the eleven verified faction sources.
+    final_reliable = regional_requirement(ROWS[28140111], options)
+    assert final_reliable.reliable and final_reliable.accessible(lambda region: True)
+    unsafe = unreliable_check_ids(options)
+    for identity in (28140112, 28140113):
+        assert not regional_requirement(ROWS[identity], options).reliable
+        assert identity in unsafe
