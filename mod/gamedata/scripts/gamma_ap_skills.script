@@ -1,4 +1,5 @@
 -- Explicit adapter for the four Haruka skills and GAMMA's active stat formula.
+local LEVELS_PER_REWARD = 3
 
 function copy(plans)
     local result = {}
@@ -23,17 +24,22 @@ local function build_plan(skill, levels, stats, increments)
     if levels.current_level ~= math.floor(levels.current_level)
         or (levels.max_level ~= 15 and levels.max_level ~= 30)
         or levels.current_level > levels.max_level or levels.base_requirement <= 0 then return nil end
-    local target = math.min(levels.max_level, levels.current_level + 1)
+    local target = math.min(levels.max_level, levels.current_level + LEVELS_PER_REWARD)
     local plan = {skill=skill, levels={}, stats={}}
     if target == levels.current_level then return plan end
+    local requirement, experience = levels.requirement, levels.experience
+    for level = levels.current_level + 1,target do
+        plan.levels.prev_requirement = requirement
+        experience = math.max(experience, requirement)
+        requirement = requirement + levels.base_requirement * (1 + level * 0.25)
+    end
     plan.levels.current_level = target
-    plan.levels.prev_requirement = levels.requirement
-    plan.levels.requirement = levels.requirement + levels.base_requirement * (1 + target * 0.25)
-    plan.levels.experience = math.max(levels.experience, levels.requirement)
+    plan.levels.requirement = requirement
+    plan.levels.experience = experience
     for key,value in pairs(stats) do
         if key ~= "functor" then
             if not finite(value) or not finite(increments[key]) then return nil end
-            plan.stats[key] = value + increments[key]
+            plan.stats[key] = value + increments[key] * (target - levels.current_level)
         end
     end
     return plan

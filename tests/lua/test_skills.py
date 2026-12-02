@@ -34,16 +34,17 @@ def test_skill_reward_updates_native_levels_stats_and_requirements_without_doubl
     poll(game, engine)
     skill = lua.globals().gamma_ap_catalog.skill_rewards[item]
     api = lua.globals().haru_skills
-    assert api.skills_levels[skill].current_level == 1
-    assert api.skills_levels[skill].requirement == 1687.5
-    assert api.skills_levels[skill].experience == 750
-    assert api.skills_stats[skill].effect == pytest.approx(1.1)
+    assert api.skills_levels[skill].current_level == 3
+    assert api.skills_levels[skill].prev_requirement == 2812.5
+    assert api.skills_levels[skill].requirement == 4125
+    assert api.skills_levels[skill].experience == 2812.5
+    assert api.skills_stats[skill].effect == pytest.approx(1.3)
     game.load_state(saved_state(lua, game))
     engine.fail_recalculate = False
     poll(game, engine)
     assert progress(lua, game).received_count == 1
-    assert api.skills_levels[skill].current_level == 1
-    assert api.skills_stats[skill].effect == pytest.approx(1.1)
+    assert api.skills_levels[skill].current_level == 3
+    assert api.skills_stats[skill].effect == pytest.approx(1.3)
 
 
 @pytest.mark.parametrize(
@@ -90,7 +91,7 @@ def test_skill_cap_is_successful_without_adding_another_level(lua):
 
 
 @pytest.mark.parametrize("item", range(28051401, 28051404))
-@pytest.mark.parametrize("natural_level", [1, 2])
+@pytest.mark.parametrize("natural_level", [3, 4])
 def test_recalculation_retry_preserves_xp_and_levels_earned_since_first_attempt(
     lua, item, natural_level
 ):
@@ -101,11 +102,11 @@ def test_recalculation_retry_preserves_xp_and_levels_earned_since_first_attempt(
     skill = lua.globals().gamma_ap_catalog.skill_rewards[item]
     api = lua.globals().haru_skills
     levels, stats = api.skills_levels[skill], api.skills_stats[skill]
-    levels.experience = 1200
-    if natural_level == 2:
-        levels.current_level = 2
-        levels.prev_requirement, levels.requirement = 1687.5, 2812.5
-        levels.experience, stats.effect = 2000, 1.2
+    levels.experience = 3600
+    if natural_level == 4:
+        levels.current_level = 4
+        levels.prev_requirement, levels.requirement = 4125, 5625
+        levels.experience, stats.effect = 4200, 1.4
     expected_levels, expected_stats = dict(levels.items()), dict(stats.items())
     game.load_state(saved_state(lua, game))
     engine.fail_recalculate = False
@@ -129,26 +130,38 @@ def test_saved_skill_plan_does_not_bypass_native_schema_validation_on_retry(lua,
 
 
 @pytest.mark.parametrize("item", range(28051401, 28051405))
-@pytest.mark.parametrize("current", [0, 15, 29, 30])
-def test_gamma_30_level_skills_apply_once_respect_cap_and_survive_recalculation_retry(
-    lua, item, current
-):
+@pytest.mark.parametrize(
+    "cap,current",
+    [
+        (15, 12),
+        (15, 13),
+        (15, 14),
+        (15, 15),
+        (30, 0),
+        (30, 15),
+        (30, 27),
+        (30, 28),
+        (30, 29),
+        (30, 30),
+    ],
+)
+def test_skill_rewards_respect_native_caps_and_survive_recalculation_retry(lua, item, cap, current):
     game, engine = skill_game(lua, item)
     skill = lua.globals().gamma_ap_catalog.skill_rewards[item]
     api = lua.globals().haru_skills
     levels = api.skills_levels[skill]
-    levels.max_level, levels.current_level = 30, current
+    levels.max_level, levels.current_level = cap, current
     engine.fail_recalculate = skill != "scavenging"
     poll(game, engine)
-    target = min(30, current + 1)
+    target = min(cap, current + 3)
     assert levels.current_level == target
-    assert api.skills_stats[skill].effect == pytest.approx(1 if current == 30 else 1.1)
+    assert api.skills_stats[skill].effect == pytest.approx(1 + 0.1 * (target - current))
     game.load_state(saved_state(lua, game))
     engine.fail_recalculate = False
     poll(game, engine)
     assert progress(lua, game).received_count == 1
     assert levels.current_level == target
-    assert api.skills_stats[skill].effect == pytest.approx(1 if current == 30 else 1.1)
+    assert api.skills_stats[skill].effect == pytest.approx(1 + 0.1 * (target - current))
     poll(game, engine)
     assert progress(lua, game).received_count == 1
 
@@ -179,7 +192,7 @@ def test_gamma_skill_reward_unblocks_later_delivery_and_pda_notices_without_repl
     for _ in range(3):
         poll(game, engine)
     assert progress(lua, game).received_count == 2
-    assert lua.globals().haru_skills.skills_levels.survival.current_level == 1
+    assert lua.globals().haru_skills.skills_levels.survival.current_level == 3
     assert len(list(engine.spawns)) == 1
     assert list(engine.news.values()) == ["Survival unlocked", "Bandage delivered"]
     ack = engine.files["D:/AnomalyAP/appdata/archipelago\\notices_ack.txt"]
@@ -202,9 +215,57 @@ def test_gamma_survival_balance_accepts_negative_base_stats_and_saved_level_sche
     poll(game, engine)
     api = lua.globals().haru_skills
     assert progress(lua, game).received_count == 1
-    assert api.skills_levels.survival.current_level == 1
-    assert api.skills_levels.survival.experience == 750
-    assert api.skills_levels.survival.requirement == 1687.5
-    assert api.skills_stats.survival.hunting_skill == -3.75
-    assert api.skills_stats.survival.bleed_restore == pytest.approx(0.00005)
+    assert api.skills_levels.survival.current_level == 3
+    assert api.skills_levels.survival.experience == 2812.5
+    assert api.skills_levels.survival.requirement == 4125
+    assert api.skills_stats.survival.hunting_skill == -3.25
+    assert api.skills_stats.survival.bleed_restore == pytest.approx(0.00015)
     assert api.skills_stats.survival.resistance == 1
+
+
+@pytest.mark.parametrize("item", range(28051401, 28051405))
+def test_each_distinct_skill_receipt_grants_three_levels_and_preserves_high_xp(lua, item):
+    game, engine = skill_game(lua, item)
+    skill = lua.globals().gamma_ap_catalog.skill_rewards[item]
+    api = lua.globals().haru_skills
+    levels = api.skills_levels[skill]
+    levels.experience = 10000
+    poll(game, engine)
+    assert levels.current_level == 3
+    engine.files["D:/AnomalyAP/appdata/archipelago\\incoming.txt"] = encode_incoming(
+        KEY, (item, item), engine.configuration_key
+    )
+    poll(game, engine)
+    assert progress(lua, game).received_count == 2
+    assert levels.current_level == 6
+    assert levels.prev_requirement == 7312.5
+    assert levels.requirement == 9187.5
+    assert levels.experience == 10000
+    assert api.skills_stats[skill].effect == pytest.approx(1.6)
+    game.load_state(saved_state(lua, game))
+    poll(game, engine)
+    assert levels.current_level == 6
+
+
+def test_pending_legacy_one_level_plan_keeps_its_target_after_update(lua):
+    game, engine = skill_game(lua)
+    engine.fail_recalculate = True
+    poll(game, engine)
+    snapshot = saved_state(lua, game)
+    lua.globals().legacy_snapshot = snapshot
+    lua.execute("""
+        local plan=legacy_snapshot.gamma_archipelago_v1.skill_plans[1]
+        plan.levels={current_level=1,prev_requirement=750,requirement=1687.5,experience=750}
+        plan.stats={effect=1.1}
+        haru_skills.skills_levels.strength.current_level=1
+        haru_skills.skills_levels.strength.prev_requirement=750
+        haru_skills.skills_levels.strength.requirement=1687.5
+        haru_skills.skills_levels.strength.experience=750
+        haru_skills.skills_stats.strength.effect=1.1
+    """)
+    game.load_state(snapshot)
+    engine.fail_recalculate = False
+    poll(game, engine)
+    assert progress(lua, game).received_count == 1
+    assert lua.globals().haru_skills.skills_levels.strength.current_level == 1
+    assert lua.globals().haru_skills.skills_stats.strength.effect == pytest.approx(1.1)

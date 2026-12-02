@@ -44,7 +44,14 @@ The Haruka adapter supports the original 15-level cap and the active GAMMA
 "Skill System Balance" 30-level cap. Both use the inspected native level/stat
 increment formula. Other cap values remain unsupported and leave the reward
 pending. Failed recalculation retains its saved target for retry without adding
-the level again; a capped skill consumes the receipt without exceeding its cap.
+levels again; a capped skill consumes the receipt without exceeding its cap.
+
+Each newly planned skill reward grants three levels of its named skill, or the
+remaining levels below the native cap. XP thresholds and stat increments advance
+for every granted level. Published item names/IDs and save schemas stay unchanged.
+Already-applied receipts are not upgraded retroactively; pending saved plans retain
+their original target so an update during a failed recalculation cannot regrant
+levels. New receipts in an existing seed use the three-level grant after deployment.
 
 This presentation update does not change checks, rewards, IDs, settings digests
 or save schemas. Notice identities and acknowledgements remain unchanged, so
