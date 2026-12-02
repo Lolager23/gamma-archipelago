@@ -1691,3 +1691,40 @@ launch, server restart, save/session switch, private developer-panel modificatio
 or protected normal-game write was performed. Existing Mini check recovery is
 separate operational work; this PR changes no active server progress. Current-head
 Windows/Linux CI must be checked separately before treating the PR as validated.
+
+## Exoskeleton observation and two northern regions (2 December 2026)
+
+The native equipment observer previously rechecked AP placement/PDA assumptions
+before recording a worn Exoskeleton/Nosorog. Three initialized-character
+regressions reproduced the delayed check at the repaired-condition assertion
+against the original production source, covering practical logic, regional logic
+and both together. The observer now records the qualifying worn suit independently
+of those forecasts. Tests cover inventory-only ownership, the 64.9%/65% boundary
+and completed-check persistence after unequipping and save/load.
+
+The solver and PDA instead require Scorcher shutdown and two distinct reachable
+maps from the existing post-Red-Forest roster. Radar and Red Forest do not count;
+Red Forest's own key is not mandatory. Practical logic retains calibrated psi
+protection and cannot substitute goodwill for the two maps. Actual APWorld tests
+withhold every northern key except Pripyat, reject the check, then collect CNPP
+South's key and accept it while Red Forest remains locked. Custom practical-only
+settings declare the required shutdown event. Machinegun, Heavy armour and normal
+equipment-use permissions retain their existing rules.
+
+The initial affected verifier passed **2,667 tests** and found one obsolete Lua
+expectation that required delaying the exoskeleton check. After correcting that
+test, the complete Lua area passed **1,515 tests** and **19 untraced real AP server
+tests** passed. No production code changed after the covered affected run. The
+three changed Python modules measured **100% line and branch coverage** and passed
+their independent gates. Changed Lua measured 100% executable lines for equipment
+checks and regional readiness, and at least 95% for practical readiness; Lua
+branch coverage is not measured. Lint, formatting, typing and package generation
+passed. Current-head Windows/Linux CI and package checksums are recorded in the
+PR; full release sweeps and native game acceptance are **not run**.
+
+No catalogue IDs, options, digests, protocol fields or save/receipt schemas change.
+New placement assumptions apply to future generation; an existing archive is not
+refilled. Already completed checks stay complete, and a qualifying suit still
+worn at a future update can be observed normally. This source-only change makes
+no deployment, game launch, live server command, save edit, session reset,
+developer-panel modification or protected normal-installation write.

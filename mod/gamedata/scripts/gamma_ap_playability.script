@@ -26,6 +26,10 @@ function reason(state, row, regions, psi)
             and config.starting_tools == 2 and not state.unlocks.gear_tools then return "Equipment permission required: tools (artefact melter)" end
     end
     if config.playability_logic ~= 1 then return end
+    if gamma_ap_progression_readiness.exoskeleton(row) then
+        if not psi then return "Exoskeleton placement: calibrated psi protection required" end
+        return gamma_ap_progression_readiness.exoskeleton_reason(regions)
+    end
     local economy = gamma_ap_catalog.opening_economy
     local cash = category == "checks_shop_purchases" and row.key == economy.contract_key
         and math.floor(economy.starting_money_rubles*(config.starting_money or 0)/100) >= row.price
