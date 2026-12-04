@@ -238,10 +238,15 @@ export function showSummary(result, metadata, options) {
   $("summary-copy").textContent =
     "Independent categories. One connected adventure.";
   $("check-total").textContent = result?.network_checks ?? "—";
-  $("reward-total").textContent = result?.reward_types ?? "—";
-  $("required-total").textContent = result
-    ? `${result.required_rewards} required progression items`
+  const budget = result?.pool_budget;
+  const extraCopies = budget ? Object.values(budget.guaranteed_useful).reduce((sum, count) => sum + count, 0) : 0;
+  $("reward-total").textContent = budget ? budget.required_copies + extraCopies : "—";
+  $("required-total").textContent = budget
+    ? `${budget.required_copies} required + ${extraCopies} extra copies`
     : "Check configuration below";
+  $("reward-variety").textContent = result
+    ? `${result.reward_types} eligible types · ${budget.filler_slots} spare slots`
+    : "Reward variety and spare slots unavailable";
   $("slots-summary").textContent = result?.reward_slots ?? "—";
   $("progression-summary").textContent = result?.required_rewards ?? "—";
   $("time-total").textContent = result

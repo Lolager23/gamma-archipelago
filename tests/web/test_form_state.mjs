@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { loadDraft, saveDraft } from "../../web/generator/draft_storage.js";
 import { explorerKind, startExplorer } from "../../web/generator/explorer.js";
-import { advancedOptions, syncAdvanced, showStepReport, loadoutOptions, bindDiscoverySelection, explainStaticControls } from "../../web/generator/ui.js";
+import { advancedOptions, syncAdvanced, showSummary, showStepReport, loadoutOptions, bindDiscoverySelection, explainStaticControls } from "../../web/generator/ui.js";
 import { configurationVisible, discoveryEnabled, mergeDiscoveryExclusions, syncControlVisibility } from "../../web/generator/control_visibility.js";
 import { rewardControls, syncRewardControls } from "../../web/generator/reward_controls.js";
 import {
@@ -655,4 +655,48 @@ test("direct explorer links use an explicit Standard fallback and invalid previe
     assert.match(nodes.get("draft-status").textContent,/could not be read/);
     assert.equal(nodes.get("draft-status").hidden,false);
   } finally {globalThis.document=oldDocument;globalThis.window=oldWindow;}
+});
+
+
+test("headline reward copies follow reserved quantities while variety and total slots stay distinct", () => {
+  const previous=globalThis.document;
+  const nodes=new Map();
+  const node=()=>({children:[],append(...children){this.children.push(...children);},
+    replaceChildren(...children){this.children=children;}});
+  const html=readFileSync(new URL("../../web/generator/index.html",import.meta.url),"utf8");
+  for (const match of html.matchAll(/\bid="([^"]+)"/g)) nodes.set(match[1],node());
+  globalThis.document={getElementById:id=>nodes.get(id)??null,querySelectorAll:()=>[],createElement:node};
+  const metadata={goals:[{value:4,label:"Living Legend"}],checks:[],rewards:[]};
+  const result={preview_kind:"settings_only",network_checks:20,reward_slots:20,
+    reward_types:10,required_rewards:2,pool_budget:{required_copies:2,
+      guaranteed_useful:{Medical:4,Carry:3},filler_slots:11},
+    estimates:{goal_hours:[1,2],completion_hours:[2,4],sessions:[1,2],
+      assumptions:{session_hours:2},method:"estimate",breakdown_hours:{}}};
+  try {
+    showSummary(result,metadata,{goal:4});
+    assert.equal(nodes.get("reward-total").textContent,9);
+    assert.equal(nodes.get("required-total").textContent,"2 required + 7 extra copies");
+    assert.equal(nodes.get("reward-variety").textContent,"10 eligible types · 11 spare slots");
+    const increased={...result,pool_budget:{...result.pool_budget,
+      guaranteed_useful:{Medical:6,Carry:3},filler_slots:9}};
+    showSummary(increased,metadata,{goal:4});
+    assert.equal(nodes.get("reward-total").textContent,11);
+    assert.equal(nodes.get("reward-variety").textContent,"10 eligible types · 9 spare slots");
+    assert.equal(nodes.get("slots-summary").textContent,20);
+    // Disabled rewards and weighted mode use the server's resolved allocation,
+    // never preserved but inactive numeric drafts.
+    showSummary({...result,reward_types:3,pool_budget:{...result.pool_budget,
+      guaranteed_useful:{Carry:3},filler_slots:15}},metadata,
+      {goal:4,reward_quantities:0,rewards_supply_medical:0,medical_packages:4000});
+    assert.equal(nodes.get("reward-total").textContent,5);
+    assert.equal(nodes.get("reward-variety").textContent,"3 eligible types · 15 spare slots");
+    showSummary({...result,required_rewards:5,pool_budget:{required_copies:5,
+      guaranteed_useful:{},filler_slots:15}},metadata,{goal:4});
+    assert.equal(nodes.get("reward-total").textContent,5);
+    assert.equal(nodes.get("required-total").textContent,"5 required + 0 extra copies");
+    showSummary(null,metadata,{goal:4});
+    assert.equal(nodes.get("reward-total").textContent,"—");
+    assert.equal(nodes.get("required-total").textContent,"Check configuration below");
+    assert.equal(nodes.get("reward-variety").textContent,"Reward variety and spare slots unavailable");
+  } finally {globalThis.document=previous;}
 });
