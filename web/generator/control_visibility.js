@@ -25,6 +25,14 @@ const dependencies = {
   reward_previews: ["checks_side_task_milestones", "checks_faction_standing"],
 };
 
+export function configurationOwner(key) {
+  const group = key.match(/^(mutant|faction|artefact)_(discovery_(mode|count)|filler_tail|extra_ceiling)$/);
+  if (group) return discoveryCategories[group[1]];
+  if (/^initial_.*_class$/.test(key)) return "rewards_starting_gear_unlocks";
+  if (key === "progressive_tool_receipts") return "rewards_progressive_tools";
+  return dependencies[key]?.length === 1 ? dependencies[key][0] : null;
+}
+
 export function configurationVisible(key, options) {
   if (key === "discovery_exclusions") return any(options, Object.values(discoveryCategories));
   const discovery = key.match(/^(mutant|faction|artefact)_(discovery_(mode|count)|filler_tail|extra_ceiling)$/);
@@ -50,9 +58,13 @@ export function discoveryEnabled(token, options) {
   return options[discoveryCategories[token.split(":", 1)[0]]] === 1;
 }
 
-export function mergeDiscoveryExclusions(values, options) {
+export function mergeDiscoveryExclusions(values, options, group) {
   // Native multi-select keyboard actions may clear invisible selections. Preserve
   // exclusions from disabled categories while updating the visible selection.
+  if (group) return [...new Set([
+    ...options.discovery_exclusions.filter(token => !token.startsWith(`${group}:`)),
+    ...values.filter(token => token.startsWith(`${group}:`)),
+  ])];
   return [...new Set([
     ...options.discovery_exclusions.filter(token => !discoveryEnabled(token, options)),
     ...values.filter(token => discoveryEnabled(token, options)),
@@ -63,8 +75,10 @@ export function syncControlVisibility(options) {
   document.querySelectorAll("[data-config]").forEach(node => {
     node.hidden = !configurationVisible(node.dataset.config, options);
   });
-  for (const option of document.getElementById("discovery-exclusions").options) {
-    option.hidden = option.disabled = !discoveryEnabled(option.value, options);
-    option.selected = options.discovery_exclusions.includes(option.value);
-  }
+  document.querySelectorAll("[data-discovery-group]").forEach(select => {
+    for (const option of select.options) {
+      option.disabled = !discoveryEnabled(option.value, options);
+      option.selected = options.discovery_exclusions.includes(option.value);
+    }
+  });
 }

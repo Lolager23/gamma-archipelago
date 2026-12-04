@@ -75,6 +75,19 @@
           </div></label
         ><label data-help="goal">Completion goal<select id="goal"></select></label>
       </section>
+      <div id="category-settings-staging" hidden>
+        <label data-config="kill_milestones" data-persistent-config>Kill totals
+          <input data-help="kill-milestones" id="kill-milestones" value="10, 25, 50, 100" aria-describedby="kill-milestone-help" />
+          <small id="kill-milestone-help">Comma-separated, increasing totals. 1–20 milestones, each from 1 to 10,000. Select Custom in the shared grind profile to edit.</small>
+        </label>
+        <label data-config="side_task_milestones" data-persistent-config>Side-task totals
+          <input data-help="task-milestones" id="task-milestones" value="5, 10, 20, 40" aria-describedby="task-milestone-help" />
+          <small id="task-milestone-help">Comma-separated, increasing totals. 1–20 milestones, each from 1 to 10,000. Select Custom in the shared grind profile to edit.</small>
+        </label>
+        <label class="toggle-extra" data-config="zone_unlock_travel" data-persistent-config>
+          <input data-option="zone_unlock_travel" data-help="unlock-travel" id="unlock-travel" type="checkbox" /> Offer one optional settlement trip when a zone key is received
+        </label>
+      </div>
       <section class="stats" aria-label="Seed totals">
         <div class="stat">
           <span data-help="totals">NETWORK CHECKS</span><strong id="check-total">—</strong
@@ -134,24 +147,7 @@
                 Choose the actions that send checks to Archipelago.
               </p>
               <div id="check-options" class="option-grid"></div>
-              <div class="milestones">
-                <label data-config="kill_milestones"
-                  >Kill totals
-                  <input
-                    data-help="kill-milestones" id="kill-milestones"
-                    value="10, 25, 50, 100"
-                    aria-describedby="milestone-help" /></label
-                ><label data-config="side_task_milestones"
-                  >Side-task totals
-                  <input
-                    data-help="task-milestones" id="task-milestones"
-                    value="5, 10, 20, 40"
-                    aria-describedby="milestone-help" /></label
-                ><small data-config="grind_profile" id="milestone-help"
-                  >Comma-separated, increasing totals. 1–20 milestones, each
-                  from 1 to 10,000.</small
-                >
-              </div>
+
             </div>
             <div
               id="rewards-pane"
@@ -164,10 +160,6 @@
                 Required progression is calculated from your checks and starting gear.
               </p>
               <div id="reward-workbench"></div>
-              <label class="toggle-extra" data-config="zone_unlock_travel"
-                ><input data-help="unlock-travel" id="unlock-travel" type="checkbox" /> Offer one optional
-                settlement trip when a zone key is received</label
-              >
               <p class="section-note">
                 Manual counts may exceed the suggested slider range, up to the
                 available check pool and 4,000 total deliveries. Native skill and
@@ -197,14 +189,10 @@
             </div>
           </section>
           <section class="panel" aria-labelledby="advanced-heading">
-            <h2 id="advanced-heading" data-help="advanced">Tracker, discovery and pacing</h2>
+            <h2 id="advanced-heading" data-help="advanced">Shared settings &amp; pacing</h2>
             <p class="section-note">Counts of zero use the full qualifying roster. Protected openings assume a fresh Loner in Cordon. Placement reports reveal spoilers only when explicitly selected.</p>
             <p class="section-note" data-help="starting_faction">Starting faction: Free Stalkers (required).</p>
             <div id="advanced-options" class="loadout-grid"></div>
-            <label data-config="discovery_exclusions" data-help="discovery-exclusions">Exclude discovery types
-              <select id="discovery-exclusions" multiple size="8" aria-describedby="exclusion-help"></select>
-            </label>
-            <p data-config="discovery_exclusions" id="exclusion-help" class="section-note">Select types to omit from per-type checks and quota rosters. Click a type again to deselect it; Ctrl/Shift and keyboard selection also remain available. Repeated encounters never advance distinct quotas.</p>
             <details><summary data-help="budget">Settings preview and reward budget</summary><pre id="budget-preview"></pre></details>
             <details><summary data-help="steps">Actual seed step calculator</summary>
               <p class="section-note">Enable a generation preview, generate the seed, then select its _gamma_preview.json from the ZIP. Placement-spoiler mode includes check and reward names. Paced steps are a planning assumption, separate from the AP solver.</p>

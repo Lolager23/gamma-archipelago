@@ -1,10 +1,12 @@
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { categoryCard, syncCategoryPanels } from "../../web/generator/category_cards.js";
+import { parkCategorySettings, mountCategorySettings } from "../../web/generator/category_settings.js";
 import { loadDraft, saveDraft } from "../../web/generator/draft_storage.js";
 import { explorerKind, startExplorer } from "../../web/generator/explorer.js";
 import { advancedOptions, syncAdvanced, showSummary, showStepReport, loadoutOptions, bindDiscoverySelection, explainStaticControls } from "../../web/generator/ui.js";
-import { configurationVisible, discoveryEnabled, mergeDiscoveryExclusions, syncControlVisibility } from "../../web/generator/control_visibility.js";
+import { configurationOwner, configurationVisible, discoveryEnabled, mergeDiscoveryExclusions, syncControlVisibility } from "../../web/generator/control_visibility.js";
 import { rewardControls, syncRewardControls } from "../../web/generator/reward_controls.js";
 import {
   DraftConfiguration,
@@ -134,8 +136,9 @@ test("advanced controls have labels, bounded values and preserve editable quota 
       {key: "shared_faction_goodwill", label: "Goodwill reward recipients",
         choices: ["Separate factions", "Allied factions"], choice_values: [0, 2]},
     ], discovery_types: [{token: "mutant:dog"}]}, options, (...edit) => edits.push(edit));
-    const [mode, count, goodwill] = document.querySelectorAll("[data-advanced]");
-    assert.equal(document.querySelectorAll("[data-advanced]").length, 3);
+    const [mode, count, initial, goodwill] = document.querySelectorAll("[data-advanced]");
+    assert.equal(document.querySelectorAll("[data-advanced]").length, 4);
+    assert.equal(initial.dataset.option,"initial_firearm_class");
     assert.deepEqual(goodwill.children.map(row => row.value), [0, 2]);
     goodwill.value = "2"; goodwill.listeners.change();
     assert.equal(mode.attributes["aria-label"], "Mutant discovery mode");
@@ -151,14 +154,14 @@ test("advanced controls have labels, bounded values and preserve editable quota 
     count.value = "12"; count.listeners.change();
     count.value = ""; count.listeners.change();
     assert.deepEqual(edits, [["shared_faction_goodwill", 2], ["mutant_discovery_count", 12], ["mutant_discovery_count", null]]);
-    assert.equal(nodes.get("discovery-exclusions").children[0].selected, true);
+
   } finally {
     globalThis.document = oldDocument;
     globalThis.Option = oldOption;
   }
 });
 
-test("class loadout controls replace binary groups and allow a zero-class start", () => {
+test("class loadout keeps ordinary starting choices while tier settings move to the equipment card", () => {
   const previous = globalThis.document, oldOption = globalThis.Option;
   const nodes = new Map();
   const makeNode = () => ({dataset:{},children:[],listeners:{},
@@ -176,15 +179,13 @@ test("class loadout controls replace binary groups and allow a zero-class start"
     loadoutOptions(metadata,{equipment_class_progression:1,rewards_starting_gear_unlocks:1,
       starting_pda:2,initial_firearm_class:1},(...edit)=>edits.push(edit));
     const controls=nodes.get("gear-options").children.flatMap(row=>row.children);
-    assert.deepEqual(controls.map(node=>node.dataset.option),["starting_pda","initial_firearm_class"]);
-    const classes=controls[1];
-    assert.equal(classes.children[0].text,"None");
-    classes.value="0"; classes.listeners.change();
-    assert.deepEqual(edits,[["initial_firearm_class",0]]);
+    assert.deepEqual(controls.map(node=>node.dataset.option),["starting_pda"]);
+    controls[0].value="1"; controls[0].listeners.change();
+    assert.deepEqual(edits,[["starting_pda",1]]);
     loadoutOptions(metadata,{equipment_class_progression:0},()=>{});
     assert.equal(nodes.get("gear-options").children.length,4);
     loadoutOptions(metadata,{equipment_class_progression:1,rewards_starting_gear_unlocks:0},()=>{});
-    assert.equal(nodes.get("gear-options").children[1].children[0].disabled,true);
+    assert.equal(nodes.get("gear-options").children.flatMap(row=>row.children).some(node=>node.dataset.option==="initial_firearm_class"),false);
   } finally {globalThis.document=previous;globalThis.Option=oldOption;}
 });
 
@@ -244,21 +245,33 @@ function rewardDocument() {
   const descendants=(node)=>node.children.flatMap(child=>[child,...descendants(child)]);
   const matches=(node,selector)=>{
     if (selector==="input[type=checkbox]") return node.tag==="input"&&node.type==="checkbox";
+    if (selector.startsWith(".")) {
+      const [className,tag]=selector.slice(1).split(" ");
+      return tag ? node.tag===tag && node.parentElement?.className.split(" ").includes(className) : node.className.split(" ").includes(className);
+    }
     const match=selector.match(/^\[data-([a-z-]+)(?:="([^"]*)")?\]$/);
     if (!match) return false;
     const key=match[1].replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase());
     return key in node.dataset&&(match[2]===undefined||node.dataset[key]===match[2]);
   };
-  const node=(tag)=>({tag,children:[],dataset:{},attributes:{},listeners:{},
+  const node=(tag)=>({tag,tagName:tag.toUpperCase(),className:"",children:[],dataset:{},attributes:{},listeners:{},parentElement:null,
     classList:{toggle(){}},
-    append(...children){this.children.push(...children);},
-    replaceChildren(...children){this.children=children;},
+    get options(){return this.children;},
+    get selectedOptions(){return this.children.filter(child=>child.selected);},
+    add(child){this.append(child);},
+    focus(){},
+    append(...children){for (const child of children) {
+      if (child.parentElement) child.parentElement.children=child.parentElement.children.filter(node=>node!==child);
+      child.parentElement=this;this.children.push(child);
+    }},
+    replaceChildren(...children){for (const child of this.children) child.parentElement=null;this.children=[];this.append(...children);},
     setAttribute(key,value){this.attributes[key]=value;},
+    getAttribute(key){return this.attributes[key]??null;},
     addEventListener(key,fn){this.listeners[key]=fn;},
     querySelectorAll(selector){return descendants(this).filter(child=>matches(child,selector));},
     querySelector(selector){return this.querySelectorAll(selector)[0]??null;}});
   const root=node("div");root.id="reward-workbench";
-  return {root,createElement:node,activeElement:null,
+  return {root,createElement:node,activeElement:null,querySelectorAll:selector=>root.querySelectorAll(selector),
     getElementById(id){return [root,...descendants(root)].find(child=>child.id===id)??null;}};
 }
 
@@ -524,7 +537,7 @@ test("visible configuration and discovery options update immediately and retain 
   const previous=globalThis.document;
   const controls=["mutant_discovery_count","shared_faction_goodwill","discovery_exclusions"].map(config=>({dataset:{config}}));
   const choices=["mutant:dog","faction:bandit","artefact:af_medusa"].map(value=>({value}));
-  globalThis.document={querySelectorAll:()=>controls,getElementById:()=>({options:choices})};
+  globalThis.document={querySelectorAll:selector=>selector==="[data-config]"?controls:[{options:choices}]};
   const options={checks_mutant_first_kills:1,checks_faction_first_kills:0,checks_artefacts:0,
     mutant_discovery_mode:1,rewards_faction_reputation:0,
     discovery_exclusions:["mutant:dog","faction:bandit","artefact:af_medusa"]};
@@ -533,13 +546,13 @@ test("visible configuration and discovery options update immediately and retain 
     syncControlVisibility(options);
     assert.deepEqual(options,snapshot);
     assert.deepEqual(controls.map(node=>node.hidden),[false,true,false]);
-    assert.deepEqual(choices.map(node=>[node.hidden,node.disabled,node.selected]),[[false,false,true],[true,true,true],[true,true,true]]);
+    assert.deepEqual(choices.map(node=>[node.disabled,node.selected]),[[false,true],[true,true],[true,true]]);
     // Native keyboard selection cleared everything, including invisible types.
     options.discovery_exclusions=mergeDiscoveryExclusions([],options);
     assert.deepEqual(options.discovery_exclusions,["faction:bandit","artefact:af_medusa"]);
     options.checks_faction_first_kills=1;
     syncControlVisibility(options);
-    assert.equal(choices[1].hidden,false);assert.equal(choices[1].selected,true);
+    assert.equal(choices[1].disabled,false);assert.equal(choices[1].selected,true);
     assert.deepEqual(mergeDiscoveryExclusions(["faction:bandit","mutant:dog"],options),
       ["artefact:af_medusa","faction:bandit","mutant:dog"]);
     options.checks_faction_first_kills=0;options.checks_mutant_first_kills=0;
@@ -699,4 +712,112 @@ test("headline reward copies follow reserved quantities while variety and total 
     assert.equal(nodes.get("required-total").textContent,"Check configuration below");
     assert.equal(nodes.get("reward-variety").textContent,"Reward variety and spare slots unavailable");
   } finally {globalThis.document=previous;}
+});
+
+
+test("category arrows expand beside the count without changing enablement or pool choices", () => {
+  const previous=globalThis.document;const doc=rewardDocument();globalThis.document=doc;
+  const options={checks_mutant_first_kills:0,mutant_discovery_count:15};const changes=[];
+  try {
+    const {card,body}=categoryCard({key:"checks_mutant_first_kills",label:"First mutant kills",count:15,
+      description:"Distinct discoveries."},options,(key,value)=>{changes.push([key,value]);options[key]=value;syncCategoryPanels(options,doc.root);},"check");
+    doc.root.append(card);
+    const [label,count,button]=card.children[0].children;
+    const checkbox=label.children[0];
+    assert.equal(count.dataset.count,"checks_mutant_first_kills");
+    assert.equal(button.getAttribute("aria-controls"),body.id);
+    assert.equal(button.disabled,true);assert.equal(body.hidden,true);
+    checkbox.checked=true;checkbox.listeners.change();
+    assert.equal(button.getAttribute("aria-expanded"),"true");assert.equal(body.hidden,false);
+    button.listeners.click();
+    assert.equal(button.getAttribute("aria-expanded"),"false");assert.equal(body.hidden,true);
+    assert.equal(checkbox.checked,true);assert.equal(options.checks_mutant_first_kills,1);
+    syncCategoryPanels(options,doc.root);
+    assert.equal(body.hidden,true); // A preview refresh must preserve the manual collapse.
+    button.listeners.click();assert.equal(body.hidden,false);
+    checkbox.checked=false;checkbox.listeners.change();assert.equal(body.hidden,true);
+    checkbox.checked=true;checkbox.listeners.change();assert.equal(body.hidden,false);
+    assert.deepEqual(changes,[["checks_mutant_first_kills",1],["checks_mutant_first_kills",0],["checks_mutant_first_kills",1]]);
+    assert.equal(options.mutant_discovery_count,15);
+  } finally {globalThis.document=previous;}
+});
+
+test("reward collapse survives quantity updates and re-enabling restores the retained count", () => {
+  const previous=globalThis.document;const doc=rewardDocument();globalThis.document=doc;
+  const options={reward_quantities:1,rewards_supply_medical:1,medical_packages:4};
+  const metadata={rewards:[{key:"rewards_supply_medical",label:"Medical",count:7}],reward_quantities:[medicalCount]};
+  try {
+    rewardControls(metadata,options,(key,value)=>{options[key]=value;syncRewardControls(metadata,options,null);});
+    const button=doc.root.querySelector('[data-category-expand="rewards_supply_medical"]');
+    const body=doc.root.querySelector('[data-reward-configuration="rewards_supply_medical"]');
+    const number=doc.root.querySelector('[data-reward-number="medical_packages"]');
+    button.listeners.click();assert.equal(body.hidden,true);
+    options.medical_packages=7;syncRewardControls(metadata,options,null);
+    assert.equal(body.hidden,true);assert.equal(number.value,7);
+    options.rewards_supply_medical=0;syncRewardControls(metadata,options,null);
+    assert.equal(button.disabled,true);assert.equal(number.value,7);
+    options.rewards_supply_medical=1;syncRewardControls(metadata,options,null);
+    assert.equal(body.hidden,false);assert.equal(number.value,7);
+    assert.equal(doc.root.querySelector('[data-count="rewards_supply_medical"]').textContent,"7");
+  } finally {globalThis.document=previous;}
+});
+
+test("single-category settings have one owner while multi-category controls remain shared", () => {
+  for (const [key,owner] of [["mutant_discovery_count","checks_mutant_first_kills"],
+    ["faction_discovery_mode","checks_faction_first_kills"],["artefact_extra_ceiling","checks_artefacts"],
+    ["kill_milestones","checks_kill_milestones"],["side_task_milestones","checks_side_task_milestones"],
+    ["initial_firearm_class","rewards_starting_gear_unlocks"],["initial_helmet_class","rewards_starting_gear_unlocks"],
+    ["shared_faction_goodwill","rewards_faction_reputation"],["combined_skill_rewards","rewards_stat_levels"],
+    ["progressive_tool_receipts","rewards_progressive_tools"],["zone_unlock_travel","rewards_zone_keys"],
+    ["settlement_reputation_logic","checks_settlements"]]) assert.equal(configurationOwner(key),owner,key);
+  for (const key of ["equipment_check_condition","tool_use_permissions","grind_profile","permission_supplies",
+    "reward_previews","randomized_stash_loot","pda_tracker","generation_preview"])
+    assert.equal(configurationOwner(key),null,key);
+});
+
+test("category setting placement is singular and discovery pickers preserve other groups' exclusions", () => {
+  const previous=globalThis.document,oldOption=globalThis.Option;
+  const doc=rewardDocument();globalThis.document=doc;
+  globalThis.Option=class {constructor(text,value){const option=doc.createElement("option");option.textContent=text;option.value=value;return option;}};
+  const options={checks_mutant_first_kills:1,checks_faction_first_kills:1,checks_artefacts:1,
+    rewards_starting_gear_unlocks:1,equipment_class_progression:1,initial_firearm_class:0,
+    discovery_exclusions:["mutant:dog","faction:bandit","artefact:af_medusa"]};
+  const metadata={advanced:[{key:"mutant_discovery_count",label:"Distinct mutant count",maximum:25},
+    {key:"initial_firearm_class",label:"Starting firearm tier",choices:["None","A","B","C","D"]},
+    {key:"grind_profile",label:"Grind profile",choices:["Custom","Short"]}],
+    discovery_types:[{group:"mutant",token:"mutant:dog"},{group:"faction",token:"faction:bandit"},
+      {group:"artefact",token:"artefact:af_medusa"}],help:{}};
+  const addContainer=id=>{const node=doc.createElement("div");node.id=id;doc.root.append(node);return node;};
+  try {
+    const staging=addContainer("category-settings-staging");addContainer("advanced-options");
+    const persistent=doc.createElement("label");persistent.dataset.config="kill_milestones";persistent.dataset.persistentConfig="";
+    const input=doc.createElement("input");input.value="5, 15";let calls=0;
+    input.addEventListener("input",()=>calls++);persistent.append(input);staging.append(persistent);
+    const keys=["checks_mutant_first_kills","checks_faction_first_kills","checks_artefacts","checks_kill_milestones","rewards_starting_gear_unlocks"];
+    let cards=[];
+    const createCards=()=>{cards=keys.map(key=>categoryCard({key,label:key,count:1},options,()=>{},key.startsWith("checks_")?"check":"reward").card);doc.root.append(...cards);};
+    const change=(key,value)=>{options[key]=value;};
+    createCards();advancedOptions(metadata,options,change);mountCategorySettings(metadata,options,change);
+    const tier=doc.root.querySelector('[data-config="initial_firearm_class"]');
+    assert.equal(tier.parentElement.id,"settings-rewards_starting_gear_unlocks");
+    const select=tier.children[0];select.value="0";select.listeners.change();assert.equal(options.initial_firearm_class,0);
+    assert.equal(persistent.parentElement.id,"settings-checks_kill_milestones");
+    assert.equal(doc.getElementById("advanced-options").children.length,1);
+    assert.equal(doc.getElementById("advanced-options").children[0].dataset.config,"grind_profile");
+    const mutant=doc.root.querySelector('[data-discovery-group="mutant"]');
+    mutant.children[0].selected=false;mutant.listeners.change();
+    assert.deepEqual(options.discovery_exclusions,["faction:bandit","artefact:af_medusa"]);
+    mutant.listeners.mousedown({target:mutant.children[0],button:0,preventDefault(){}});
+    assert.deepEqual(options.discovery_exclusions,["faction:bandit","artefact:af_medusa","mutant:dog"]);
+    mountCategorySettings(metadata,options,change);
+    assert.equal(doc.root.querySelectorAll("[data-discovery-group]").length,3);
+    parkCategorySettings();assert.equal(persistent.parentElement,staging);
+    // Preset rendering replaces cards, but persistent inputs keep their one listener.
+    for (const card of cards) doc.root.children=doc.root.children.filter(child=>child!==card);
+    createCards();advancedOptions(metadata,options,change);mountCategorySettings(metadata,options,change);
+    assert.equal(doc.root.querySelectorAll('[data-config="initial_firearm_class"]').length,1);
+    assert.equal(doc.root.querySelectorAll("[data-discovery-group]").length,3);
+    assert.equal(persistent.parentElement.id,"settings-checks_kill_milestones");
+    assert.equal(input.value,"5, 15");input.listeners.input();assert.equal(calls,1);
+  } finally {globalThis.document=previous;globalThis.Option=oldOption;}
 });

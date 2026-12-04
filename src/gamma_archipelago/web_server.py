@@ -21,6 +21,8 @@ ASSETS = {
     "/form_state.js": "form_state.js",
     "/reward_controls.js": "reward_controls.js",
     "/control_visibility.js": "control_visibility.js",
+    "/category_cards.js": "category_cards.js",
+    "/category_settings.js": "category_settings.js",
 }
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript"}
 

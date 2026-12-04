@@ -1,3 +1,4 @@
+import { categoryCard } from "./category_cards.js";
 import { categoryCount } from "./form_state.js";
 
 export const $ = (id) => document.getElementById(id);
@@ -18,22 +19,8 @@ export function element(tag, text = "", className = "", explanation = "") {
 }
 
 export function categoryOptions(container, definitions, options, change) {
-  $(container).replaceChildren(
-    ...definitions.map(({ key, label, count, description }) => {
-      const row = element("label", "", "option", description);
-      const input = document.createElement("input");
-      input.type = "checkbox";
-      input.checked = options[key] === 1;
-      input.dataset.option = key;
-      input.addEventListener("change", () =>
-        change(key, Number(input.checked)),
-      );
-      const badge = element("em", String(count));
-      badge.dataset.count = key;
-      row.append(input, element("span", label), badge);
-      return row;
-    }),
-  );
+  $(container).replaceChildren(...definitions.map(definition =>
+    categoryCard(definition, options, change, "check").card));
 }
 
 export function loadoutOptions(metadata, options, change) {
@@ -57,18 +44,6 @@ export function loadoutOptions(metadata, options, change) {
       label.append(select);
       return label;
     }),
-    ...(classes ? metadata.advanced.filter(({key}) => /^initial_.*_class$/.test(key)).map(({key,label,choices}) => {
-      const row = element("label", label, "", metadata.help?.[key]);
-      row.dataset.config = key;
-      const select = document.createElement("select");
-      select.dataset.option = key;
-      choices.forEach((text,index) => select.add(new Option(text,index)));
-      select.value = options[key];
-      select.disabled = options.rewards_starting_gear_unlocks !== 1;
-      select.addEventListener("change", () => change(key,Number(select.value)));
-      row.append(select);
-      return row;
-    }) : []),
     ...(classes ? [element("p", "Knife use is always allowed. A missing starter knife and each permitted backpack tier are supplied free.")] : []),
   );
   $("quantity-options").replaceChildren(
@@ -96,8 +71,7 @@ export function loadoutOptions(metadata, options, change) {
 export function advancedOptions(metadata, options, change) {
   $("advanced-options").replaceChildren(
     ...metadata.advanced.filter(({key}) =>
-      !["reward_quantities", "varied_filler", "randomized_stash_loot"].includes(key) &&
-      !/^initial_.*_class$/.test(key)).map(({ key, label, maximum, choices, choice_values }) => {
+      !["reward_quantities", "varied_filler", "randomized_stash_loot"].includes(key)).map(({ key, label, maximum, choices, choice_values }) => {
       const row = element("label", label, "", metadata.help?.[key]);
       row.dataset.config = key;
       const input = document.createElement(choices ? "select" : "input");
@@ -118,13 +92,6 @@ export function advancedOptions(metadata, options, change) {
       );
       row.append(input);
       return row;
-    }),
-  );
-  $("discovery-exclusions").replaceChildren(
-    ...metadata.discovery_types.map(({ token }) => {
-      const option = new Option(token.replaceAll("_", " "), token);
-      option.selected = options.discovery_exclusions.includes(token);
-      return option;
     }),
   );
 }
