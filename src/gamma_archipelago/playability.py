@@ -6,6 +6,7 @@ from importlib.resources import files
 from typing import TYPE_CHECKING, Any
 
 from .goodwill import copies
+from .progression_readiness import exoskeleton, exoskeleton_allowed
 
 if TYPE_CHECKING:
     from .configuration import SeedConfiguration
@@ -115,6 +116,8 @@ def allowed(
         return True
     if not _money_access(configuration, row, count):
         return False
+    if exoskeleton(row):
+        return bool(count("Calibrated Psi Protection") and exoskeleton_allowed(count, reachable))
     if (
         firearm_required(row)
         and dict(configuration.gear)["starting_firearms"] == 2

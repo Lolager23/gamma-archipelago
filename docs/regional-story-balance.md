@@ -12,11 +12,24 @@ it does not repair an existing archive or switch a running session.
 | Later Living Legend steps before Path Pripyat | Retain the Scorcher readiness requirements |
 | Path Pripyat and subsequent story steps/goals | Expert tools, Heavy outfit permission, Class D firearm permission |
 | Use Firearm Repair Class: D | Expert Tools for AP placement/PDA logic only; qualifying real firearm use still counts without tools |
-| Fire Machinegun; Exoskeleton/Nosorog check | Scorcher disabled, Red Forest reachable and another northern region reachable |
+| Fire Machinegun check | Scorcher disabled, Red Forest reachable and another northern region reachable |
+| Exoskeleton/Nosorog check placement/PDA forecast | Scorcher disabled and two distinct northern maps reachable beyond Radar/Red Forest; calibrated psi protection when practical logic is enabled |
 | Distinct artefacts 21–40, and optional overflow | Artefact recipe permission as well as the existing melter and detector requirements |
 
-The northern-region set includes Limansk. AP goodwill cannot replace the new
-Scorcher/Red Forest requirement for machinegun or exoskeleton checks. Their own
+The northern-region set includes Limansk. Machinegun logic retains its specific
+Red Forest requirement. Exoskeleton logic instead counts two distinct maps in
+`post_red_forest_regions`: Jupiter, Jupiter Underground, Limansk, Hospital,
+Pripyat, CNPP South, CNPP North, Monolith Control Center, Sarcophagus, Generators,
+War Lab, Outskirts and Zaton. Radar and Red Forest do not contribute to that count;
+the Red Forest key is not mandatory if another route reaches two qualifying maps.
+These are reachable map regions, not repeated visits or a new travel counter.
+AP goodwill cannot substitute for either exoskeleton map or the shutdown.
+Both the practical-logic fallback and regional readiness use this requirement.
+
+The exoskeleton's actual completion trigger is a permitted suit worn at the
+configured condition threshold, regardless of its placement forecast. Save/load
+retains that observed completion. No new zone-based equipping prohibition is
+introduced. Other equipment checks retain their existing runtime rules. Their own
 class and condition requirements also apply. Equipment-use observations have no
 repair-tool prerequisite. Class D placement alone assumes Expert Tools; this is
 enabled by `regional_progression` with `rewards_progressive_tools`. Disabling

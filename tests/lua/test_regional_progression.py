@@ -111,6 +111,23 @@ def test_northern_check_requires_real_shutdown_red_forest_and_another_northern_r
     assert module.reason(state, row, regions, 28052716)
 
 
+def test_exoskeleton_forecast_requires_shutdown_and_two_maps_beyond_radar_red_forest(lua):
+    state = fresh(lua)
+    module = lua.globals().gamma_ap_progression_readiness
+    row = lua.globals().gamma_ap_catalog.tracker_checks[28052704]
+    regions = lua.table(jupiter=True, zaton=True)
+    assert "Brain Scorcher" in module.reason(state, row, regions, 28052704)
+    lua.execute("has_alife_info=function() error('native info unavailable') end")
+    assert "Brain Scorcher" in module.reason(state, row, regions, 28052704)
+    lua.execute("has_alife_info=function() return true end")
+    regions.zaton = False
+    regions.l10_radar = regions.l10_red_forest = True
+    assert "1 / 2" in module.reason(state, row, regions, 28052704)
+    regions.zaton = True
+    regions.l10_radar = regions.l10_red_forest = False
+    assert module.reason(state, row, regions, 28052704) is None
+
+
 def test_artefact_recipe_reason_is_separate_from_the_melter(lua):
     state = fresh(lua)
     module = lua.globals().gamma_ap_progression_readiness

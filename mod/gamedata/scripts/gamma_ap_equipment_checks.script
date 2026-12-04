@@ -63,6 +63,9 @@ end
 
 local function eligible(state, id)
     local row = gamma_ap_catalog.tracker_checks[id]
+    -- A qualifying worn exoskeleton is an observed fact; forecast access is
+    -- deliberately stricter and belongs to the APWorld/PDA projection.
+    if gamma_ap_progression_readiness.exoskeleton(row) then return true end
     if gamma_ap_equipment_classes.check_reason(state,row) then return false end
     local practical=state.configuration.options.playability_logic == 1
         and (row.category == "checks_armour_tiers" and tonumber(row.key) >= 3 or row.weapon_grade == "D")
