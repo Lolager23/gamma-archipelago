@@ -23,4 +23,18 @@
     <string id="ui_mcm_gamma_archipelago_lab_roster"><text>All Labs goal: enter X18, X16, X19, X8 and War Lab. Ordinary underground areas do not count.</text></string>
     <string id="ui_mcm_gamma_archipelago_connection_status"><text>Show Archipelago connection status</text></string>
     <string id="ui_mcm_gamma_archipelago_connection_status_desc"><text>Prints the server connection and local checks still awaiting server confirmation.</text></string>
+    <string id="ui_mcm_gamma_archipelago_reroll_lost_signal"><text>Reroll a locked Lost Signal destination</text></string>
+    <string id="ui_mcm_gamma_archipelago_reroll_lost_signal_desc"><text>Moves an active ordinary Lost Signal job to an accessible destination. Available only before the search begins or quest objects spawn. Keeps the job, giver and frequency; grants no completion or rewards.</text></string>
+    <string id="gamma_ap_lost_signal_assigned"><text>Lost Signal destination: %s. Use the frequency shown in your task.</text></string>
+    <string id="gamma_ap_lost_signal_rerolled"><text>Lost Signal moved to %s. Your quest giver and radio frequency are unchanged.</text></string>
+    <string id="gamma_ap_lost_signal_not_ready"><text>Load your matching Archipelago save with zone keys enabled before changing Lost Signal.</text></string>
+    <string id="gamma_ap_lost_signal_no_targets"><text>No accessible Lost Signal destination is available. Unlock an eligible zone before accepting or rerolling this job.</text></string>
+    <string id="gamma_ap_lost_signal_unsupported"><text>Lost Signal support is unavailable for this quest or GAMMA version. No destination was changed.</text></string>
+    <string id="gamma_ap_lost_signal_uncertain"><text>The Lost Signal change could not be confirmed. Check your current task before trying again.</text></string>
+    <string id="gamma_ap_lost_signal_no_dialogue"><text>Discuss the Lost Signal job with its quest giver before selecting a destination.</text></string>
+    <string id="gamma_ap_lost_signal_active"><text>You already have this Lost Signal job. Use the locked-destination reroll option to repair it.</text></string>
+    <string id="gamma_ap_lost_signal_no_job"><text>No active ordinary Lost Signal job can be rerolled.</text></string>
+    <string id="gamma_ap_lost_signal_spawned"><text>This Lost Signal search has already begun or spawned quest objects. Its destination was kept to protect your progress.</text></string>
+    <string id="gamma_ap_lost_signal_already_open"><text>Your Lost Signal destination is already accessible. No reroll was performed.</text></string>
+    <string id="gamma_ap_lost_signal_stale_offer"><text>This Lost Signal offer is no longer valid. Discuss the job again before accepting it.</text></string>
 </string_table>

@@ -1,10 +1,16 @@
 # Buyable Archipelago shop checks
 
 `checks_shop_purchases` is an independent APWorld toggle, off by default. It adds
-nine location checks: three contracts at each of Sidorovich, Barman and Sakharov.
-Each trader charges 2,500, 7,500 and 15,000 RU: 25,000 RU per trader and 75,000 RU
-for all nine. Prices are fixed service prices, independent of native stock prices.
-The catalogue owns each contract's ID, name, description, trader and price.
+twelve location checks: three contracts at each of Sidorovich, Barman, Sakharov
+and Beard. Each trader charges 2,500, 7,500 and 15,000 RU: 25,000 RU per trader
+and 100,000 RU for all twelve. Prices are fixed service prices, independent of
+native stock prices. The catalogue owns each contract's ID, name, description,
+trader and price.
+
+Beard sells the Skadovsk Trade Contract, Zaton Supply Contract and Zaton
+Expedition Contract in Zaton. The adapter matches his native story ID
+`zat_a2_stalker_barmen` and requires Zaton access when zone keys are enabled.
+He does not gain a first-ordinary-purchase check under `checks_shops`.
 
 The **AP shop** button sits at the bottom of the trader identity section, above
 the supply-rank and money row. Its 18-unit height fits the supported header gap
@@ -51,9 +57,10 @@ check/receipt processing continues when the optional shop UI is unavailable.
 
 ## Generation and compatibility
 
-Published IDs **28052921–28052929** are new. The earlier `checks_shops` option and
-its IDs retain their original first-ordinary-purchase behaviour; buying an AP
-contract is independent of that category. The new default zero is omitted from
+The original contract IDs **28052921–28052929** retain their meanings and prices.
+Beard adds **28052930–28052932**; no published ID is reused. The earlier
+`checks_shops` option and its IDs retain their original first-ordinary-purchase
+behaviour; buying an AP contract is independent of that category. The default zero is omitted from
 the configuration digest and wire option records, preserving existing seed
 identities, location sets and disabled-shop configurations for the previous add-on.
 Enable the option in a **new seed**, upgrade world/client/add-on together, and
@@ -61,15 +68,26 @@ use a fresh Dev character for that seed. Existing bound characters are not reset
 or silently attached to another seed. The current Brain Scorcher session stays
 unchanged and does not acquire new locations retrospectively.
 
-The existing missable service-check policy applies: exclude progression by default,
-omit entirely, or explicitly allow progression. Availability of named NPCs and
-earning currency through normal play are native assumptions, not solver-proven
-income or spawn guarantees. Regional access rules still apply. Required
-progression is budgeted before the reward pool is filled; default exclusions keep
-required unlocks out of these purchases. Settings previews list individual prices
-and the exact selected `shop_cost_ru`; income-grind time is not calibrated into
-the playtime estimate. See `examples/shops/shop-purchases.yaml` for a small fresh-seed
-configuration.
+The internal `shop_contract_revision` defaults to one for fresh worlds. An absent
+or zero revision keeps the original nine checks, configuration digest and wire
+records. Beard's three contracts are omitted from those archived manifests and
+cannot spend money there. Cross-revision payment intents and truncated new
+manifests are refused before bridge publication or save copy. The earlier #133
+compatibility correction is included in this merge review before Beard reaches
+main. Existing server placements and earned progress are not rewritten.
+There is no save-schema migration. Use matching bundles for new worlds.
+
+Current playability logic keeps paid contracts available even when fragile checks
+are omitted, and permits progression rewards. The 15,000 RU expedition contracts
+reject equipment permissions under the shared placement rules. With playability
+logic disabled, the legacy missable service-check policy excludes progression by
+default, omits contracts entirely, or explicitly allows progression. Availability
+of named NPCs and earning currency through normal play remain native assumptions,
+not solver-proven income or spawn guarantees. Regional access rules still apply.
+Required progression is budgeted before the reward pool is filled. Settings
+previews list individual prices and the exact selected `shop_cost_ru`;
+income-grind time is not calibrated into the playtime estimate. See
+`examples/shops/shop-purchases.yaml` for a small fresh-seed configuration.
 
 ## Assets and acceptance
 
@@ -87,11 +105,17 @@ and captures `TMode_Init`, `Reset` and `Update` delegates; it replaces no base f
 Regression, coverage, generation/server and current-head CI results are on the PR.
 Model/asset previews are not in-game captures.
 
+Beard's identity was checked against the extracted Anomaly
+`creatures/spawn_sections_zaton.ltx` story ID and
+`gameplay/character_desc_zaton.xml` character definition. Installed GAMMA
+character overrides retain `zat_a2_stalker_barmen`. These are source checks;
+his live trader page and contract purchases still need native acceptance.
+
 Native acceptance remains **not run**, for Owen:
 
 1. Generate with the new toggle on and start a fresh Dev character, retaining the
    existing session/saves separately. Confirm the disabled option leaves traders normal.
-2. Earn enough money and buy each contract at each of the three traders. Verify
+2. Earn enough money and buy each contract at each of the four traders. Verify
    the exact expense, named check, AP reward/recipient, Purchased status and icon.
 3. Check insufficient funds, repeated interaction, save/reload, offline delivery,
    reconnect and older-save/server-confirmed recovery without another charge.

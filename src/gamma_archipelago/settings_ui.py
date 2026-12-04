@@ -5,9 +5,11 @@ from .reward_quantities import DEFAULT_COUNTS
 
 CHOICES = {
     "combined_skill_rewards": ["Named-skill rewards (legacy)", "All four skills per reward"],
+    "combined_story_checks": ["Legacy two-check manifest", "One Barkeep-or-Aslan story check"],
     "shared_faction_goodwill": [
         "Legacy faction-specific goodwill",
-        "Twelve all-faction goodwill rewards",
+        "Legacy all-eight-faction goodwill",
+        "Twelve allied-faction goodwill rewards",
     ],
     "varied_filler": ["Legacy basic filler", "Varied enabled supplies and stashes"],
     "randomized_stash_loot": ["Fixed legacy stash contents", "Varied tier/calibre stash contents"],
@@ -103,6 +105,8 @@ def advanced_options() -> list[dict[str, object]]:
         if key
         not in {
             "ap_start",
+            "shop_contract_revision",
+            "quest_type_roster",
             "artefact_overflow_count",
             "supply_ammo_calibre",
             "skill_reward_levels",

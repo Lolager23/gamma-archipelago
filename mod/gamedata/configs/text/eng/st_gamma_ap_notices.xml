@@ -981,6 +981,15 @@
     <string id="gamma_ap_cause_value_shop_purchase_4261726d616e202d20526f73746f6b20547261646520436f6e7472616374">
         <text>Barman - Rostok Trade Contract</text>
     </string>
+    <string id="gamma_ap_cause_value_shop_purchase_4265617264202d20536b61646f76736b20547261646520436f6e7472616374">
+        <text>Beard - Skadovsk Trade Contract</text>
+    </string>
+    <string id="gamma_ap_cause_value_shop_purchase_4265617264202d205a61746f6e2045787065646974696f6e20436f6e7472616374">
+        <text>Beard - Zaton Expedition Contract</text>
+    </string>
+    <string id="gamma_ap_cause_value_shop_purchase_4265617264202d205a61746f6e20537570706c7920436f6e7472616374">
+        <text>Beard - Zaton Supply Contract</text>
+    </string>
     <string id="gamma_ap_cause_value_shop_purchase_53616b6861726f76202d20536369656e746966696320537570706c7920436f6e7472616374">
         <text>Sakharov - Scientific Supply Contract</text>
     </string>
@@ -1046,6 +1055,9 @@
     </string>
     <string id="gamma_ap_cause_value_story_4c6976696e67204c6567656e64202f2046696e697368">
         <text>Living Legend / Finish</text>
+    </string>
+    <string id="gamma_ap_cause_value_story_4c6976696e67204c6567656e64202f20466f6c6c6f77696e672074686520547261696c20284261726b656570206f722041736c616e29">
+        <text>Living Legend / Following the Trail (Barkeep or Aslan)</text>
     </string>
     <string id="gamma_ap_cause_value_story_4c6976696e67204c6567656e64202f204d65646963616c20537570706c696573">
         <text>Living Legend / Medical Supplies</text>
@@ -1358,6 +1370,9 @@
     </string>
     <string id="gamma_ap_reward_28051309">
         <text>Faction Goodwill: All Factions</text>
+    </string>
+    <string id="gamma_ap_reward_28051310">
+        <text>Faction Goodwill: Allied Factions</text>
     </string>
     <string id="gamma_ap_reward_28051401">
         <text>Skill Level: Strength</text>

@@ -35,3 +35,20 @@ all skills, XP boundaries, invalid schemas, absent integration, cap, recalculati
 failure and save/load without duplicate levels. Lua branch coverage is not
 measured. Actual stat/UI changes are not run, reserved for Owen after merge.
 No game launch, deployment or protected-install changes were performed.
+
+
+## Merge-review save and client compatibility hardening
+
+Saved individual and combined skill targets are validated before copying or
+applying them. Valid legacy individual plans and pending four-skill plans retain
+their absolute targets and ordered receipt history. Malformed nesting, missing
+skill groups, nonnumeric targets, invalid receipt indices and plans attached to
+non-skill receipts are refused before native mutation. No schema migration runs.
+Eight new reproducing cases previously accepted inconsistent saved targets;
+shape-validation regressions now retain safe refusal and valid partial retries.
+
+The companion's raw pre-class manifest reader also excludes later versioned
+allied/combined-skill rewards (and version-tagged psi devices). Modern contracts
+still require their complete selected manifest. Two regression cases reproduced
+legacy raw-manifest rejection; corrected client cases pass without accepting a
+new contract downgraded to an old manifest. Current sessions are not rewritten.
