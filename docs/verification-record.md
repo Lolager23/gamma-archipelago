@@ -1,5 +1,61 @@
 # Verification record
 
+## Known hints in tracker chat - 29 November 2026
+
+The chat view now keeps the complete server-known hint list separate from its
+bounded recent-room history. Show my hints reads the current slot's upstream
+hint datastore with Get; it does not buy a hint or broadcast its contents.
+Found entries remain visible, unresolved entries sort first, and plain-text
+rendering prevents ANSI colour fragments in the PDA. The optional known-hints
+snapshot is session/configuration bound and bounded separately; old room-feed
+limits and check/receipt/save formats remain unchanged.
+
+Focused Python/client assertions passed 39 tests. Added regressions cover
+100 known hints despite room overflow, found records, empty lists, malformed
+fields, wrong-session native data and atomic snapshot writing. The actual AP
+server boundary exercises an unresolved hint and its subsequent found state,
+checking that a refresh leaves hint points, checks and received history unchanged.
+Affected verification, per-module coverage and current-head Windows/Linux CI
+are recorded on the PR. Lua branch coverage is not measured. Full release
+verification and native engine acceptance are not run.
+
+Source-only increment: no installed-file update, game launch, session switch,
+developer-panel change or normal-game write. Existing Owen/Mini progress stays
+intact. Upgrade the companion and add-on together for the new presentation file.
+
+## Retired mutant defaults - 29 November 2026
+
+Exclude Borya, Bibliotekar and Rat in new APWorld, preset and generator defaults.
+Use the existing per-seed exclusions contract, preserving canonical IDs and
+legacy/explicit-empty configuration meaning. New all-types quotas select 22;
+old configurations still select 25. Native adapters already reject excluded
+observations and preserve older canonical observations under their saved config.
+
+Focused discovery/APWorld/preset regressions passed 31 tests. Tests cover named
+and generic selection, preview parity, over-ceiling rejection, independent preset
+defaults and unchanged missing/empty legacy configuration identity. Affected
+verification and exact-head Windows/Linux evidence are recorded on the PR.
+Native acceptance and full release verification are not run. No installation,
+save, developer-panel or protected normal-game file is changed by this PR.
+
+## Call North calibrated-device logic - 29 November 2026
+
+Require calibrated psi protection for Call North and Breakthrough in the AP
+placement graph and the generated native tracker projection. Preserve normal
+Sakharov acquisition when AP progression stash rewards are disabled, including
+story-enabled pilot configurations without regional/quest-zone logic.
+
+Focused regional-story assertions passed 26 tests. New regressions supply all
+other items and Yantar access while withholding the helmet reward, then verify
+that both checks reject access and self-placement until the Cordon claim event
+becomes possible. Two filled Living Legend seeds remain beatable and their helmet
+placements are reachable without that same reward. Native tests exercise blocked,
+available and already-completed PDA rows. The actual task observer is unchanged.
+Affected verification and exact-head Windows/Linux evidence are recorded on the
+PR; Lua branch coverage is not measured. Native acceptance and full release
+verification are not run. Current Owen/Mini placements/progress and all installed
+files, including the private developer panel and normal game, are unchanged.
+
 ## 27 November 2026 — suppress message replay on region changes
 
 Room cursors and first-entry/chat counters previously lived only in Lua locals.
@@ -1693,6 +1749,74 @@ separate operational work; this PR changes no active server progress. Current-he
 Windows/Linux CI must be checked separately before treating the PR as validated.
 
 
+### Donation completion detection - 27 November 2026
+
+The native faction-change payment templates carry `storyline=true`; the generic
+story exclusion previously discarded their successful completion before Donation
+classification. Allow this one explicit normalized type while preserving known
+story-ID precedence and keeping those payments outside side-task totals. No IDs,
+configuration keys, save schemas, receipt history or AP placement rules change.
+
+The regression failed eleven cases before the fix and passed all nineteen after
+it. Affected verification against `origin/main` passed 1,529 native adapter tests,
+static checks and deterministic packaging. `gamma_ap_tasks.script` measured 100%
+executable-line coverage; Lua branch coverage is not measured. Cases include all
+ten pinned payment templates, target fallback, duplicate completion and reload,
+disabled checks, incomplete/failed/cancelled payments and main-story exclusion.
+Native acceptance is **not run**, reserved for Owen. No game launch, deployment,
+protected normal-game change or private developer-panel modification occurred.
+The requested manual Donation releases were saved separately on the active server
+with previous checks and ordered item history preserved; they are recovery work,
+not engine verification of this patch.
+
+
+
+### Retire Vehicle from new worlds - 27 November 2026
+
+Current generation and generator previews omit Vehicle (28052513), leaving twelve
+quest types. Preserve its catalogue ID/name, functors, server confirmations and
+old save support. The hidden roster value defaults to one in APWorld/new presets;
+old slot data defaults to zero and omits that value from its digest and wire.
+Python selection and generated Lua apply the same retirement filter.
+
+Regressions cover both exact client manifests, rejecting a mismatched roster,
+legacy outbound completion, game save/load confirmations, native functor mapping,
+category counts and independent task-category generation. A read-only check of
+the actual active two-player seed confirms both old configuration digests and
+both exact check manifests are preserved. Updated bundled presets use the current
+roster. Affected verification and current-head Windows/Linux results are recorded
+on the PR; full release sweeps and native acceptance are **not run**. No game
+launch, deployment, session regeneration, developer-panel change or protected
+normal-game write is part of this source change. Requested manual Vehicle
+completions were saved separately with prior checks and item history preserved.
+
+### GAMMA Recovery, Defence and Investigation corrections - 27 November 2026
+
+This increment builds on the Donation detector. Native quest-stash recovery was
+classified as Fetch or absent from the functor roster; New Tasks' Flea Market
+`hold_the_ground` defence functors were absent. Add the explicit status/target
+mappings and permit successful standalone storyline Recovery, without giving
+known trilogy tasks another category or adding story jobs to side-task totals.
+The reproducer failed seven cases before the fix and passed eleven guard cases.
+Regressions retain duplicate, reload, disabled, cancelled and incomplete handling.
+
+The installed Lost Signal task selects Darkscape, Truck Cemetery, Meadow, Zaton,
+Jupiter or Jupiter Outskirts. The native Tasks QoL blacklist filters northern
+destinations before both psi emitters are disabled. Replace the erroneous
+Garbage-only source rule with those supported regions and require the RF
+receiver's Utilities permission alongside PDA access. Preserve `reliable=false`:
+an accessible candidate is not a guaranteed target for an accepted random task,
+so it cannot hold progression or useful rewards. Focused regional/world
+regressions passed seventeen cases; native tracker parity and the affected
+component/coverage gates are recorded on the PR with current-head Windows/Linux
+CI. Full release sweeps and native acceptance are **not run**.
+
+No published IDs, save formats, receipt history or configuration identity change.
+Existing seed placements are not recomputed. Manual Recovery releases for both
+players and Defence for Owen were saved separately, preserving earlier checks
+and ordered rewards. No game launch, deployment, developer-panel modification,
+normal-game write or session reset occurred.
+
 ### Helmets as alternative armour-tier checks - 27 November 2026
 
 Armour-tier observations now inspect outfit slot 7 and helmet slot 12. A known,
@@ -1717,3 +1841,269 @@ No catalogue IDs, manifests, configuration digests, save schema or receipt
 history change. The running session, installed mod, private developer panel and
 normal game are not modified. Future generation uses the new placement rule;
 existing archives are not regenerated or retroactively refilled.
+
+### Remaining discovery page - 28 November 2026
+
+Add a fourth internal PDA page with independently scrollable Artefact, Faction
+and Mutant columns. Generate display labels from the authoritative catalogue and
+derive remaining types from the existing canonical save ledger. Exclusions,
+disabled categories and selected named checks retain their configured meaning.
+Separate type counts from completed quota checks, including after quota saturation,
+manual confirmations and older-save rollback. Generic confirmations never invent
+type identities. Legacy named completions remain readable without a discovery set.
+
+Focused projection/UI/layout assertions passed 26 cases. Regressions cover all
+three groups, named/generic modes, exclusions, disabled and unbound views, quota
+completion, detached copies/save-state copies, stable ordering, long text,
+independent cached scroll positions, page visibility and native-row lifetime under
+mocked garbage collection. Affected verification and exact-head Windows/Linux
+results are recorded on the PR. Lua branch coverage is not measured. Native
+rendering/input acceptance and full release verification are **not run**.
+
+The native PDA entry module remains above the 250-line guideline to keep one
+CUIScriptWnd's child ownership, callbacks and refresh cache together. Discovery
+semantics stay in the small existing discovery module; the window adds no game
+state or networking owner. No installed files, current session, private developer
+panel, normal game, manifests, configuration digests or save schemas are changed.
+
+## Tracker reverse-filter input compatibility: 29 November 2026
+
+Owen reported that right-click did not reverse the region filter. The installed
+Dev log identifies Modded Exes MT-TEST 2026.05.15. Source preceding that date lacks
+the Lua `CUIScriptWnd.OnMouse` virtual/export assumed by the original tracker;
+newer pinned-source exports did not prove support in that installed binary.
+The former test called the Lua method directly and bypassed native dispatch.
+See [PDA tracker](pda-tracker.md) for the primary source references and limits.
+
+The tracker now uses the existing actor right-mouse key-press callback, before
+native UI routing, and only acts over a visible/enabled filter on the active,
+visible/enabled PDA AP Checks page. Left-click handling remains native. No
+release/hold registration or competing mouse override can cycle a second time.
+The regression model has no Lua mouse export and invokes the registered key
+callback; the original source fails that behavioral regression. Wrapping,
+selection reset, other pages, hidden/disabled UI and outside clicks are covered.
+
+Affected verification passed with `tools/verify.py --base origin/main --ap-root
+D:/GAMMAAPTools/tracker-right-click-verification-runtime`: lint, format,
+deterministic build and **1,519 Lua regressions**. Changed `gamma_ap_pda.script`
+measured **100% executable-line coverage**; Lua branch coverage is not measured.
+No Python runtime, APWorld/network or generation rules changed, so their unrelated
+suites and the full release sweep were not selected. Current-head Windows/Linux
+CI is checked separately on the PR. Native engine acceptance is **not run**,
+reserved for Owen.
+
+Source-only fix on `codex/tracker-right-click`; no installation, game launch,
+seed/session switch, server mutation, receipt/check reset, developer-panel edit or
+normal-game write. Current Owen/Mini progress is unchanged; no new seed or
+migration is required. The other open tracker PRs are not prerequisites.
+
+## Optional detector/NVG tiers and headlamp grant: 29 November 2026
+
+`codex/device-tier-checks` adds independent APWorld/generator detector-tier and
+NVG-tier check options. Four detector tiers cover Echo, Bear, Grizzly/Veles and
+Svarog; NVGs have three generations. Equipped devices credit enabled lower tiers
+and use the existing saved check set. Placement/PDA use the verified GAMMA craft
+route (Basic/Advanced/Expert, General recipes, Crafting workshop and applicable
+gear permissions); physical equip observations still count bought/looted devices
+early. These checks do not use the firearm condition percentage. The Utilities
+baseline changes from handheld flashlight to the player headlamp. See
+[equipment classes](equipment-classes.md) for exact triggers and compatibility.
+
+Read-only effective-source inspection covered Wildkins DAO Svarog's devices,
+Artefacts Reinvention's crafting/Grizzly definitions, native device slots and
+supported section/effect mappings. Existing IDs and definitions are unchanged
+apart from the requested Utilities baseline. Seven additive location IDs are
+28052761-28052764 and 28052771-28052773. Zero-default options retain the exact
+old default configuration digest and omit new wire records when disabled.
+Completed gear receipts are not replayed; new check categories require a fresh
+seed and matching bundle. No new save ledger or receipt/schema migration.
+
+Affected verification used `tools/verify.py --base origin/main --ap-root
+D:/GAMMAAPTools/device-tier-verification-runtime`. Lint, formatting, typing,
+build/catalogue/package/archive regressions, Node checks and 2,674 tests passed;
+one obsolete pool-size expectation needed the seven newly eligible locations.
+After correcting that assertion, the settlement/device subset passed **16 tests**,
+including the final craft-permission isolation and legacy binary-tools cases.
+The original flashlight model reproduces the headlamp regression; the corrected
+receipt/reload path passes without duplication. Additional direct regression
+calls exercised the final tool/recipe/workshop decision cases before publication.
+The separate untraced real AP server pass passed **19 tests**. Changed owned
+Python modules measured **100% lines and branches** (modules with no branches
+have no branch denominator). Equipment-check Lua measured **100% executable
+lines**, tracker **98.74%**; Lua branch coverage is not measured. All selected
+independent coverage gates passed. Full release generation sweeps and native
+engine acceptance are **not run**. Current-head Windows/Linux evidence is checked
+separately on the PR.
+
+No deployment, game launch, active server/session/save change, private developer
+panel edit or protected normal-game write. The Owen/Mini multiworld is retained.
+
+### Combine alternative Living Legend branches - 29 November 2026
+
+Fresh worlds use one Following the Trail (Barkeep or Aslan) location, 28052680.
+Either completed native task qualifies. The combined Free Stalker route and
+subsequent Living Legend checks no longer inherit the alternate branch's Dead
+City requirement. All other regional, equipment and quest gates are retained.
+Legacy configurations keep both published IDs, names, manifests, digests and
+placements; either native task supplies both entries. Saved native observations
+backfill their partner on a validated update, without granting native story flags
+or interpreting server confirmations as story completion.
+
+The native task reproducer failed on the previous adapter in both configuration
+modes and passed on the replacement. New tests exercise both tasks/modes, failed
+and cancelled tasks, deduplication, save/reload, disabled/refused states, exact
+world/generator/client manifests and Python/Lua route agreement. Two filled AP
+worlds are beatable; the combined route and Living Legend finish remain reachable
+without the Dead City key. Actual archived two-player configurations retained
+their exact digests and manifests under the updated decoder.
+
+The normal affected verifier ran against `origin/main` using a separate AP
+runtime: lint, formatting, typing, Node checks, catalogue generation, reproducible
+packages and archive loading completed. Its covered pass ran 2,667 cases: 2,665
+passed and two obsolete manifest assertions failed. Only those test expectations
+were corrected; the complete affected world/preset files then passed 39 tests.
+No runtime source changed after the covered pass. Follow-up static checks and
+independent Python coverage gates passed: every changed runtime module measured
+100% lines and branches. Changed Lua activity, game, state and task modules
+measured 100% executable lines; Lua branch coverage is not measured. The separate
+untraced real AP server boundary passed all 19 tests. The original verifier's
+nonzero result is retained alongside these focused follow-up results, rather than
+claiming that invocation passed. Current-head Windows/Linux CI is recorded on
+the PR separately. Full release sweeps and native acceptance are not run.
+
+No game launch, deployment, native save edit, private developer-panel change or
+protected normal-game write was performed. Separately requested live check
+releases use backed-up server recovery and do not form part of this source PR.
+
+### Lost Signal AP destinations and existing-job recovery - 29 November 2026
+
+`codex/lost-signal-zone-filter` builds on PR #115. Native fate-task offers use
+only configured targets with an open AP approach, preserving native north/south
+blacklists and real emitter shutdowns. The AP initialization path bypasses the
+native private per-NPC cache; no vendor script or game asset is replaced. Offer
+prerequisites and final acceptance both guard empty or stale selections. Existing
+untouched ordinary Lost Signal jobs can be retargeted explicitly from MCM without
+abandoning them, changing their frequency/giver/instance time, awarding checks or
+replaying items. Search-stage jobs, selected spawn points, existing quest objects
+and discovery flags are refused, including the scheduled-body creation window.
+
+The affected verifier passed against `origin/codex/recovery-defence-detection`
+with a separate AP runtime: lint, formatting, deterministic build/bootstrap and
+**1,627 Lua regressions**. Changed native adapter, target selection, game owner,
+MCM and readiness modules measured **100% executable-line coverage**. Lua branch
+coverage is not measured; decision tests cover cached locked targets, every native
+map, northern gates, disconnected keys, empty offers, final acceptance, refused
+saves, pause/loading, native exceptions and uncertain writes. The native cache
+control reproduces a locked destination even with filtered input; the AP path
+selects the unlocked alternative. Recovery preserves previous AP checks and ordered
+receipt progress. No Python runtime, protocol or APWorld rules changed in this
+increment; unrelated server/generation suites and release sweeps were not run.
+
+All four packages and SHA256SUMS reproduced byte-for-byte. The MO2 archive contains
+the new owned modules and localized MCM resources. Current-head Windows/Linux CI
+is checked and recorded separately on the PR. Native engine acceptance is **not
+run**, reserved for Owen; see [Lost Signal acceptance](lost-signal.md). No game
+launch, deployment, native save edit, server restart, private developer-panel
+modification or protected normal-game write occurred. The active session and
+its current Darkscape job remain unchanged until a reviewed update and explicit
+in-game recovery action. Published IDs, configuration digests and AP save schemas
+are unchanged; native quest variables retain ownership of the target.
+
+## 1 December 2026 - Beard AP shop contracts
+
+Beard now has three catalogue-backed contracts in Zaton, using the inspected
+native story ID `zat_a2_stalker_barmen`: Skadovsk Trade (2,500 RU), Zaton Supply
+(7,500 RU) and Zaton Expedition (15,000 RU). New IDs 28052930-28052932 extend the
+paid category to twelve contracts and 100,000 RU total. Every previously published
+catalogue definition is unchanged. The ordinary purchase category remains three
+traders. Existing purchase, payment-intent, save and regional-placement rules are
+reused; generated world/Lua catalogues and offer/notice strings were rebuilt.
+
+Affected verification (`tools/verify.py --base origin/main` with a separate AP
+runtime) **passed**: lint, format, typing, thirteen Node tests, reproducible
+packages and actual APWorld archive loading, **2,654 covered regressions** and
+**19 untraced real AP server tests**. Changed Python modules `web_planner` and
+`worlds.gamma.options` reached 100% line coverage; `web_planner` also reached
+100% branch coverage and `options` has no branches. All seventy owned Lua modules
+passed the executable-line gate (minimum 96.08%); Lua branch coverage is not
+measured. Tests cover Beard's exact prices, trader isolation, save/load and
+repeat-purchase refusal, Zaton key and northern shutdown requirements, placement
+restrictions, preview totals and inclusion in real server check manifests.
+
+This is the twelve-contract catalogue revision for fresh shop-enabled seeds.
+The client rejects an older nine-contract manifest before bridge publication;
+retain its matching earlier bundle to finish that seed. Shop-disabled legacy
+configuration identity and manifests remain compatible. No save schema or
+original contract ID changed. See [shop contracts](shop-purchases.md).
+
+Native acceptance and full release sweeps are **not run**. No game launch,
+deployment, active-session/server change or protected normal-game write was
+performed. Current-head Windows/Linux CI is separate evidence on the draft PR.
+
+## Story-identified faction discoveries (2 December 2026)
+
+The faction observer previously returned before recording any NPC with a story
+ID. Ten new regression cases reproduced the rejection for Ecologists, UNISG,
+Loners and military/Sin community aliases in named and generic discovery modes.
+Observed actor-attributed faction kills now reach the existing distinct-discovery
+owner before the story-object exclusion for cumulative kill totals. Repeated
+callbacks and save/load retain one discovery; attribution, category options and
+seed exclusions remain enforced.
+
+The APWorld and catalogue production sources are unchanged. Added unit tests
+retain the documented regional opportunities and eleven reliable faction types.
+Actual APWorld location tests verify that named Sin/UNISG checks and generic
+faction milestones 12/13 remain excluded from progression placement. Observing a
+scripted victim cannot enlarge the solver's reliable opportunity roster.
+
+Affected verification against `origin/main` passed with a separate tooling runtime:
+lint, formatting, typing, catalogue/package build and **1,541 tests**, with one
+large generation test deselected by normal policy. The changed Lua combat module
+measured **100% executable-line coverage**; Lua branch coverage is not measured.
+The original-source reproducer failed all ten selected cases before the fix.
+Full release verification, real AP websocket sessions and native game acceptance
+are **not run** for this source-only increment. Current-head Windows/Linux CI is
+recorded separately in the PR.
+
+There are no ID, configuration digest, protocol, receipt-history or save-schema
+changes. Previously skipped victims are not reconstructed; manually released
+server checks remain complete. No game launch, deployment, server command,
+session reset, developer-panel change or protected normal-game write was made
+as part of this PR. Earlier requested manual faction-check recovery is separate.
+
+## Exoskeleton observation and two northern regions (2 December 2026)
+
+The native equipment observer previously rechecked AP placement/PDA assumptions
+before recording a worn Exoskeleton/Nosorog. Three initialized-character
+regressions reproduced the delayed check at the repaired-condition assertion
+against the original production source, covering practical logic, regional logic
+and both together. The observer now records the qualifying worn suit independently
+of those forecasts. Tests cover inventory-only ownership, the 64.9%/65% boundary
+and completed-check persistence after unequipping and save/load.
+
+The solver and PDA instead require Scorcher shutdown and two distinct reachable
+maps from the existing post-Red-Forest roster. Radar and Red Forest do not count;
+Red Forest's own key is not mandatory. Practical logic retains calibrated psi
+protection and cannot substitute goodwill for the two maps. Actual APWorld tests
+withhold every northern key except Pripyat, reject the check, then collect CNPP
+South's key and accept it while Red Forest remains locked. Custom practical-only
+settings declare the required shutdown event. Machinegun, Heavy armour and normal
+equipment-use permissions retain their existing rules.
+
+The initial affected verifier passed **2,667 tests** and found one obsolete Lua
+expectation that required delaying the exoskeleton check. After correcting that
+test, the complete Lua area passed **1,515 tests** and **19 untraced real AP server
+tests** passed. No production code changed after the covered affected run. The
+three changed Python modules measured **100% line and branch coverage** and passed
+their independent gates. Changed Lua measured 100% executable lines for equipment
+checks and regional readiness, and at least 95% for practical readiness; Lua
+branch coverage is not measured. Lint, formatting, typing and package generation
+passed. Current-head Windows/Linux CI and package checksums are recorded in the
+PR; full release sweeps and native game acceptance are **not run**.
+
+No catalogue IDs, options, digests, protocol fields or save/receipt schemas change.
+New placement assumptions apply to future generation; an existing archive is not
+refilled. Already completed checks stay complete, and a qualifying suit still
+worn at a future update can be observed normally. This source-only change makes
+no deployment, game launch, live server command, save edit, session reset,
+developer-panel modification or protected normal-installation write.

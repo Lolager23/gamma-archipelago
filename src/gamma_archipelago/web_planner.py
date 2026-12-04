@@ -49,7 +49,7 @@ LABELS = {
     "rewards_recipe_access": "Recipe group permissions",
     "rewards_progressive_tools": "Progressive workshop tools",
     "checks_shops": "First ordinary trader purchases",
-    "checks_shop_purchases": "Buy Archipelago shop contracts (75,000 RU total)",
+    "checks_shop_purchases": "Buy Archipelago shop contracts (100,000 RU total)",
     "checks_faction_standing": "Faction goodwill milestones",
     "checks_maps": "Map arrivals",
     "checks_settlements": "Major settlements",
@@ -61,6 +61,8 @@ LABELS = {
     "checks_armour_tiers": "Armour weight tiers",
     "checks_weapon_tiers": "Weapon classes",
     "checks_knife_tiers": "Knife tiers",
+    "checks_detector_tiers": "Artefact detector tiers",
+    "checks_nvg_tiers": "Night vision generations",
     "checks_kill_milestones": "Kill totals",
     "checks_side_task_milestones": "Side-task totals",
     "checks_story_milestones": "Story milestones",
@@ -96,10 +98,20 @@ def catalogue() -> dict[str, Any]:
 def metadata() -> dict[str, object]:
     data = catalogue()
     help_text = descriptions()
-    check_counts = Counter(row["category"] for row in data["locations"] if "quota_group" not in row)
+    check_counts = Counter(
+        row["category"]
+        for row in data["locations"]
+        if "quota_group" not in row and not row.get("retired")
+    )
+    legacy_story_ids = {
+        identity for group in data["story_check_groups"] for identity in group["legacy_ids"]
+    }
     for arc in ("living_legend", "mortal_sin", "operation_afterglow"):
         key = "checks_story_milestones" if arc == "living_legend" else "checks_" + arc
-        check_counts[key] = sum(row.get("story_arc") == arc for row in data["locations"])
+        check_counts[key] = sum(
+            row.get("story_arc") == arc and row["id"] not in legacy_story_ids
+            for row in data["locations"]
+        )
     check_counts.update({"checks_kill_milestones": 4, "checks_side_task_milestones": 4})
     reward_counts = Counter(row.get("category") for row in data["items"])
     reward_counts["rewards_stat_levels"] = 1  # Fresh seeds use one combined reward type.

@@ -7,15 +7,19 @@ S.T.A.L.K.E.R. GAMMA:
   checks_psi_storms: 0
   checks_mortal_sin: 0
   checks_operation_afterglow: 0
+  shop_contract_revision: 1
   checks_maps: 1
   checks_settlements: 1
   checks_mutant_first_kills: 1
   checks_faction_first_kills: 0
   checks_artefacts: 1
+  quest_type_roster: 1
   checks_quest_types: 0
   checks_gear_upgrades: 0
   checks_armour_tiers: 0
   checks_weapon_tiers: 0
+  checks_detector_tiers: 0
+  checks_nvg_tiers: 0
   checks_knife_tiers: 0
   checks_kill_milestones: 0
   checks_side_task_milestones: 1
@@ -56,6 +60,7 @@ S.T.A.L.K.E.R. GAMMA:
   starting_food: 100
   starting_money: 100
   progressive_sphere_pacing: 1
+  combined_story_checks: 1
   regional_progression: 1
   artefact_rewards: 4
   equipment_class_progression: 1
@@ -120,5 +125,8 @@ S.T.A.L.K.E.R. GAMMA:
   - 75
   zone_unlock_travel: 0
   pda_tracker: 1
-  discovery_exclusions: []
+  discovery_exclusions:
+  - mutant:bibliotekar
+  - mutant:borya
+  - mutant:rat
   shared_faction_goodwill: 2

@@ -6,6 +6,7 @@ from .reward_quantities import DEFAULT_COUNTS
 
 CHOICES = {
     "combined_skill_rewards": ["One named skill per reward", "All four skills per reward"],
+    "combined_story_checks": ["Two Barkeep/Aslan story checks", "One Barkeep-or-Aslan story check"],
     "shared_faction_goodwill": [
         "Separate goodwill rewards for each faction",
         "Twelve allied-faction goodwill rewards",
@@ -115,6 +116,8 @@ def advanced_options() -> list[dict[str, object]]:
         if key
         not in {
             "ap_start",
+            "shop_contract_revision",
+            "quest_type_roster",
             "artefact_overflow_count",
             "supply_ammo_calibre",
             "skill_reward_levels",

@@ -126,7 +126,7 @@ def test_category_manifests_pools_and_reachability(maps, settlements, count):
 @pytest.mark.parametrize(
     "category,count",
     [
-        ("checks_mutant_first_kills", 25),
+        ("checks_mutant_first_kills", 22),
         ("checks_faction_first_kills", 13),
         ("checks_kill_milestones", 3),
         ("checks_artefacts", 40),
@@ -171,8 +171,8 @@ def test_single_threshold_seed_has_one_reward_without_pool_overflow():
 @pytest.mark.parametrize(
     "category,count",
     [
-        ("checks_quest_types", 13),
-        ("checks_story_milestones", 21),
+        ("checks_quest_types", 12),
+        ("checks_story_milestones", 20),
         ("checks_side_task_milestones", 3),
     ],
 )
