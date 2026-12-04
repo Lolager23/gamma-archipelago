@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cached_property
 
-from .discovery import configured_location_ids, normalize_exclusions
+from .discovery import DEFAULT_EXCLUSIONS, configured_location_ids, normalize_exclusions
 from .expansion_settings import (
     EXPANSION_DEFAULTS,
     EXPANSION_LIMITS,
@@ -179,15 +179,16 @@ def defaults() -> dict[str, object]:
     values.update(dict.fromkeys(QUANTITY_OPTIONS, 100))
     values.update(
         checks_maps=1,
+        quest_type_roster=1,
         pda_tracker=1,
         kill_milestones=[10, 25, 50, 100],
         side_task_milestones=[5, 10, 20, 40],
-        discovery_exclusions=[],
+        discovery_exclusions=list(DEFAULT_EXCLUSIONS),
         mutant_discovery_mode=1,
         faction_discovery_mode=1,
         artefact_discovery_mode=1,
         settlement_reputation_logic=1,
-        shared_faction_goodwill=1,
+        shared_faction_goodwill=2,
         playability_logic=1,
         content_progression=1,
         tool_use_permissions=1,
@@ -212,7 +213,7 @@ def defaults() -> dict[str, object]:
 
 def legacy_defaults() -> dict[str, object]:
     """Compatibility baseline; generation defaults must not redefine older sessions."""
-    return {**defaults(), **EXPANSION_DEFAULTS}
+    return {**defaults(), "discovery_exclusions": [], **EXPANSION_DEFAULTS}
 
 
 def _integer(values: Mapping[str, object], name: str, maximum: int) -> int:
@@ -409,6 +410,7 @@ def encode_configuration(
         elif (
             name
             in {
+                "quest_type_roster",
                 "checks_shop_purchases",
                 "quest_zone_logic",
                 "regional_progression",

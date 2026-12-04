@@ -21,6 +21,9 @@ function select(configuration, enabled)
         or configuration.options.rewards_artefact_melter ~= 1) then
         return nil,"Invalid extra artefact capacity"
     end
+    if configuration.options.quest_type_roster == 1 then
+        for id in pairs(gamma_ap_catalog.retired_locations) do enabled[id] = nil end
+    end
     for group,category in pairs(categories) do
         local count,roster = 0,{}
         for id,source in pairs(gamma_ap_catalog.discovery_sources) do
@@ -102,4 +105,45 @@ function validate(seen, key, configuration)
             or excluded(configuration,source.token) then return false end
     end
     return true
+end
+
+local function remaining_group(state, group)
+    local configuration = state.configuration
+    local options = configuration and configuration.options or {}
+    local result = {enabled=configuration and configuration.expanded == true
+        and options[categories[group]] == 1 or false,
+        generic=options[group.."_discovery_mode"] == 1, remaining={},
+        recorded_types=0, total_types=0, completed_checks=0, total_checks=0}
+    if not result.enabled then return result end
+    local sources = {}
+    for id,source in pairs(gamma_ap_catalog.discovery_sources) do
+        if source.group == group and not excluded(configuration,source.token)
+            and (result.generic or state.enabled_checks[id]) then
+            result.total_types = result.total_types+1
+            sources[#sources+1] = id
+            -- A generic confirmation cannot identify which type was discovered.
+            local recorded = state.discoveries and state.discoveries[id]
+                or not result.generic and state.checks[id]
+            if recorded then result.recorded_types=result.recorded_types+1
+            else result.remaining[#result.remaining+1]={id=id, name=source.name} end
+        end
+    end
+    local checks = result.generic and gamma_ap_catalog.discovery_quotas[group] or sources
+    for _,id in ipairs(checks) do
+        if state.enabled_checks[id] then
+            result.total_checks=result.total_checks+1
+            if state.checks[id] then result.completed_checks=result.completed_checks+1 end
+        end
+    end
+    table.sort(result.remaining,function(a,b)
+        if a.name == b.name then return a.id < b.id end
+        return a.name < b.name
+    end)
+    return result
+end
+
+function remaining(state)
+    local result = {}
+    for group in pairs(categories) do result[group] = remaining_group(state,group) end
+    return result
 end
