@@ -126,10 +126,12 @@ test("advanced controls have labels, bounded values and preserve editable quota 
     advancedOptions({advanced: [
       {key: "mutant_discovery_mode", label: "Mutant discovery mode", choices: ["Per type", "First N"]},
       {key: "mutant_discovery_count", label: "Mutant discovery count", maximum: 25},
+      {key: "initial_firearm_class", label: "Inactive class selector", maximum: 4},
       {key: "shared_faction_goodwill", label: "Goodwill reward recipients",
         choices: ["Separate factions", "Allied factions"], choice_values: [0, 2]},
     ], discovery_types: [{token: "mutant:dog"}]}, options, (...edit) => edits.push(edit));
     const [mode, count, goodwill] = document.querySelectorAll("[data-advanced]");
+    assert.equal(document.querySelectorAll("[data-advanced]").length, 3);
     assert.deepEqual(goodwill.children.map(row => row.value), [0, 2]);
     goodwill.value = "2"; goodwill.listeners.change();
     assert.equal(mode.attributes["aria-label"], "Mutant discovery mode");
