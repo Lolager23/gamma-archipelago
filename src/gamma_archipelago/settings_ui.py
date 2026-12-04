@@ -5,25 +5,24 @@ from .generator_help import descriptions
 from .reward_quantities import DEFAULT_COUNTS
 
 CHOICES = {
-    "combined_skill_rewards": ["Named-skill rewards (legacy)", "All four skills per reward"],
-    "combined_story_checks": ["Legacy two-check manifest", "One Barkeep-or-Aslan story check"],
+    "combined_skill_rewards": ["One named skill per reward", "All four skills per reward"],
+    "combined_story_checks": ["Two Barkeep/Aslan story checks", "One Barkeep-or-Aslan story check"],
     "shared_faction_goodwill": [
-        "Legacy faction-specific goodwill",
-        "Legacy all-eight-faction goodwill",
+        "Separate goodwill rewards for each faction",
         "Twelve allied-faction goodwill rewards",
     ],
-    "varied_filler": ["Legacy basic filler", "Varied enabled supplies and stashes"],
-    "randomized_stash_loot": ["Fixed legacy stash contents", "Varied tier/calibre stash contents"],
+    "varied_filler": ["Bandage and medkit filler", "Varied enabled supplies and stashes"],
+    "randomized_stash_loot": ["Fixed stash contents", "Varied tier/calibre stash contents"],
     "progressive_sphere_pacing": [
         "Unrestricted progressive placement",
         "One tier per raw AP sphere",
     ],
     "regional_progression": [
-        "Legacy activity assumptions",
+        "All-zone activity requirements",
         "Regional diversity and story readiness",
     ],
     "equipment_class_progression": [
-        "Legacy equipment permissions",
+        "Whole-category equipment permissions",
         "Progressive equipment classes",
     ],
     "progressive_tool_receipts": ["Named tool-tier rewards", "Generic Basic-to-Expert receipts"],
@@ -38,24 +37,27 @@ CHOICES = {
     ],
     "initial_helmet_class": ["None", "Novice / Light", "Medium", "Heavy", "Exoskeleton"],
     "initial_backpack_class": ["None", "Basic", "Small", "Small Military", "Military", "Tourist"],
-    "quest_zone_logic": ["Legacy travel assumptions", "Native quest and northern psi restrictions"],
-    "tool_use_permissions": ["Legacy physical tool rewards", "Tool-use permissions and free kits"],
-    "reward_quantities": ["Legacy weighted rewards", "Explicit repeatable reward quantities"],
+    "quest_zone_logic": [
+        "Zone keys without native quest gates",
+        "Native quest and northern psi restrictions",
+    ],
+    "tool_use_permissions": [
+        "Physical tool rewards without AP use locks",
+        "Tool-use permissions and free kits",
+    ],
+    "reward_quantities": ["Weighted optional reward pool", "Explicit repeatable reward quantities"],
     "content_progression": [
-        "Legacy content contracts",
+        "Combined story and untiered artefact checks",
         "Tiered artefacts, tools and split story arcs",
     ],
     "infinite_stamina": ["Normal stamina", "Infinite stamina"],
-    "playability_logic": ["Legacy assumptions", "Practical progression and early equipment"],
-    "settlement_reputation_logic": [
-        "Legacy settlement access",
-        "Neutrality for AP placement only",
+    "playability_logic": [
+        "No practical equipment or early-delivery protection",
+        "Practical progression and early equipment",
     ],
-    "ap_start": ["Legacy seed", "Archipelago start required"],
-    "starting_faction": ["Free Stalkers"],
-    "random_starting_unlock": [
-        "No random starting permission",
-        "One random locked PDA, firearm or detector",
+    "settlement_reputation_logic": [
+        "No AP reputation requirement for settlements",
+        "Neutrality for AP placement only",
     ],
     "starting_location": [
         "Rookie Village",
@@ -74,8 +76,7 @@ CHOICES = {
         "Allow progression",
     ],
     "permission_supplies": ["Permissions only", "Permission plus supplies"],
-    "supply_ammo_calibre": ["9x18", "9x19", "5.45x39", "5.56x45", "7.62x39"],
-    "opening_policy": ["Legacy / challenge", "Protect local Cordon opening"],
+    "opening_policy": ["No additional opening reservations", "Protect local Cordon opening"],
     "access_pacing": ["Archipelago randomized access", "Prefer an early hub key"],
     "combat_logic": [
         "Any weapon permission",
@@ -88,21 +89,28 @@ CHOICES = {
 }
 
 
+LABELS = {
+    "pda_tracker": "PDA tracker",
+    "equipment_check_condition": "Equipment check condition (%)",
+    "equipment_class_progression": "Equipment permission system",
+    "content_progression": "Story and artefact progression rules",
+    "shared_faction_goodwill": "Goodwill reward recipients",
+    "combined_skill_rewards": "Skill reward recipients",
+    "regional_progression": "Regional activity requirements",
+    "playability_logic": "Practical progression requirements",
+}
+
+
 def advanced_options() -> list[dict[str, object]]:
     help_text = descriptions()
     return [
         {
             "key": key,
             "description": help_text[key],
-            "label": (
-                "PDA tracker"
-                if key == "pda_tracker"
-                else "Equipment check condition (%)"
-                if key == "equipment_check_condition"
-                else key.replace("_", " ").capitalize()
-            ),
+            "label": LABELS.get(key, key.replace("_", " ").capitalize()),
             "maximum": maximum,
             "choices": CHOICES.get(key),
+            "choice_values": [0, 2] if key == "shared_faction_goodwill" else None,
         }
         for key, maximum in {"pda_tracker": 1, **EXPANSION_LIMITS}.items()
         if key

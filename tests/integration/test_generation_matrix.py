@@ -106,9 +106,16 @@ def test_impossible_pool_and_explicit_zone_location_exclusions_are_rejected():
 def test_preset_yaml_files_match_the_validated_python_definitions():
     import yaml
 
+    from gamma_archipelago.configuration import build_configuration
+    from gamma_archipelago.web_planner import player_document
+
     for name, values in presets().items():
         content = yaml.safe_load((ROOT / "presets" / f"{name}.yaml").read_text())
-        assert content[GammaWorld.game] == values
+        assert content[GammaWorld.game] == player_document(content["name"], values)[GammaWorld.game]
+        assert (
+            build_configuration(content[GammaWorld.game]).digest
+            == build_configuration(values).digest
+        )
         assert content["game"] == GammaWorld.game
     report = {name: {"seeds": 1000, "options": values} for name, values in presets().items()}
     (ROOT / "artifacts").mkdir(exist_ok=True)

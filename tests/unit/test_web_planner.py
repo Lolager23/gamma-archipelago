@@ -37,7 +37,47 @@ def test_removed_features_are_off_in_fresh_yaml_and_preview_but_legacy_stays_rea
     assert "checks_shops" not in result["check_counts"]
     assert result["configuration"]["random_starting_unlock"] == 0
     document = player_document("Owen", values)["S.T.A.L.K.E.R. GAMMA"]
-    assert document["checks_shops"] == document["random_starting_unlock"] == 0
+    assert (
+        not {
+            "checks_shops",
+            "random_starting_unlock",
+            "supply_ammo_calibre",
+            "artefact_overflow_count",
+            "starting_faction",
+        }
+        & document.keys()
+    )
+    assert build_configuration(document).digest == result["digest"]
+
+
+def test_fresh_goodwill_upgrades_all_eight_mode_but_old_configurations_keep_their_identity():
+    values = {**defaults(), "shared_faction_goodwill": 1, "supply_ammo_calibre": 4}
+    legacy = build_configuration(values)
+    result = preview(values, {})
+    assert legacy.option("shared_faction_goodwill") == 1
+    assert legacy.option("supply_ammo_calibre") == 4
+    assert result["configuration"]["shared_faction_goodwill"] == 2
+    assert result["configuration"]["supply_ammo_calibre"] == 0
+    assert (
+        preview({**values, "shared_faction_goodwill": 0}, {})["configuration"][
+            "shared_faction_goodwill"
+        ]
+        == 0
+    )
+    row = next(row for row in metadata()["advanced"] if row["key"] == "shared_faction_goodwill")
+    assert row["choice_values"] == [0, 2]
+    assert len(row["choices"]) == 2
+    assert all(
+        "legacy" not in label.lower()
+        for row in metadata()["advanced"]
+        for label in row["choices"] or []
+    )
+
+
+@pytest.mark.parametrize("value", [True, 1.0, "1", -1, 3, None])
+def test_fresh_goodwill_normalization_never_bypasses_integer_validation(value):
+    with pytest.raises(ValueError, match="shared_faction_goodwill"):
+        preview({**defaults(), "shared_faction_goodwill": value}, {})
 
 
 def test_skill_metadata_exposes_separate_reward_count_and_levels_controls():

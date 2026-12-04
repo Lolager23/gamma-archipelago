@@ -148,3 +148,21 @@ The nested HTTP handler is kept together to make request/response ownership
 explicit. Its factory exceeds the 40-line guideline because it defines the small
 HTTP methods; it does not own generation or planner state. The synchronous
 generation function keeps subprocess/log/output failure cleanup in one boundary.
+
+## Active controls and compatibility fields
+
+Selector labels describe their rules (for example, whole-category permissions,
+all-zone activity requirements, or weighted optional rewards), rather than
+calling them “legacy”. Numeric settings and published IDs remain stable. The
+old opening-policy YAML spelling remains an alias for `unreserved`.
+
+Fresh YAML omits ordinary trader checks, random starting permissions, saved-plan
+ammo calibre, derived artefact overflow and the fixed faction. Those are not
+editable generation features. The compatibility reader still accepts old slot
+configurations. New shared-goodwill mode offers separate named-faction rewards
+or allied rewards (stable values 0 and 2); an old all-eight generation request
+is upgraded to allied mode, while an existing archive retains its old contract.
+
+The pending allied-goodwill and helmet-armour changes are integrated in this
+stack. Native acceptance and deployment remain separate. See the
+[feature audit](generator-feature-audit.md) and [guarded repair](goodwill-repair.md).

@@ -129,7 +129,9 @@ def test_settings_metadata_covers_every_bounded_option_and_roster():
     assert data["advanced"] == advanced_options()
     for row in data["advanced"]:
         if row["choices"] is not None:
-            assert len(row["choices"]) == row["maximum"] + 1
+            values = row["choice_values"] or list(range(row["maximum"] + 1))
+            assert len(row["choices"]) == len(values) == len(set(values))
+            assert all(type(value) is int and 0 <= value <= row["maximum"] for value in values)
         else:
             assert row["key"].endswith(
                 ("_discovery_count", "_filler_tail", "_ceiling", "_condition")

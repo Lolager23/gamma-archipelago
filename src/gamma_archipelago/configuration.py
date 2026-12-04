@@ -167,7 +167,9 @@ SUPPORTED_GOALS = frozenset(
         "operation_afterglow",
     }
 )
-RETIRED_GENERATION_OPTIONS = frozenset({"checks_shops", "random_starting_unlock"})
+RETIRED_GENERATION_OPTIONS = frozenset(
+    {"checks_shops", "random_starting_unlock", "supply_ammo_calibre"}
+)
 
 
 class ConfigurationError(ValueError):
@@ -402,7 +404,10 @@ def build_configuration(values: Mapping[str, object]) -> SeedConfiguration:
 
 def build_generation_configuration(values: Mapping[str, object]) -> SeedConfiguration:
     """Retired options remain readable in old sessions but never affect new seeds."""
-    return build_configuration({**values, **dict.fromkeys(RETIRED_GENERATION_OPTIONS, 0)})
+    configuration = build_configuration({**values, **dict.fromkeys(RETIRED_GENERATION_OPTIONS, 0)})
+    if configuration.option("shared_faction_goodwill") == 1:
+        return build_configuration(configuration.to_values() | {"shared_faction_goodwill": 2})
+    return configuration
 
 
 def encode_configuration(

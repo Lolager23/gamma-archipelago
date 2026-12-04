@@ -2,7 +2,12 @@ from collections import Counter
 
 import pytest
 
-from gamma_archipelago.configuration import build_configuration, defaults, encode_configuration
+from gamma_archipelago.configuration import (
+    build_configuration,
+    build_generation_configuration,
+    defaults,
+    encode_configuration,
+)
 from gamma_archipelago.content_progression import configured_item_ids, required_copy
 from gamma_archipelago.equipment_classes import (
     GROUPS,
@@ -13,7 +18,6 @@ from gamma_archipelago.equipment_classes import (
     enabled,
     level,
 )
-from gamma_archipelago.starting_unlock import unlock_candidates
 
 
 def configuration(**options):
@@ -73,12 +77,14 @@ def test_class_requirements_follow_each_tier():
     assert check_classes(config, {"category": "checks_maps"}) == {}
 
 
-def test_random_start_only_offers_equipment_that_is_actually_locked():
+def test_retired_random_start_never_changes_the_configured_initial_firearm_class():
     config = configuration(starting_pda=2, starting_detector=2, random_starting_unlock=1)
-    assert unlock_candidates(config, {}) == ("Equipment Unlock: PDA", "Equipment Unlock: Detector")
-    zero = configuration(initial_firearm_class=0)
-    assert unlock_candidates(zero, {}) == ("Progressive Firearm Class",)
-    assert not unlock_candidates(zero, {"Progressive Firearm Class": 1})
+    fresh = build_generation_configuration(config.to_values())
+    assert fresh.option("random_starting_unlock") == 0
+    assert level(fresh, "firearms", Counter().__getitem__) == 1
+    zero = build_generation_configuration(config.to_values() | {"initial_firearm_class": 0})
+    assert level(zero, "firearms", Counter().__getitem__) == 0
+    assert level(zero, "firearms", Counter({"Progressive Firearm Class": 1}).__getitem__) == 1
 
 
 def test_generic_tool_receipts_replace_named_tiers_and_always_require_three_copies():

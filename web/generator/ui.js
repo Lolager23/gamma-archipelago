@@ -96,12 +96,12 @@ export function advancedOptions(metadata, options, change) {
   $("advanced-options").replaceChildren(
     ...metadata.advanced.filter(({key}) =>
       !["reward_quantities", "varied_filler", "randomized_stash_loot"].includes(key) &&
-      (!options.equipment_class_progression || !/^initial_.*_class$/.test(key))).map(({ key, label, maximum, choices }) => {
+      (!options.equipment_class_progression || !/^initial_.*_class$/.test(key))).map(({ key, label, maximum, choices, choice_values }) => {
       const row = element("label", label, "", metadata.help?.[key]);
       const input = document.createElement(choices ? "select" : "input");
       input.setAttribute("aria-label", label);
       if (choices) {
-        choices.forEach((text, index) => input.add(new Option(text, index)));
+        choices.forEach((text, index) => input.add(new Option(text, choice_values?.[index] ?? index)));
       } else {
         input.type = "number";
         input.min = 0;
@@ -290,7 +290,7 @@ export function showStepReport(report) {
     container.append(element("p", `${analysis.steps.length} steps - goal at step ${analysis.goal_step ?? "unreachable"} - ${analysis.unreachable_checks} unreachable checks. ${analysis.time_estimate}`));
     for (const step of analysis.steps) {
       const details = element("details");
-      details.append(element("summary", `Step ${step.step}: ${step.checks} newly available checks`, "", "Expand to inspect this step’s checks, rewards, local events and deferred progressive tiers."));
+      details.append(element("summary", `Step ${step.step}: ${step.checks} newly available checks`, "", "Expand to inspect this step's checks, rewards, local events and deferred progressive tiers."));
       const list = element("ul");
       for (const check of step.available_checks ?? [])
         list.append(element("li", `${check.location} -> ${check.item} (player ${check.recipient})`));

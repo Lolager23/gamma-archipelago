@@ -22,13 +22,13 @@ from .expansion_settings import EXPANSION_LIMITS
 from .filler_rewards import candidates as filler_candidates
 from .generator_help import descriptions
 from .opening import opening_permissions
+from .pool_budget import budget_pool
 from .presets import presets
 from .reward_quantities import DEFAULT_COUNTS
 from .reward_quantities import GROUPS as REWARD_GROUPS
 from .settings_ui import advanced_options
 from .settlement_access import NEUTRALITY_ITEMS
 from .starting import STARTS
-from .starting_unlock import preview_budget
 from .web_estimates import ASSUMPTIONS, estimate_playtime
 
 LABELS = {
@@ -185,7 +185,18 @@ def player_document(name: object, values: Mapping[str, object]) -> dict[str, obj
         "name": name,
         "game": GAME,
         "requires": {"version": "0.6.8"},
-        GAME: configuration.to_values(),
+        GAME: {
+            key: value
+            for key, value in configuration.to_values().items()
+            if key
+            not in {
+                "checks_shops",
+                "random_starting_unlock",
+                "supply_ammo_calibre",
+                "artefact_overflow_count",
+                "starting_faction",
+            }
+        },
     }
 
 
@@ -213,7 +224,8 @@ def preview(values: Mapping[str, object], assumptions: Mapping[str, object]) -> 
             )
     item_ids = configured_item_ids(configuration)
     rewards = [dict(row) for row in data["items"] if row["id"] in item_ids]
-    budget, budget_report = preview_budget(configuration, ids)
+    budget = budget_pool(configuration, ids)
+    budget_report = budget.report()
     for reward in rewards:
         if (
             reward["name"] in NEUTRALITY_ITEMS
@@ -286,14 +298,6 @@ def preview(values: Mapping[str, object], assumptions: Mapping[str, object]) -> 
             "Generic discovery tails accept filler only; repeated types do not advance checks.",
             "All Stalker Rank checks accept filler only, including Novice; "
             "progression never depends on earning native rank.",
-            *(
-                [
-                    "Random starting permission is unresolved here; per-choice budgets are shown "
-                    "and opening requirements use the most demanding roll."
-                ]
-                if configuration.option("random_starting_unlock")
-                else []
-            ),
             "Fresh Loner/Cordon saves are the baseline. Expanded engine testing is pending.",
             *(
                 [

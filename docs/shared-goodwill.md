@@ -21,7 +21,7 @@ Mode 0 remains faction-specific. Missing fields still decode as 0 with unchanged
 configuration digests. Published mode 1 and ID 28051309 (`All Factions`) retain
 their all-eight meaning for existing seeds. The corrected allied semantics use
 mode 2 and a new ID instead of silently changing a published reward. Legacy toggle
-names remain aliases for modes 0/1. New seeds need matching world/client/mod files.
+names remain readable aliases for modes 0/1. Fresh generation upgrades a mode-1 request to allied mode 2 after validating it; the generator offers only separate named rewards or allied rewards. New seeds need matching world/client/mod files.
 Existing archives, check history, slot IDs and ordered items are not rewritten.
 
 ## Converting an existing legacy run
