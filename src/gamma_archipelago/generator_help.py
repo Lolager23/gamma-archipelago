@@ -5,9 +5,9 @@ from .reward_quantities import DEFAULT_COUNTS, GROUPS
 
 ADVANCED = {
     "shared_faction_goodwill": (
-        "Use shared friendly-faction goodwill rewards rather than legacy "
-        "faction-specific rewards. Hostile factions retain their separate "
-        "permissions."
+        "Use shared rewards instead of named faction rewards. This source "
+        "version credits all eight supported factions, including Mercenaries, "
+        "Military and Bandits; the friendly-only correction is a separate change."
     ),
     "varied_filler": (
         "Fill spare reward slots with enabled ammunition, supplies and stash "
@@ -383,9 +383,8 @@ REWARDS = {
         "missions."
     ),
     "rewards_faction_reputation": (
-        "Include goodwill rewards under the selected friendly/shared or "
-        "legacy faction contract. Hostile-faction permissions remain "
-        "distinct."
+        "Include goodwill rewards under the selected shared-all-factions or "
+        "legacy named-faction contract. Native per-faction caps still apply."
     ),
     "rewards_stat_levels": (
         "Include configurable skill rewards. Fresh defaults are four "
