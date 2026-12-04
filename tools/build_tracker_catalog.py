@@ -79,7 +79,8 @@ def tracker_lines(catalogue: dict[str, Any]) -> list[str]:
         group = groups.get(row["category"])
         if group and "quota_group" not in row:
             token = quoted(group + ":" + row["key"])
-            lines.append(f"    [{row['id']}]={{group={quoted(group)},token={token}}},")
+            name = quoted(row["name"].partition(": ")[2] or row["name"])
+            lines.append(f"    [{row['id']}]={{group={quoted(group)},token={token},name={name}}},")
     lines.extend(["}", "discovery_quotas = {"])
     for group in groups.values():
         values = ",".join(

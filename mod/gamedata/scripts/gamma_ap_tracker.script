@@ -1,6 +1,6 @@
 -- Read-only presentation. Availability means AP requirements, not ALife spawn proof.
 local psi_regions = {l10_radar=true, l10u_bunker=true, l08u_brainlab=true}
-local equipment = {checks_artefacts="detector", checks_armour_tiers="outfit",
+local equipment = {checks_artefacts="detector",
     checks_weapon_tiers="firearms", checks_knife_tiers="melee",
     checks_quest_types="pda", checks_side_task_milestones="pda", checks_story_milestones="pda",checks_gear_upgrades="tools"}
 local combat = {checks_mutant_first_kills=true, checks_faction_first_kills=true,
@@ -72,6 +72,10 @@ local function blocked(state, row, regions, psi, id)
     end
     if config.rewards_workshop_access == 1 and row.category == "checks_gear_upgrades"
         and not state.unlocks.workshop_upgrade then return "Workshop upgrade permission required" end
+    if row.category == "checks_quest_types" and row.key == "investigation"
+        and config.starting_utilities == 2 and not state.unlocks.gear_utilities then
+        return "Equipment permission required: utilities (RF receiver)"
+    end
     local group = equipment[row.category]
     if group and not gamma_ap_equipment_classes.permitted(state,group) then
         return "Equipment permission required: " .. group
@@ -124,6 +128,7 @@ function snapshot(state, total, problem, psi)
     result.problem = problem
     result.delivery = gamma_ap_deliveries.summary(state)
     if not result.bound or not result.enabled then return result end
+    result.discoveries = gamma_ap_discovery.remaining(state)
     local regions = reachable(state, psi)
     for id in pairs(state.enabled_checks) do
         local row = definition(id)
