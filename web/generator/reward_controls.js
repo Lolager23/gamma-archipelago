@@ -1,5 +1,5 @@
 import { $, element } from "./ui.js";
-import { rewardQuantityState } from "./form_state.js";
+import { rewardQuantityState, skillRewardWarning } from "./form_state.js";
 
 const groups = [
   ["Supplies for the journey", ["rewards_supply_medical", "rewards_supply_maintenance", "rewards_supply_ammunition", "rewards_supply_expedition"]],
@@ -78,6 +78,14 @@ function category(definition, metadata, options, change) {
   card.append(header, requirement);
   for (const row of metadata.reward_quantities.filter((row) => row.category === definition.key))
     card.append(quantity(row, options, change));
+  if (definition.key === "rewards_stat_levels") {
+    const warning = element("p", "", "skill-cap-warning");
+    warning.id = "skill-cap-warning";
+    warning.setAttribute("role", "status");
+    warning.setAttribute("aria-live", "polite");
+    warning.hidden = true;
+    card.append(warning);
+  }
   return card;
 }
 
@@ -122,6 +130,11 @@ export function rewardControls(metadata, options, change) {
 export function syncRewardControls(metadata, options, result, error = "") {
   const root = $("reward-workbench");
   if (!root) return;
+  const skillWarning = $("skill-cap-warning");
+  if (skillWarning) {
+    skillWarning.textContent = skillRewardWarning(options);
+    skillWarning.hidden = !skillWarning.textContent;
+  }
   root.querySelectorAll("input[type=checkbox]").forEach((node) => {
     node.checked = options[node.dataset.option] === 1;
   });

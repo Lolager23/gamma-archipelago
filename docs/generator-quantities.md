@@ -16,6 +16,12 @@ Each combined skill reward grants three levels in every supported skill by defau
 The skill card exposes independent reward-count and levels-per-reward controls;
 `stat_level_rewards` accepts 0–4000 copies, subject to finite check capacity, and
 `skill_reward_levels` accepts 1–30 levels. Native 15/30-level caps still apply.
+When the configured rewards grant more than 25 levels to a skill, the generator
+shows an advisory warning that GAMMA skills cap at level 30 and an overflowing
+reward grants only the remaining levels. Combined rewards use count × levels per
+skill; named rewards use their round-robin distribution across the four skills.
+The warning updates with the controls and does not block generation. Disabled,
+invalid or weighted-mode counts do not produce a misleading exact-total warning.
 Disable `combined_skill_rewards` for the older named-skill pool; older saved seed
 configurations retain their original names, counts and one-level grant.
 Other counts rotate deterministically across that category's published reward IDs.

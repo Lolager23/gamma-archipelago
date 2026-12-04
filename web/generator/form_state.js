@@ -52,3 +52,16 @@ export function rewardQuantityState(definition, options) {
       (!definition.category || options[definition.category] === 1),
   };
 }
+
+export function skillRewardWarning(options) {
+  if (options.rewards_stat_levels !== 1 || options.reward_quantities !== 1) return "";
+  const count = options.stat_level_rewards;
+  const levels = options.skill_reward_levels;
+  if (!Number.isSafeInteger(count) || count < 0 || count > 4000 ||
+      !Number.isSafeInteger(levels) || levels < 1 || levels > 30) return "";
+  const combined = options.combined_skill_rewards === 1;
+  const total = (combined ? count : Math.ceil(count / 4)) * levels;
+  if (total <= 25) return "";
+  const amount = combined ? `${total} levels to each skill` : `up to ${total} levels to a skill`;
+  return `These rewards grant ${amount}. Skills cap at level 30: any reward that would exceed 30 grants only the remaining levels.`;
+}

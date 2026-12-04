@@ -7,6 +7,7 @@ import {
   playerNameError,
   validSeed,
   rewardQuantityState,
+  skillRewardWarning,
 } from "../../web/generator/form_state.js";
 
 test("canonical no-weapons previews never make temporary omissions permanent", () => {
@@ -180,6 +181,30 @@ test("class loadout controls replace binary groups and allow a zero-class start"
 const medicalCount = {key:"medical_packages", label:"Medical packages", suggested_max:50,
   maximum:4000, category:"rewards_supply_medical"};
 
+test("skill cap warning uses levels per skill with a strict threshold above 25", () => {
+  const options={reward_quantities:1,rewards_stat_levels:1,combined_skill_rewards:1,
+    stat_level_rewards:4,skill_reward_levels:3};
+  assert.equal(skillRewardWarning(options), ""); // Four skills do not multiply the per-skill total.
+  assert.equal(skillRewardWarning({...options,stat_level_rewards:5,skill_reward_levels:5}), "");
+  assert.match(skillRewardWarning({...options,stat_level_rewards:13,skill_reward_levels:2}), /26 levels to each skill/);
+  const warning=skillRewardWarning({...options,stat_level_rewards:9});
+  assert.match(warning,/27 levels to each skill/);
+  assert.match(warning,/cap at level 30/);
+  assert.match(warning,/exceed 30 grants only the remaining levels/);
+  assert.match(skillRewardWarning({...options,combined_skill_rewards:0,stat_level_rewards:33}),/up to 27 levels to a skill/);
+  assert.equal(skillRewardWarning({...options,combined_skill_rewards:0,stat_level_rewards:32}), "");
+  assert.match(skillRewardWarning({...options,stat_level_rewards:4000,skill_reward_levels:30}),/120000 levels to each skill/);
+});
+
+test("skill cap warning suppresses disabled, weighted and invalid drafts", () => {
+  const options={reward_quantities:1,rewards_stat_levels:1,combined_skill_rewards:1,
+    stat_level_rewards:10,skill_reward_levels:3};
+  for (const patch of [{rewards_stat_levels:0},{reward_quantities:0},{stat_level_rewards:0},
+    ...[null,-1,1.5,4001,NaN,Infinity,"10"].map(value=>({stat_level_rewards:value})),
+    ...[null,0,-1,1.5,31,NaN,Infinity,"3"].map(value=>({skill_reward_levels:value}))])
+    assert.equal(skillRewardWarning({...options,...patch}), "");
+});
+
 test("skill level amount is independent of reward count mode and respects positive native caps", () => {
   const definition={key:"skill_reward_levels",label:"Levels per skill reward",minimum:1,
     maximum:30,suggested_max:10,category:"rewards_stat_levels",requires_quantities:false};
@@ -261,18 +286,34 @@ test("skill card renders independent count and levels controls with the right lo
       suggested_max:30,category:"rewards_stat_levels"};
     const metadata={rewards:[{key:"rewards_stat_levels",label:"Skills",count:1}],
       reward_quantities:[countControl,levelControl]};
-    const options={reward_quantities:0,rewards_stat_levels:1,stat_level_rewards:4,skill_reward_levels:3};
+    const options={reward_quantities:0,rewards_stat_levels:1,combined_skill_rewards:1,stat_level_rewards:4,skill_reward_levels:3};
     rewardControls(metadata,options,(key,value)=>{options[key]=value;syncRewardControls(metadata,options,null);});
     const number=doc.root.querySelector('[data-reward-number="skill_reward_levels"]');
     assert.equal(number.min,1); assert.equal(number.disabled,false); assert.equal(number.value,3);
     assert.equal(doc.root.querySelector('[data-reward-number="stat_level_rewards"]').disabled,true);
+    const warning=doc.getElementById("skill-cap-warning");
+    assert.equal(warning.hidden,true);
+    assert.equal(warning.attributes["aria-live"],"polite");
     number.value="0";number.listeners.input();
     assert.equal(number.attributes["aria-invalid"],"true");
     assert.match(doc.root.querySelector('[data-reward-hint="skill_reward_levels"]').textContent,/1 to 30/);
     number.value="25";number.listeners.input();
     assert.equal(doc.root.querySelector('[data-reward-slider="skill_reward_levels"]').max,25);
+    assert.equal(warning.hidden,true); // Exact totals are inactive in weighted mode.
+    options.reward_quantities=1;syncRewardControls(metadata,options,null);
+    assert.equal(warning.hidden,false);
+    assert.match(warning.textContent,/100 levels to each skill/);
+    options.stat_level_rewards=1;syncRewardControls(metadata,options,null);
+    assert.equal(warning.hidden,true); // Exactly 25 does not warn.
+    number.value="26";number.listeners.input();
+    assert.equal(warning.hidden,false);
+    assert.match(warning.textContent,/26 levels to each skill/);
+    number.value="";number.listeners.input();
+    assert.equal(warning.hidden,true);
+    number.value="26";number.listeners.input();
     options.rewards_stat_levels=0;syncRewardControls(metadata,options,null);
     assert.equal(number.disabled,true);
+    assert.equal(warning.hidden,true);
     assert.match(doc.root.querySelector('[data-reward-hint="skill_reward_levels"]').textContent,/Enable this reward category/);
   } finally {globalThis.document=previous;}
 });

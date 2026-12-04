@@ -31,6 +31,8 @@
 .reward-type-count { font-size: .75rem; border-radius: 4px; padding: 3px 7px; color: var(--muted); background: #29362b; }
 .reward-disabled { border-style: dashed; }
 .reward-disabled .reward-rule, .reward-disabled .reward-quantity { opacity: .6; }
+.skill-cap-warning { margin: 15px 0 0; padding: 12px; border: 1px solid var(--orange); border-radius: 6px; color: var(--orange); background: #30251b; font-size: .85rem; line-height: 1.5; }
+.skill-cap-warning[hidden] { display: none; }
 .reward-quantity { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 15px; }
 .reward-quantity > label { font-size: .84rem; font-weight: 500; }
 .reward-number-pair { display: flex; gap: 12px; align-items: center; margin: 10px 0; }
