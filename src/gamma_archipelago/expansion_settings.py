@@ -18,6 +18,10 @@ EXPANSION_LIMITS = {
     "initial_helmet_class": 4,
     "initial_backpack_class": 5,
     "equipment_check_condition": 100,
+    "weapon_check_condition": 101,
+    "armour_check_condition": 101,
+    "kill_grind_profile": 4,
+    "side_task_grind_profile": 4,
     "quest_zone_logic": 1,
     "tool_use_permissions": 1,
     "reward_quantities": 1,
@@ -64,6 +68,12 @@ EXPANSION_LIMITS = {
 }
 EXPANSION_DEFAULTS = dict.fromkeys(EXPANSION_LIMITS, 0)
 EXPANSION_DEFAULTS["skill_reward_levels"] = 1
+EXPANSION_DEFAULTS.update(
+    weapon_check_condition=101,
+    armour_check_condition=101,
+    kill_grind_profile=4,
+    side_task_grind_profile=4,
+)
 LEGACY_REWARD_DEFAULTS = {
     "rewards_artefacts": 0,
     "rewards_drug_making_tools": 0,

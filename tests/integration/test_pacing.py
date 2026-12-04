@@ -221,7 +221,8 @@ def test_independent_pacing_combinations_generate_without_unlock_cycles():
                             **presets()["standard"],
                             "combat_logic": combat,
                             "access_pacing": access,
-                            "grind_profile": grind,
+                            "kill_grind_profile": grind,
+                            "side_task_grind_profile": grind,
                         },
                         seed,
                     )

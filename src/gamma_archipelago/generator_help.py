@@ -4,6 +4,26 @@ from .configuration import CHECK_OPTIONS, GEAR_OPTIONS, QUANTITY_OPTIONS, REWARD
 from .reward_quantities import DEFAULT_COUNTS, GROUPS
 
 ADVANCED = {
+    "weapon_check_condition": (
+        "Minimum repaired condition for firearm and knife checks. Firearms use the average "
+        "condition of their weapon parts; knives use item condition. 0–100%."
+    ),
+    "armour_check_condition": (
+        "Minimum condition of the worn outfit or helmet for an armour-tier check. "
+        "Independent of weapon checks. 0–100%."
+    ),
+    "kill_grind_profile": (
+        "Replace kill-total milestones with Short, Standard or Extended defaults. "
+        "Editing any total selects Custom. Undo restores your previous list."
+    ),
+    "side_task_grind_profile": (
+        "Replace side-task totals independently of kill totals. Each milestone is editable; "
+        "editing selects Custom. Undo restores your previous list."
+    ),
+    "quest_type_exclusions": (
+        "Quest types that do not create checks. Investigation is excluded by default in new "
+        "configurations; archived seeds keep their existing checks and identity."
+    ),
     "psi_helmet_revision": (
         "Internal reward contract. Fresh seeds use the uncalibrated AP psi device; "
         "older configurations keep their calibrated reward and original manifest."
@@ -29,7 +49,7 @@ ADVANCED = {
     ),
     "varied_filler": (
         "Fill spare reward slots with enabled ammunition, supplies and stash "
-        "varieties instead of only bandages and medkits."
+        "varieties instead of bandages only. Guaranteed quantities are unchanged."
     ),
     "randomized_stash_loot": (
         "Vary an AP stash's quantities and contents within its tier and "
@@ -516,14 +536,12 @@ FIELDS = {
         "quotas, not the creatures or artefacts from the game."
     ),
     "kill-milestones": (
-        "Strictly increasing cumulative enemy-kill thresholds. Choose the "
-        "Custom grind profile to edit them; repeated enemy types count "
-        "toward totals."
+        "Editable cumulative enemy-kill thresholds, sorted by magnitude. Add or remove "
+        "individual checks; editing selects Custom for kills only. Repeated enemy types count."
     ),
     "task-milestones": (
-        "Strictly increasing totals of completed side tasks. Choose the "
-        "Custom grind profile to edit them; these are separate from "
-        "quest-type discoveries."
+        "Editable cumulative side-task totals, sorted by magnitude. Add or remove individual "
+        "checks; editing selects Custom for tasks only. These are separate from quest types."
     ),
     "no-weapons": (
         "Remove starting weapons through the loadout policy. In "

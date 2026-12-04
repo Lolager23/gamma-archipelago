@@ -154,8 +154,12 @@ def test_powered_outfits_and_unknown_classified_gear_require_top_tier(lua):
 def test_condition_threshold_is_inclusive_and_rejects_broken_or_invalid_gear(
     lua, minimum, condition, expected
 ):
-    state = fresh(lua, equipment_check_condition=minimum)
-    item = lua.table(condition=lua.eval(f"function() return {condition} end"))
+    state = fresh(lua, equipment_check_condition=minimum, armour_check_condition=101)
+    native(lua)
+    item = lua.table(
+        condition=lua.eval(f"function() return {condition} end"),
+        section=lua.eval('function() return "novice_outfit" end'),
+    )
     assert lua.globals().gamma_ap_equipment_classes.usable_condition(state, item) is expected
 
 
@@ -165,8 +169,39 @@ def test_condition_threshold_accepts_a_percentage_after_native_float_rounding(lu
     condition = struct.unpack("<f", struct.pack("<f", 0.65))[0]
     assert condition < 0.65
     state = fresh(lua, equipment_check_condition=65)
-    item = lua.table(condition=lua.eval(f"function() return {condition} end"))
+    native(lua)
+    item = lua.table(
+        condition=lua.eval(f"function() return {condition} end"),
+        section=lua.eval('function() return "novice_outfit" end'),
+    )
     assert lua.globals().gamma_ap_equipment_classes.usable_condition(state, item)
+
+
+@pytest.mark.parametrize("kind", ["w_pistol", "w_melee", "o_light", "o_helmet"])
+def test_split_condition_thresholds_apply_to_weapons_outfits_and_helmets(lua, kind):
+    game, engine, _ = equipment_game(
+        lua,
+        checks_weapon_tiers=1,
+        checks_armour_tiers=1,
+        equipment_class_progression=1,
+        rewards_starting_gear_unlocks=1,
+        weapon_check_condition=50,
+        armour_check_condition=90,
+    )
+    state = state_for(
+        lua, weapon_check_condition=50, armour_check_condition=90, equipment_class_progression=1
+    )
+    item = gear(lua, kind=kind, condition=0.6)
+    module = lua.globals().gamma_ap_equipment_classes
+    assert module.usable_condition(state, item) is kind.startswith("w_")
+    item.health = 0.95
+    assert module.usable_condition(state, item)
+    key = "weapon_check_condition" if kind.startswith("w_") else "armour_check_condition"
+    state.configuration.options[key] = None
+    state.configuration.options.equipment_check_condition = 100
+    assert not module.usable_condition(state, item)
+    state.configuration.options[key] = 0
+    assert module.usable_condition(state, item)
 
 
 def test_generic_tools_supply_in_order_and_save_reload_never_regrants(lua):

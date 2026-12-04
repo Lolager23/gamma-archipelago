@@ -55,7 +55,7 @@ def test_progression_excludes_uncertain_sources_and_keeps_the_native_check_manif
     multi = setup_multiworld(GammaWorld, options=legacy_full())
     unsafe = unreliable_check_ids(multi.worlds[1].configuration)
     locations = [row for row in multi.get_locations() if row.address]
-    assert len(locations) == 255
+    assert len(locations) == 250
     assert all(
         row.progress_type == LocationProgressType.EXCLUDED
         for row in locations
@@ -235,7 +235,7 @@ def test_activity_opener_requests_a_capability_when_no_paid_start_is_affordable(
 
 
 def test_investigation_requires_lost_signal_region_pda_and_rf_permission():
-    options = legacy_full() | {"quest_zone_logic": 0}
+    options = legacy_full() | {"quest_zone_logic": 0, "quest_type_exclusions": []}
     multi = setup_multiworld(GammaWorld, options=options)
     world = multi.worlds[1]
     state = CollectionState(multi)

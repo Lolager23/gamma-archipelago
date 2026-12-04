@@ -10,6 +10,27 @@ CONFIG = build_configuration(defaults())
 VALID = encode_configuration(KEY, CONFIG)
 
 
+def test_all_supported_exclusions_and_twenty_thresholds_fit_the_bounded_wire(lua):
+    from gamma_archipelago.discovery import TOKENS
+    from gamma_archipelago.quest_types import QUEST_TYPES
+
+    config = build_configuration(
+        defaults()
+        | {
+            "discovery_exclusions": sorted(TOKENS),
+            "quest_type_exclusions": sorted(QUEST_TYPES),
+            "kill_milestones": list(range(1, 21)),
+            "side_task_milestones": list(range(1, 21)),
+        }
+    )
+    packet = encode_configuration(KEY, config, expanded=True)
+    assert len(packet.splitlines()) - 4 > 256
+    parsed = lua.globals().gamma_ap_configuration.parse(packet, KEY, config.digest)
+    assert parsed and len(list(parsed.exclusions)) == len(TOKENS) + len(QUEST_TYPES)
+    excessive = "\n".join([*packet.splitlines()[:3], *(["option|goal|0"] * 400), "end|400", ""])
+    assert_lua_error(lua.globals().gamma_ap_configuration.parse(excessive, KEY, config.digest))
+
+
 @pytest.mark.parametrize(
     "content",
     [

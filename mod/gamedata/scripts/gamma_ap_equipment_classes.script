@@ -112,7 +112,13 @@ function usable_condition(state,object)
     if contract(state.configuration) and arti_jamming and gamma_ap_equipment.group(object:section()) == "firearms" then
         condition=firearm_condition(object)
     else condition=object:condition() end
-    local minimum=contract(state.configuration) and state.configuration.options.equipment_check_condition or 0
+    local minimum=0
+    if contract(state.configuration) then
+        local group=gamma_ap_equipment.group(object:section())
+        local name=(group == "firearms" or group == "melee") and "weapon_check_condition" or "armour_check_condition"
+        minimum=state.configuration.options[name]
+        if minimum == nil or minimum == 101 then minimum=state.configuration.options.equipment_check_condition end
+    end
     -- Native condition values can round just below an exact percentage.
     return type(condition) == "number" and condition > 0 and condition <= 1 and condition*100+0.00001 >= minimum
 end

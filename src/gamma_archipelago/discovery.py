@@ -107,6 +107,12 @@ def configured_location_ids(configuration: "SeedConfiguration") -> frozenset[int
         )
     if configuration.option("optional_check_policy") == 1:
         ids.difference_update(fragile_ids(configuration))
+    ids.difference_update(
+        row["id"]
+        for row in _data["locations"]
+        if row["category"] == "checks_quest_types"
+        and row["key"] in configuration.quest_type_exclusions
+    )
     protected_tail_ids(configuration, frozenset(ids))
     if not ids:
         raise ValueError("The configured exclusions leave no checks")

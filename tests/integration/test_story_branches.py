@@ -74,7 +74,17 @@ def test_each_living_legend_route_drops_only_the_inherited_alternate_city_requir
 def test_legacy_missing_contract_preserves_old_default_digest_and_full_story_counts():
     values = defaults()
     # Freeze the published pre-combination defaults, independently of new contracts.
-    values.update(discovery_exclusions=[], shared_faction_goodwill=1, stat_level_rewards=9)
+    values.update(
+        discovery_exclusions=[],
+        shared_faction_goodwill=1,
+        stat_level_rewards=9,
+        quest_type_exclusions=[],
+        mutant_discovery_count=0,
+        weapon_check_condition=101,
+        armour_check_condition=101,
+        kill_grind_profile=4,
+        side_task_grind_profile=4,
+    )
     for key in (
         "quest_type_roster",
         "shop_contract_revision",

@@ -19,7 +19,15 @@ export function element(tag, text = "", className = "", explanation = "") {
 }
 
 export function categoryOptions(container, definitions, options, change) {
-  $(container).replaceChildren(...definitions.map(definition =>
+  const story = ["checks_story_milestones", "checks_mortal_sin", "checks_operation_afterglow"];
+  const storyRows = definitions.filter(row => story.includes(row.key));
+  const group = element("section", "", "story-checks");
+  group.setAttribute("aria-label", "Story chains in chronological order");
+  for (const key of story) {
+    const definition = storyRows.find(row => row.key === key);
+    if (definition) group.append(categoryCard(definition, options, change, "check").card);
+  }
+  $(container).replaceChildren(group, ...definitions.filter(row => !story.includes(row.key)).map(definition =>
     categoryCard(definition, options, change, "check").card));
 }
 
@@ -102,8 +110,6 @@ export function syncAdvanced(options) {
     const match = node.dataset.option.match(/^(mutant|faction|artefact)_discovery_count$/);
     node.disabled = Boolean(match) && options[`${match[1]}_discovery_mode`] === 0;
   });
-  $("kill-milestones").disabled = options.grind_profile > 0;
-  $("task-milestones").disabled = options.grind_profile > 0;
 }
 
 const assumptionLabels = {
@@ -212,7 +218,7 @@ export function showSummary(result, metadata, options) {
     ? `${budget.required_copies} required + ${extraCopies} extra copies`
     : "Check configuration below";
   $("reward-variety").textContent = result
-    ? `${result.reward_types} eligible types · ${budget.filler_slots} spare slots`
+    ? `${result.reward_types} eligible types · ${Math.max(0, budget.filler_slots)} spare slots${result.validation_error ? " · over capacity" : ""}`
     : "Reward variety and spare slots unavailable";
   $("slots-summary").textContent = result?.reward_slots ?? "—";
   $("progression-summary").textContent = result?.required_rewards ?? "—";

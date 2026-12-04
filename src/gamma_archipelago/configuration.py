@@ -14,6 +14,7 @@ from .expansion_settings import (
     LEGACY_REWARD_DEFAULTS,
 )
 from .protocol import validate_session_key
+from .quest_types import normalize_quest_exclusions
 from .reward_quantities import DEFAULT_COUNTS
 
 CHECK_OPTIONS = (
@@ -101,6 +102,7 @@ OPTION_NAMES = (
         "zone_unlock_travel",
         "pda_tracker",
         "discovery_exclusions",
+        "quest_type_exclusions",
     )
     + tuple(EXPANSION_LIMITS)
 )
@@ -172,6 +174,13 @@ RETIRED_GENERATION_OPTIONS = frozenset(
 )
 
 
+GRIND_PROFILES = (
+    ((5, 15, 30), (1, 3, 6)),
+    ((10, 25, 50, 100), (5, 10, 20, 40)),
+    ((25, 75, 150, 250), (10, 25, 50, 75)),
+)
+
+
 class ConfigurationError(ValueError):
     """The selected seed settings are malformed, unsupported or impossible."""
 
@@ -190,6 +199,12 @@ def defaults() -> dict[str, object]:
         kill_milestones=[10, 25, 50, 100],
         side_task_milestones=[5, 10, 20, 40],
         discovery_exclusions=list(DEFAULT_EXCLUSIONS),
+        quest_type_exclusions=["investigation"],
+        mutant_discovery_count=18,
+        weapon_check_condition=65,
+        armour_check_condition=65,
+        kill_grind_profile=0,
+        side_task_grind_profile=0,
         mutant_discovery_mode=1,
         faction_discovery_mode=1,
         artefact_discovery_mode=1,
@@ -221,7 +236,12 @@ def defaults() -> dict[str, object]:
 
 def legacy_defaults() -> dict[str, object]:
     """Compatibility baseline; generation defaults must not redefine older sessions."""
-    return {**defaults(), "discovery_exclusions": [], **EXPANSION_DEFAULTS}
+    return {
+        **defaults(),
+        "discovery_exclusions": [],
+        "quest_type_exclusions": [],
+        **EXPANSION_DEFAULTS,
+    }
 
 
 def _integer(values: Mapping[str, object], name: str, maximum: int) -> int:
@@ -256,6 +276,7 @@ class SeedConfiguration:
     pda_tracker: int = 1
     expansion: tuple[tuple[str, int], ...] = ()
     discovery_exclusions: tuple[str, ...] = ()
+    quest_type_exclusions: tuple[str, ...] = ()
 
     @cached_property
     def _option_values(self) -> Mapping[str, int]:
@@ -279,6 +300,7 @@ class SeedConfiguration:
             "zone_unlock_travel": self.zone_unlock_travel,
             "pda_tracker": self.pda_tracker,
             "discovery_exclusions": list(self.discovery_exclusions),
+            "quest_type_exclusions": list(self.quest_type_exclusions),
         }
 
     @property
@@ -286,6 +308,8 @@ class SeedConfiguration:
         values = self.to_values()
         if not self.discovery_exclusions:
             values.pop("discovery_exclusions")
+        if not self.quest_type_exclusions:
+            values.pop("quest_type_exclusions")
         for name, default in (
             EXPANSION_DEFAULTS | LEGACY_CHECK_DEFAULTS | LEGACY_REWARD_DEFAULTS
         ).items():
@@ -302,19 +326,21 @@ class SeedConfiguration:
 def build_configuration(values: Mapping[str, object]) -> SeedConfiguration:
     values = {
         "discovery_exclusions": [],
+        "quest_type_exclusions": [],
         **EXPANSION_DEFAULTS,
         **LEGACY_CHECK_DEFAULTS,
         **LEGACY_REWARD_DEFAULTS,
         **values,
     }
-    grind = _integer(values, "grind_profile", 3)
-    if grind:
-        kills, tasks = (
-            ((5, 15, 30), (1, 3, 6)),
-            ((10, 25, 50, 100), (5, 10, 20, 40)),
-            ((25, 75, 150, 250), (10, 25, 50, 75)),
-        )[grind - 1]
-        values = {**values, "kill_milestones": list(kills), "side_task_milestones": list(tasks)}
+    legacy_grind = _integer(values, "grind_profile", 3)
+    for key, option, group_index in (
+        ("kill_milestones", "kill_grind_profile", 0),
+        ("side_task_milestones", "side_task_grind_profile", 1),
+    ):
+        profile = _integer(values, option, 4)
+        profile = legacy_grind if profile == 4 else profile
+        if profile:
+            values = {**values, key: list(GRIND_PROFILES[profile - 1][group_index])}
     if "pda_tracker" not in values:
         values = {**values, "pda_tracker": 1}
     if "zone_unlock_travel" not in values:
@@ -377,6 +403,7 @@ def build_configuration(values: Mapping[str, object]) -> SeedConfiguration:
         )
     quantities = tuple((name, _integer(values, name, 100)) for name in QUANTITY_OPTIONS)
     try:
+        quest_exclusions = normalize_quest_exclusions(values["quest_type_exclusions"])
         exclusions = normalize_exclusions(values["discovery_exclusions"])
     except ValueError as error:
         raise ConfigurationError(str(error)) from error
@@ -395,6 +422,7 @@ def build_configuration(values: Mapping[str, object]) -> SeedConfiguration:
             (name, _integer(values, name, maximum)) for name, maximum in EXPANSION_LIMITS.items()
         ),
         exclusions,
+        quest_exclusions,
     )
     try:
         configured_location_ids(configuration)
@@ -407,6 +435,13 @@ def build_generation_configuration(values: Mapping[str, object]) -> SeedConfigur
     """Retired options remain readable in old sessions but never affect new seeds."""
     configuration = build_configuration({**values, **dict.fromkeys(RETIRED_GENERATION_OPTIONS, 0)})
     selected = configuration.to_values() | {"shop_contract_revision": 1, "psi_helmet_revision": 1}
+    for key in ("weapon_check_condition", "armour_check_condition"):
+        if selected[key] == 101:
+            selected[key] = configuration.option("equipment_check_condition")
+    for key in ("kill_grind_profile", "side_task_grind_profile"):
+        if selected[key] == 4:
+            selected[key] = configuration.option("grind_profile")
+    selected["grind_profile"] = 0
     if configuration.option("shared_faction_goodwill") == 1:
         selected["shared_faction_goodwill"] = 2
     return build_configuration(selected)
@@ -422,7 +457,16 @@ def encode_configuration(
         f"digest|{configuration.digest}",
     ]
     for name, value in sorted(configuration.to_values().items()):
-        if name == "discovery_exclusions":
+        if name == "quest_type_exclusions":
+            lines.extend(f"exclude|quest:{key}" for key in configuration.quest_type_exclusions)
+        elif (
+            name in {"weapon_check_condition", "armour_check_condition"}
+            and value == 101
+            or name in {"kill_grind_profile", "side_task_grind_profile"}
+            and value == 4
+        ):
+            continue
+        elif name == "discovery_exclusions":
             lines.extend(f"exclude|{token}" for token in configuration.discovery_exclusions)
         elif isinstance(value, list):
             lines.extend(f"threshold|{name}|{number}" for number in value)

@@ -46,6 +46,23 @@ def progress(lua, game):
     return saved_state(lua, game).gamma_archipelago_v1
 
 
+@pytest.mark.parametrize("excluded", [[], ["investigation"], ["fetch", "investigation"]])
+def test_quest_exclusion_wire_native_manifest_and_completed_tasks_agree(lua, excluded):
+    game, _, configuration = task_game(lua, checks_quest_types=1, quest_type_exclusions=excluded)
+    state = progress(lua, game)
+    assert set(state.enabled_checks) == configured_location_ids(configuration)
+    catalogue = lua.globals().gamma_ap_catalog
+    for index, (functor, name) in enumerate(catalogue.task_functors.items(), 1):
+        if name not in {"fetch", "investigation"}:
+            continue
+        emit(lua, game, entry(lua, time=index, functor=functor))
+        assert bool(progress(lua, game).checks[catalogue.quest_type_locations[name]]) is (
+            name not in excluded
+        )
+    game.load_state(saved_state(lua, game))
+    assert set(progress(lua, game).enabled_checks) == configured_location_ids(configuration)
+
+
 def test_repeat_template_instances_deduplicate_save_and_restore_their_counter(lua):
     game, _, configuration = task_game(lua, checks_quest_types=1)
     first = entry(lua)
@@ -78,7 +95,7 @@ def test_all_task_functors_and_monster_assault_normalize_to_the_finite_roster(lu
     for index, (functor, name) in enumerate(catalogue.task_functors.items(), 1):
         row = entry(lua, time=index, functor=functor)
         emit(lua, game, row)
-        expected = not (roster == 1 and name == "vehicle")
+        expected = name != "investigation" and not (roster == 1 and name == "vehicle")
         assert bool(progress(lua, game).checks[catalogue.quest_type_locations[name]]) == expected
     # Exercise target/title fallback rather than substring guessing.
     for field in ("target_functor", "title_functor"):

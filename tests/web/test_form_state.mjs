@@ -15,7 +15,10 @@ import {
   rewardQuantityState,
   skillRewardWarning,
   categoryCount,
+  restoreOptions,
 } from "../../web/generator/form_state.js";
+import { orderedMilestones, profileMilestones, milestoneControls } from "../../web/generator/milestone_controls.js";
+import { sortedDiscoveries, artefactTier, discoverySelector, questSelector } from "../../web/generator/discovery_controls.js";
 
 test("canonical no-weapons previews never make temporary omissions permanent", () => {
   const form = new DraftConfiguration();
@@ -58,6 +61,101 @@ test("presets and milestone arrays are copied instead of changing the source pre
   form.options.kill_milestones.push(50);
   form.edit("checks_maps", 0);
   assert.deepEqual(preset, { checks_maps: 1, kill_milestones: [10, 25] });
+});
+
+test("bulk preset and profile changes can restore all overwritten choices and invalidate stale previews", () => {
+  const form = new DraftConfiguration();
+  assert.equal(form.undo(), false);
+  form.selectPreset({kill_milestones:[7,31],medical_packages:12});
+  form.checkpoint("preset change");
+  form.selectPreset({kill_milestones:[10,25],medical_packages:4});
+  const obsolete = form.revision;
+  assert.equal(form.undo(), true);
+  assert.deepEqual(form.options,{kill_milestones:[7,31],medical_packages:12});
+  assert.equal(form.accept(obsolete,{validation_error:""}),false);
+  assert.equal(form.canGenerate,false);
+  form.accept(form.revision,{validation_error:"Too many rewards",network_checks:175});
+  assert.equal(form.canGenerate,false);
+  form.accept(form.revision,{validation_error:"",network_checks:175});
+  assert.equal(form.canGenerate,true);
+  for(let i=0;i<30;i++) form.checkpoint(`change ${i}`);
+  assert.equal(form.history.length,20);
+});
+
+test("old browser drafts inherit the old shared values while explicit independent values remain", () => {
+  const defaults={weapon_check_condition:65,armour_check_condition:65,kill_grind_profile:0,side_task_grind_profile:0};
+  assert.deepEqual(restoreOptions(defaults,{equipment_check_condition:70,grind_profile:2}),
+    {...defaults,equipment_check_condition:70,grind_profile:2,weapon_check_condition:70,
+      armour_check_condition:70,kill_grind_profile:2,side_task_grind_profile:2});
+  assert.equal(restoreOptions(defaults,{weapon_check_condition:0,equipment_check_condition:90}).weapon_check_condition,0);
+  assert.deepEqual(restoreOptions(defaults,{}),defaults);
+});
+
+test("independent milestone profiles and editable rows add, sort, merge duplicates and remove checks", () => {
+  assert.deepEqual(orderedMilestones([50,5,25,5]),[5,25,50]);
+  const metadata={grind_profiles:[{value:0,kills:[],tasks:[]},{value:1,kills:[5,15,30],tasks:[1,3,6]}]};
+  assert.deepEqual(profileMilestones(metadata,"kill_grind_profile",1),[5,15,30]);
+  assert.deepEqual(profileMilestones(metadata,"side_task_grind_profile",1),[1,3,6]);
+  assert.equal(profileMilestones(metadata,"kill_grind_profile",0),null);
+  assert.equal(profileMilestones(metadata,"kill_grind_profile",4),null);
+  const previous=globalThis.document;
+  const doc=rewardDocument();globalThis.document=doc;
+  for(const id of ["kill-milestones","task-milestones"]) {const node=doc.createElement("div");node.id=id;doc.root.append(node);}
+  const options={kill_milestones:[10,25],side_task_milestones:[3]};
+  const edits=[];
+  try {
+    milestoneControls(options,(key,value)=>{options[key]=value;edits.push([key,value]);milestoneControls(options,()=>{});});
+    const kills=doc.getElementById("kill-milestones");
+    const input=kills.children[0].children[0].children[0];
+    input.value="30";input.listeners.change();
+    assert.deepEqual(edits[0],["kill_milestones",[25,30]]);
+    assert.deepEqual(options.side_task_milestones,[3]);
+    assert.equal(doc.getElementById("task-milestones").children[0].children[0].children[1].disabled,true);
+    milestoneControls(options,(key,value)=>edits.push([key,value]));
+    kills.children[1].listeners.click();
+    assert.deepEqual(edits.at(-1),["kill_milestones",[25,30,31]]);
+    kills.children[0].children[0].children[1].listeners.click();
+    assert.deepEqual(edits.at(-1),["kill_milestones",[30]]);
+    const current=kills.children[0].children[0].children[0];
+    current.value="0";current.listeners.change();
+    assert.equal(current.value,25);
+    assert.match(current.validityMessage,/1 to 10000/);
+  } finally {globalThis.document=previous;}
+});
+
+test("artefact sorting groups true tiers, follows recipe chains and labels rarity as a proxy", () => {
+  const rows=[
+    {token:"artefact:advanced",name:"A advanced",tier:3,upgrade_from:["basic"],spawn_weight:1},
+    {token:"artefact:basic",name:"Z basic",tier:1,upgrade_from:[],spawn_weight:5},
+    {token:"artefact:junk",name:"Junk",tier:0,spawn_weight:20},
+    {token:"artefact:special",name:"Special",tier:null,spawn_weight:0},
+  ];
+  assert.deepEqual(sortedDiscoveries(rows).map(row=>row.tier),[0,1,3,null]);
+  assert.deepEqual(sortedDiscoveries(rows,"chain").slice(-2).map(row=>row.name),["Z basic","A advanced"]);
+  assert.equal(sortedDiscoveries(rows,"rarity")[0].name,"Special");
+  assert.equal(sortedDiscoveries(rows,"name")[0].name,"A advanced");
+  assert.equal(artefactTier(rows[3]),"Special / quest");
+  const previous=globalThis.document, previousOption=globalThis.Option;
+  const doc=rewardDocument();globalThis.document=doc;
+  globalThis.Option=class {constructor(text,value){Object.assign(this,doc.createElement("option"));this.text=text;this.value=value;}};
+  try {
+    const options={discovery_exclusions:["artefact:basic"],quest_type_exclusions:["investigation"]};
+    const metadata={discovery_types:rows.map(row=>({...row,group:"artefact"})),quest_types:[{key:"investigation",label:"Investigation"}]};
+    const edits=[];
+    const root=discoverySelector("artefact",metadata,options,(...edit)=>edits.push(edit));
+    const select=root.children.find(node=>node.multiple);
+    assert.equal(select.children[0].label,"Tier 0");
+    assert.equal(select.options[1].text,"Tier 1 · Z basic");
+    assert.equal(select.options[1].selected,true);
+    const sort=root.children[0].children[0]; sort.value="rarity";sort.listeners.change();
+    assert.equal(select.options[0].value,"artefact:special");
+    assert.match(select.options[0].title,/not an encounter probability/);
+    assert.equal(select.options.find(row=>row.value==="artefact:basic").selected,true);
+    const quest=questSelector(metadata,options,(...edit)=>edits.push(edit));
+    const picker=quest.children[0]; assert.equal(picker.options[0].selected,true);
+    picker.options[0].selected=false;picker.listeners.change();
+    assert.deepEqual(edits.at(-1),["quest_type_exclusions",[]]);
+  } finally {globalThis.document=previous;globalThis.Option=previousOption;}
 });
 
 test("name rules catch blank, injection, reserved and overlong names before download", () => {
@@ -146,11 +244,11 @@ test("advanced controls have labels, bounded values and preserve editable quota 
     assert.equal(count.max, 25);
     syncAdvanced(options);
     assert.equal(count.disabled, true);
-    assert.equal(nodes.get("task-milestones").disabled, true);
+    assert.notEqual(nodes.get("task-milestones").disabled, true);
     syncAdvanced({...options, mutant_discovery_mode: 1, grind_profile: 0});
     assert.equal(count.disabled, false);
     assert.equal(count.value, 15);
-    assert.equal(nodes.get("task-milestones").disabled, false);
+    assert.notEqual(nodes.get("task-milestones").disabled, true);
     count.value = "12"; count.listeners.change();
     count.value = ""; count.listeners.change();
     assert.deepEqual(edits, [["shared_faction_goodwill", 2], ["mutant_discovery_count", 12], ["mutant_discovery_count", null]]);
@@ -256,8 +354,9 @@ function rewardDocument() {
   };
   const node=(tag)=>({tag,tagName:tag.toUpperCase(),className:"",children:[],dataset:{},attributes:{},listeners:{},parentElement:null,
     classList:{toggle(){}},
-    get options(){return this.children;},
-    get selectedOptions(){return this.children.filter(child=>child.selected);},
+    get options(){return this.children.flatMap(child=>child.tagName === "OPTGROUP" ? child.children : [child]);},
+    get selectedOptions(){return this.options.filter(child=>child.selected);},
+    setCustomValidity(value){this.validityMessage=value;},reportValidity(){},
     add(child){this.append(child);},
     focus(){},
     append(...children){for (const child of children) {

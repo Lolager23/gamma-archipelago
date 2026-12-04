@@ -23,6 +23,8 @@ def web(tmp_path):
         "control_visibility.js",
         "category_cards.js",
         "category_settings.js",
+        "discovery_controls.js",
+        "milestone_controls.js",
         "explorer.html",
         "explorer.js",
         "draft_storage.js",
@@ -74,6 +76,8 @@ def test_metadata_assets_preview_and_exports(web):
         "/control_visibility.js",
         "/category_cards.js",
         "/category_settings.js",
+        "/discovery_controls.js",
+        "/milestone_controls.js",
         "/checks",
         "/rewards",
         "/explorer.js",
@@ -98,9 +102,9 @@ def test_metadata_assets_preview_and_exports(web):
         ("POST", "/api/preview", {"Origin": "https://attacker.test"}, 403, "originate"),
         ("POST", "/api/preview", {"Origin": ""}, 403, "originate"),
         ("POST", "/api/preview", {"Content-Type": "text/plain"}, 400, "application/json"),
-        ("POST", "/api/preview", {"Content-Length": "65537"}, 400, "1–65536 bytes"),
+        ("POST", "/api/preview", {"Content-Length": "65537"}, 400, "1\u201365536 bytes"),
         ("POST", "/api/preview", {"Content-Length": "nonsense"}, 400, "invalid literal"),
-        ("POST", "/api/preview", {"Content-Length": "0"}, 400, "1–65536 bytes"),
+        ("POST", "/api/preview", {"Content-Length": "0"}, 400, "1\u201365536 bytes"),
     ],
 )
 def test_http_boundaries_refuse_foreign_origins_paths_and_bad_sizes(
@@ -196,8 +200,16 @@ def test_reward_controls_preserve_exact_exports_and_refuse_over_capacity_generat
     options["rewards_loot_stashes"] = 1
     options["basic_loot_stashes"] = 500
     generator.generate = lambda *_: pytest.fail("Invalid pool must not invoke generation")
-    for route in ("/api/preview", "/api/yaml", "/api/generate"):
+    status, _, data = request("POST", "/api/preview", body)
+    invalid = json.loads(data)
+    assert status == 200 and "reliable checks" in invalid["validation_error"]
+    assert (
+        max(invalid["pool_budget"]["useful_shortfall"], invalid["pool_budget"]["total_shortfall"])
+        > 0
+    )
+    assert invalid["network_checks"] > 0
+    for route in ("/api/yaml", "/api/generate"):
         status, _, data = request("POST", route, body)
-        assert status == 400 and "exceed available reliable checks" in json.loads(data)["error"]
+        assert status == 400 and "reliable checks" in json.loads(data)["error"]
     options["basic_loot_stashes"] = 4
     assert request("POST", "/api/preview", body)[0] == 200

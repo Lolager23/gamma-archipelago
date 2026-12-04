@@ -1,5 +1,9 @@
 # Local APWorld seed workbench
 
+See [discovery and milestone settings](generator-discovery-settings.md) for named
+artefact/faction pickers, independent durability thresholds, editable kill/task
+lists, undo and reward-capacity diagnostics.
+
 This web app configures one GAMMA player, displays its exact enabled network
 checks and eligible reward types, exports a player YAML and generates a real seed
 ZIP through the pinned Archipelago runtime. It does not start GAMMA, MultiServer
