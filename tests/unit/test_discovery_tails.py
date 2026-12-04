@@ -93,6 +93,6 @@ def test_start_candidates_skip_unlocked_or_held_permissions_and_preview_does_not
         for row in report["random_starting_unlock_choices"].values()
     )
     assert "required_progression" not in report
-    assert preview(values, {})["configuration"]["random_starting_unlock"] == 1
+    assert preview(values, {})["configuration"]["random_starting_unlock"] == 0
     normal = build_configuration(defaults())
     assert preview_budget(normal, configured_location_ids(normal))[1]["starting_items"] == {}

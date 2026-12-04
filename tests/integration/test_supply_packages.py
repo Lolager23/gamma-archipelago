@@ -44,11 +44,11 @@ def test_every_package_category_and_minimal_pools_fill_reproducibly():
 
 def test_legacy_optional_pool_does_not_put_a_useful_toolkit_in_excluded_shops():
     multiworld = setup_multiworld(
-        GammaWorld, options={"checks_maps": 0, "checks_shops": 1, "reward_quantities": 0}
+        GammaWorld, options={"checks_maps": 0, "checks_faction_standing": 1, "reward_quantities": 0}
     )
     distribute_items_restrictive(multiworld)
     locations = [loc for loc in multiworld.get_locations(1) if loc.address is not None]
-    assert len(locations) == 3
+    assert len(locations) == 4
     assert all(
         row.item.name != "Basic Toolkit" and not row.item.advancement and not row.item.useful
         for row in locations

@@ -22,7 +22,7 @@ def test_convenience_has_at_most_three_useful_copies_and_fits_one_reliable_check
         assert sum(item.name == "Carry Capacity +5 kg" for item in world.itempool) == min(3, count)
         distribute_items_restrictive(world)
         assert world.can_beat_game()
-    with pytest.raises(OptionError, match="reliable check"):
+    with pytest.raises(OptionError, match="Enable at least one check"):
         setup_multiworld(
             GammaWorld, options=dict(rewards_convenience=1, checks_maps=0, checks_shops=1)
         )

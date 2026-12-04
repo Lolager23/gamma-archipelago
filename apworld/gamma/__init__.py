@@ -21,7 +21,11 @@ from gamma_archipelago.catalog import (
     LOCATION_NAMES,
     SIDE_TASK_MILESTONE_BASE,
 )
-from gamma_archipelago.configuration import OPTION_NAMES, SeedConfiguration, build_configuration
+from gamma_archipelago.configuration import (
+    OPTION_NAMES,
+    SeedConfiguration,
+    build_generation_configuration,
+)
 from gamma_archipelago.content_progression import (
     configured_item_ids,
 )
@@ -30,7 +34,6 @@ from gamma_archipelago.content_progression import (
 )
 from gamma_archipelago.discovery import configured_location_ids, protected_tail_ids
 from gamma_archipelago.pool_budget import PoolBudget
-from gamma_archipelago.starting_unlock import unlock_candidates
 
 from .goals import add_goal_events, set_goal_rule
 from .identity import generation_identity
@@ -84,17 +87,7 @@ class GammaWorld(World):
             values = self.options.as_dict(*OPTION_NAMES)
             if values["starting_location"] == 3:
                 values["starting_location"] = self.random.randrange(3)
-            self.configuration = build_configuration(values)
-            if self.configuration.option("random_starting_unlock"):
-                held = self.options.start_inventory.value | {
-                    name: max(count, self.options.start_inventory.value.get(name, 0))
-                    for name, count in self.options.start_inventory_from_pool.value.items()
-                }
-                candidates = unlock_candidates(self.configuration, held)
-                if candidates:
-                    self.multiworld.push_precollected(
-                        self.create_item(self.random.choice(candidates))
-                    )
+            self.configuration = build_generation_configuration(values)
             from collections import Counter
 
             from gamma_archipelago.artefact_capacity import resolve_capacity

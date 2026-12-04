@@ -74,7 +74,7 @@ class InitialOutfitClass(InitialFirearmClass):
 
 
 class InitialHelmetClass(InitialFirearmClass):
-    """0 none, 1 Light, 2 Medium, 3 Heavy, 4 Exoskeleton."""
+    """0 none, 1 Novice/Light (including facemasks), 2 Medium, 3 Heavy, 4 Exoskeleton."""
 
     display_name = "Initial helmet class"
 
@@ -558,6 +558,7 @@ class RandomStartingUnlock(Toggle):
     """
 
     display_name = "Random starting equipment unlock"
+    visibility = 0  # Retained for old seed data; new generation forces this off.
 
 
 class StartingGear(Choice):
@@ -635,6 +636,7 @@ class ChecksShops(Toggle):
     """One paid purchase check at each supported named trader; never one per repeat purchase."""
 
     display_name = "Checks: First ordinary trader purchase"
+    visibility = 0  # Published IDs remain readable; new seeds do not create these checks.
 
 
 class ChecksShopPurchases(Toggle):

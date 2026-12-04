@@ -1,6 +1,7 @@
 """Explicit labels for bounded APWorld settings in the local workbench."""
 
 from .expansion_settings import EXPANSION_LIMITS
+from .generator_help import descriptions
 from .reward_quantities import DEFAULT_COUNTS
 
 CHOICES = {
@@ -33,7 +34,7 @@ CHOICES = {
         "Heavy",
         "Exoskeleton",
     ],
-    "initial_helmet_class": ["None", "Light", "Medium", "Heavy", "Exoskeleton"],
+    "initial_helmet_class": ["None", "Novice / Light", "Medium", "Heavy", "Exoskeleton"],
     "initial_backpack_class": ["None", "Basic", "Small", "Small Military", "Military", "Tourist"],
     "quest_zone_logic": ["Legacy travel assumptions", "Native quest and northern psi restrictions"],
     "tool_use_permissions": ["Legacy physical tool rewards", "Tool-use permissions and free kits"],
@@ -86,9 +87,11 @@ CHOICES = {
 
 
 def advanced_options() -> list[dict[str, object]]:
+    help_text = descriptions()
     return [
         {
             "key": key,
+            "description": help_text[key],
             "label": (
                 "PDA tracker"
                 if key == "pda_tracker"
@@ -106,6 +109,8 @@ def advanced_options() -> list[dict[str, object]]:
             "artefact_overflow_count",
             "supply_ammo_calibre",
             "skill_reward_levels",
+            "random_starting_unlock",
+            "starting_faction",
             *DEFAULT_COUNTS,
         }
     ]

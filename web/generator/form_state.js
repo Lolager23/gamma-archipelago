@@ -65,3 +65,19 @@ export function skillRewardWarning(options) {
   const amount = combined ? `${total} levels to each skill` : `up to ${total} levels to a skill`;
   return `These rewards grant ${amount}. Skills cap at level 30: any reward that would exceed 30 grants only the remaining levels.`;
 }
+
+export function categoryCount(definition, metadata, options, result) {
+  const key = definition.key;
+  if (result && options[key] === 1)
+    return result.check_counts[key] ?? result.reward_counts[key] ?? definition.count;
+  const group = {checks_mutant_first_kills:"mutant", checks_faction_first_kills:"faction", checks_artefacts:"artefact"}[key];
+  if (group) {
+    const excluded = new Set(options.discovery_exclusions ?? []);
+    const qualifying = metadata.discovery_types.filter(row => row.group === group && !excluded.has(row.token)).length;
+    if (options[`${group}_discovery_mode`] !== 1) return qualifying;
+    const count = options[`${group}_discovery_count`] || qualifying;
+    return group === "artefact" && options.content_progression === 1 ? Math.min(40, count) : count;
+  }
+  const thresholds = {checks_kill_milestones:"kill_milestones", checks_side_task_milestones:"side_task_milestones"}[key];
+  return thresholds ? options[thresholds].length : definition.count;
+}
