@@ -40,6 +40,18 @@ def activity_lines(catalog: dict[str, Any]) -> list[str]:
             for row in catalog["locations"]
             if "combined_logic" in row
         },
+        "device_tiers": catalog["device_tiers"],
+        "device_locations": {
+            group: {
+                row["key"]: row["id"]
+                for row in catalog["locations"]
+                if row["category"] == definition["category"]
+            }
+            for group, definition in catalog["device_tiers"].items()
+        },
+        "retired_locations": {
+            row["id"]: True for row in catalog["locations"] if row.get("retired")
+        },
         "adaptive_ammunition": catalog["adaptive_ammunition"],
         "mutant_diversity": catalog["mutant_diversity"],
         "filler_reward_items": {

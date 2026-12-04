@@ -64,6 +64,8 @@ def test_packages_are_reproducible_and_load_from_apworld(tmp_path):
                 "notifications",
                 "communication",
                 "goodwill_migration",
+                "goodwill_scope",
+                "goodwill_repair",
                 "game_run",
                 "hints",
                 "room",
@@ -146,7 +148,7 @@ assert str(GammaWorld.zip_path).endswith('gamma.apworld'), GammaWorld.zip_path
 container = APWorldContainer(str(GammaWorld.zip_path))
 container.read()
 assert container.world_version == Utils.Version(1, 0, 0)
-assert len(GammaWorld.location_name_to_id) == 20376
+assert len(GammaWorld.location_name_to_id) == 20383
 import worlds.gamma.client
 import gamma_archipelago
 assert str(gamma_archipelago.__file__).startswith(sys.argv[1]), gamma_archipelago.__file__

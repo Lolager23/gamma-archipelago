@@ -77,7 +77,7 @@ def test_actor_kills_deduplicate_hit_death_callbacks_and_survive_reload(lua):
 
 
 def test_every_species_kind_class_and_section_variant_has_a_first_kill_check(lua):
-    game, engine, _ = combat_game(lua, checks_mutant_first_kills=1)
+    game, engine, _ = combat_game(lua, checks_mutant_first_kills=1, discovery_exclusions=[])
     actor = lua.globals().db.actor
     catalogue = lua.globals().gamma_ap_catalog
     for index, (class_, name) in enumerate(catalogue.mutant_classes.items(), 1):

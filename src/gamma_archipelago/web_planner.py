@@ -60,6 +60,8 @@ LABELS = {
     "checks_armour_tiers": "Armour weight tiers",
     "checks_weapon_tiers": "Weapon classes",
     "checks_knife_tiers": "Knife tiers",
+    "checks_detector_tiers": "Artefact detector tiers",
+    "checks_nvg_tiers": "Night vision generations",
     "checks_kill_milestones": "Kill totals",
     "checks_side_task_milestones": "Side-task totals",
     "checks_story_milestones": "Story milestones",
@@ -94,7 +96,11 @@ def catalogue() -> dict[str, Any]:
 
 def metadata() -> dict[str, object]:
     data = catalogue()
-    check_counts = Counter(row["category"] for row in data["locations"] if "quota_group" not in row)
+    check_counts = Counter(
+        row["category"]
+        for row in data["locations"]
+        if "quota_group" not in row and not row.get("retired")
+    )
     legacy_story_ids = {
         identity for group in data["story_check_groups"] for identity in group["legacy_ids"]
     }
