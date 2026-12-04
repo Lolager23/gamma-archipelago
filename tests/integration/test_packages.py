@@ -80,6 +80,8 @@ def test_packages_are_reproducible_and_load_from_apworld(tmp_path):
                 "combat",
                 "collection",
                 "tasks",
+                "lost_signal",
+                "lost_signal_targets",
                 "equipment_checks",
                 "rank",
                 "reputation",

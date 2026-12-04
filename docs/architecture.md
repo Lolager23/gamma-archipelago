@@ -46,6 +46,13 @@ loading-readiness gate: native screen dismissal followed by a later unpaused,
 non-precaching world frame. The same gate protects weather observations and
 optional stamina restoration. It does not acknowledge items or delay receipt
 application. A user-requested MCM diagnostic can print while the menu is paused.
+Explicit Lost Signal recovery uses the same loaded-world gate with paused-menu
+permission; automatic callers retain their original unpaused requirement.
+
+The [Lost Signal adapter](lost-signal.md) narrows native job parameters with the
+shared AP access projection. Its public native wrappers receive the coordinator's
+state getter. The native quest variables still own the target, frequency and
+quest progress; rerolling an untouched locked job creates no AP ledger or receipt.
 
 The [PDA tracker](pda-tracker.md) reads a detached view from the game-state owner.
 Its Discoveries page derives remaining canonical types from saved observations

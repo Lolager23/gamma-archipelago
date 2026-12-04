@@ -1974,3 +1974,37 @@ the PR separately. Full release sweeps and native acceptance are not run.
 No game launch, deployment, native save edit, private developer-panel change or
 protected normal-game write was performed. Separately requested live check
 releases use backed-up server recovery and do not form part of this source PR.
+
+### Lost Signal AP destinations and existing-job recovery - 29 November 2026
+
+`codex/lost-signal-zone-filter` builds on PR #115. Native fate-task offers use
+only configured targets with an open AP approach, preserving native north/south
+blacklists and real emitter shutdowns. The AP initialization path bypasses the
+native private per-NPC cache; no vendor script or game asset is replaced. Offer
+prerequisites and final acceptance both guard empty or stale selections. Existing
+untouched ordinary Lost Signal jobs can be retargeted explicitly from MCM without
+abandoning them, changing their frequency/giver/instance time, awarding checks or
+replaying items. Search-stage jobs, selected spawn points, existing quest objects
+and discovery flags are refused, including the scheduled-body creation window.
+
+The affected verifier passed against `origin/codex/recovery-defence-detection`
+with a separate AP runtime: lint, formatting, deterministic build/bootstrap and
+**1,627 Lua regressions**. Changed native adapter, target selection, game owner,
+MCM and readiness modules measured **100% executable-line coverage**. Lua branch
+coverage is not measured; decision tests cover cached locked targets, every native
+map, northern gates, disconnected keys, empty offers, final acceptance, refused
+saves, pause/loading, native exceptions and uncertain writes. The native cache
+control reproduces a locked destination even with filtered input; the AP path
+selects the unlocked alternative. Recovery preserves previous AP checks and ordered
+receipt progress. No Python runtime, protocol or APWorld rules changed in this
+increment; unrelated server/generation suites and release sweeps were not run.
+
+All four packages and SHA256SUMS reproduced byte-for-byte. The MO2 archive contains
+the new owned modules and localized MCM resources. Current-head Windows/Linux CI
+is checked and recorded separately on the PR. Native engine acceptance is **not
+run**, reserved for Owen; see [Lost Signal acceptance](lost-signal.md). No game
+launch, deployment, native save edit, server restart, private developer-panel
+modification or protected normal-game write occurred. The active session and
+its current Darkscape job remain unchanged until a reviewed update and explicit
+in-game recovery action. Published IDs, configuration digests and AP save schemas
+are unchanged; native quest variables retain ownership of the target.
