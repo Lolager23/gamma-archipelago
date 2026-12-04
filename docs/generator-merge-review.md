@@ -34,6 +34,26 @@ cases. Changed Python modules passed their independent coverage gates; the
 corrected explanation module reached 100% line and branch coverage. Current-head
 Windows/Linux CI and merge-tree equality are checked before merging.
 
+The corrected #140 head `df71478e84004b389ff1806ddf945a909abc6340` passed both
+CI jobs and merged as `64ea51a9adfa82f4fc60cbec64b7e30cc71c2986`; its merge tree
+equalled the reviewed/tested head.
+
+## #141 — dedicated playtime page
+
+Reviewed draft preservation, estimation-only assumptions, response ordering,
+browser timer bindings, asset routing and legacy navigation. A reproducing
+workbench test failed because legacy bookmarks only redirected at initial load,
+not when the fragment changed on an already-open page. A small navigation module
+now handles both entry paths without reading or mutating draft data.
+
+The reviewed main changes were merged into this PR. The test-file conflict was
+resolved by retaining both the story-category regressions and all calculator
+regressions; the resulting 51 Node cases pass. Affected verification against main
+also passed lint, format, typing, catalogue build and 111 Python cases, with 100%
+line/branch coverage for the changed HTTP module. Current-head Windows/Linux CI
+and prospective merge-tree equality remain the final merge gates. The active
+planner, game, companion and user AP server are not restarted by this review.
+
 ## Isolation and evidence
 
 Reviews use a separate checkout and private AP test runtime under GAMMAAPTools.
