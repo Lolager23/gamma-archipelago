@@ -4,10 +4,18 @@ from .configuration import CHECK_OPTIONS, GEAR_OPTIONS, QUANTITY_OPTIONS, REWARD
 from .reward_quantities import DEFAULT_COUNTS, GROUPS
 
 ADVANCED = {
+    "quest_type_roster": (
+        "Internal task roster contract. Fresh worlds omit Vehicle; archived "
+        "configurations without this field keep its original check and identity."
+    ),
     "shop_contract_revision": (
-        "Internal catalogue revision. Fresh seeds include Beard's three "
-        "Zaton contracts; older configurations without this field retain "
-        "the original nine-contract manifest and payment history."
+        "Internal catalogue revision. Fresh defaults include Beard's three Zaton "
+        "contracts; older configurations retain their nine-contract manifest."
+    ),
+    "combined_story_checks": (
+        "Use one Following the Trail check for Barkeep or Aslan by default. "
+        "The alternate contract retains the two published entries for older "
+        "seeds; completing either native route credits those legacy entries."
     ),
     "shared_faction_goodwill": (
         "Choose separate named-faction rewards or shared allied rewards. "
@@ -234,6 +242,17 @@ ADVANCED = {
 }
 
 CHECKS = {
+    "checks_detector_tiers": (
+        "Equip Echo, Bear, Grizzly/Veles and Svarog detector tiers. Higher tiers "
+        "credit lower checks. Placement uses the declared crafting/tool route; "
+        "a permitted detector obtained early from trade or loot still counts."
+    ),
+    "checks_nvg_tiers": (
+        "Equip NVG generations one, two and three. Higher generations credit "
+        "lower checks. Placement uses crafting/tool requirements, while native "
+        "equip observations accept permitted early trade or loot devices. "
+        "Ordinary headlamps do not qualify as NVGs."
+    ),
     "checks_emissions": (
         "Award one check for experiencing an emission in a ready game world; "
         "loading-screen observations are ignored."

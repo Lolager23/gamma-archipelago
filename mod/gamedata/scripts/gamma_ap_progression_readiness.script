@@ -1,4 +1,20 @@
 -- Read-only logical readiness; native task/kill observers still own completed facts.
+function exoskeleton(row)
+    return row.category == "checks_armour_tiers" and tonumber(row.key) == 4
+end
+
+function exoskeleton_reason(regions)
+    local ok,shutdown=pcall(has_alife_info,"bar_deactivate_radar_done")
+    if not ok or shutdown ~= true then return "Exoskeleton placement: disable Brain Scorcher" end
+    local north=0
+    for _,where in ipairs(gamma_ap_catalog.post_red_forest_regions) do
+        if regions[where] then north=north+1 end
+    end
+    if north < 2 then
+        return "Exoskeleton placement: reach two northern zones beyond Radar/Red Forest ("..north.." / 2)"
+    end
+end
+
 function reason(state,row,regions,id,observed_equipment)
     local config=state.configuration and state.configuration.options or {}
     if config.regional_progression ~= 1 then return end
@@ -18,6 +34,7 @@ function reason(state,row,regions,id,observed_equipment)
         local suffix=row.weapon_grade == "D" and "; qualifying firearm use still counts" or ""
         return prefix..(needed.tools == 2 and "Advanced tools required" or "Expert tools required")..suffix
     end
+    if exoskeleton(row) then return exoskeleton_reason(regions) end
     if gamma_ap_catalog.northern_readiness_checks[id] then
         local ok,shutdown=pcall(has_alife_info,"bar_deactivate_radar_done")
         local north=false

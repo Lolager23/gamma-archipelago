@@ -49,7 +49,7 @@ Legacy seed identities and published IDs remain readable. The Free Stalker
 starting faction is a fixed restriction, not an editable picker. The first helmet
 tier is labelled Novice / Light because novice facemasks share that native tier.
 See the [complete generator feature audit](generator-feature-audit.md) for all
-116 serialized settings, conditional consumers and engine acceptance limits.
+serialized settings, conditional consumers and engine acceptance limits.
 
 The `Progressive sphere pacing` control separates progressive reward copies into
 distinct actual AP spheres. Progression presets enable it; sparse presets keep

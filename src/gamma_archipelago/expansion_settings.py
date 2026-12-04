@@ -2,6 +2,8 @@
 
 EXPANSION_LIMITS = {
     "shop_contract_revision": 1,
+    "combined_story_checks": 1,
+    "quest_type_roster": 1,
     "shared_faction_goodwill": 2,
     "varied_filler": 1,
     "randomized_stash_loot": 1,
@@ -76,6 +78,8 @@ LEGACY_REWARD_DEFAULTS = {
     "rewards_recipe_access": 0,
 }
 LEGACY_CHECK_DEFAULTS = {
+    "checks_detector_tiers": 0,
+    "checks_nvg_tiers": 0,
     "checks_emissions": 0,
     "checks_psi_storms": 0,
     "checks_mortal_sin": 0,

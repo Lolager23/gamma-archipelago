@@ -164,3 +164,18 @@ def test_repeated_fresh_sessions_rebind_pickup_guard_without_losing_permissions(
         pickup = lua.globals().bind_stalker_ext.actor_on_item_before_pickup
         assert pickup(locked) is False, list(engine.logs.values())
         assert pickup(allowed) is True
+
+
+def test_utilities_reward_supplies_headlamp_once_and_preserves_receipt_on_reload(lua):
+    game, engine = stash_game(
+        lua, items=(28051609,), starting_utilities=2, rewards_starting_gear_unlocks=1
+    )
+    game.on_game_start()
+    engine.creation.new_game_faction = None
+    poll(game, engine)
+    assert progress(lua, game).received_count == 1
+    assert progress(lua, game).unlocks.gear_utilities
+    assert [item.section for item in engine.spawns.values()] == ["device_torch_dummy"]
+    game.load_state(saved_state(lua, game))
+    poll(game, engine)
+    assert engine.spawn_calls == 1
