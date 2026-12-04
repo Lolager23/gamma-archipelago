@@ -4,6 +4,10 @@ from .configuration import CHECK_OPTIONS, GEAR_OPTIONS, QUANTITY_OPTIONS, REWARD
 from .reward_quantities import DEFAULT_COUNTS, GROUPS
 
 ADVANCED = {
+    "psi_helmet_revision": (
+        "Internal reward contract. Fresh seeds use the uncalibrated AP psi device; "
+        "older configurations keep their calibrated reward and original manifest."
+    ),
     "quest_type_roster": (
         "Internal task roster contract. Fresh worlds omit Vehicle; archived "
         "configurations without this field keep its original check and identity."
@@ -402,8 +406,10 @@ REWARDS = {
         "contracts."
     ),
     "rewards_progression_stashes": (
-        "Include protected orange progression stashes, such as calibrated "
-        "psi protection and supported progression kits."
+        "Receive one uncalibrated psi helmet in a protected Cordon stash. "
+        "Claim it, then use Sakharov’s native upgrade task in Yantar for "
+        "calibrated protection. Miracle Machine and Brain Scorcher shutdowns "
+        "still follow their normal quest requirements. Tool rewards are separate."
     ),
     "rewards_quest_keys": (
         "Gate supported quest-chain permissions behind AP rewards. Receiving "

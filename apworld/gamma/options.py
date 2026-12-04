@@ -504,9 +504,9 @@ class RewardsLootStashes(Toggle):
 
 
 class RewardsProgressionStashes(Toggle):
-    """Enable progression stashes rewards."""
+    """An uncalibrated psi device in Cordon; calibrate it through Sakharov in Yantar."""
 
-    display_name = "Rewards: Progression Stashes"
+    display_name = "Rewards: Psi Helmet (Uncalibrated)"
 
 
 class RewardsQuestKeys(Toggle):
@@ -669,6 +669,16 @@ class ChecksShops(Toggle):
 
     display_name = "Checks: First ordinary trader purchase"
     visibility = 0  # Published IDs remain readable; new seeds do not create these checks.
+
+
+class PsiHelmetRevision(Range):
+    """Internal contract: archives keep calibrated delivery; fresh seeds use uncalibrated."""
+
+    display_name = "Psi helmet reward revision (internal)"
+    range_start = 0
+    range_end = 1
+    default = 1
+    visibility = 0
 
 
 class ShopContractRevision(Range):
@@ -877,6 +887,7 @@ class GammaOptions(PerGameCommonOptions):
     checks_shops: ChecksShops
     checks_shop_purchases: ChecksShopPurchases
     shop_contract_revision: ShopContractRevision
+    psi_helmet_revision: PsiHelmetRevision
     checks_faction_standing: ChecksFactionStanding
     scouting_mode: ScoutingMode
     reward_previews: RewardPreviews

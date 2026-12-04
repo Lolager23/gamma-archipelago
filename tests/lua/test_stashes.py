@@ -314,8 +314,15 @@ def test_disabled_unbound_and_bounded_receipts_are_refused(lua):
     assert "bound" in module.receive(state, FIRST)[1]
 
 
-def test_progression_coordinates_require_the_fixed_box_and_deliver_protected_helmet(lua):
-    game, engine = stash_game(lua, items=(28051201,), rewards_progression_stashes=1)
+@pytest.mark.parametrize(
+    "revision,item_id,section", [(0, 28051201, "good_psy_helmet"), (1, 28051205, "bad_psy_helmet")]
+)
+def test_progression_coordinates_require_the_fixed_box_and_deliver_protected_helmet(
+    lua, revision, item_id, section
+):
+    game, engine = stash_game(
+        lua, items=(item_id,), rewards_progression_stashes=1, psi_helmet_revision=revision
+    )
     poll(game, engine)
     assert progress(lua, game).received_count == 0
     assert not list(engine.spawns.values())
@@ -337,7 +344,7 @@ def test_progression_coordinates_require_the_fixed_box_and_deliver_protected_hel
     assert progress(lua, game).stashes.records[1].claimed
     assert not engine.markers["30:gamma_ap_progression"]
     item = next(iter(engine.spawns.values()))
-    assert item.section == "good_psy_helmet" and item.owner == 0
+    assert item.section == section and item.owner == 0
     calls = engine.spawn_calls
     game.load_state(saved_state(lua, game))
     poll(game, engine)

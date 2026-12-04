@@ -183,6 +183,7 @@ def defaults() -> dict[str, object]:
     values.update(
         checks_maps=1,
         shop_contract_revision=1,
+        psi_helmet_revision=1,
         combined_story_checks=1,
         quest_type_roster=1,
         pda_tracker=1,
@@ -405,7 +406,7 @@ def build_configuration(values: Mapping[str, object]) -> SeedConfiguration:
 def build_generation_configuration(values: Mapping[str, object]) -> SeedConfiguration:
     """Retired options remain readable in old sessions but never affect new seeds."""
     configuration = build_configuration({**values, **dict.fromkeys(RETIRED_GENERATION_OPTIONS, 0)})
-    selected = configuration.to_values() | {"shop_contract_revision": 1}
+    selected = configuration.to_values() | {"shop_contract_revision": 1, "psi_helmet_revision": 1}
     if configuration.option("shared_faction_goodwill") == 1:
         selected["shared_faction_goodwill"] = 2
     return build_configuration(selected)
@@ -432,6 +433,7 @@ def encode_configuration(
             in {
                 "quest_type_roster",
                 "shop_contract_revision",
+                "psi_helmet_revision",
                 "checks_shop_purchases",
                 "quest_zone_logic",
                 "regional_progression",

@@ -2454,6 +2454,20 @@
       "supplies": [
         "energy_drink"
       ]
+    },
+    {
+      "id": 28051205,
+      "name": "Psi Helmet: Uncalibrated",
+      "classification": "progression",
+      "effect": "progression_stash",
+      "category": "rewards_progression_stashes",
+      "contents": [
+        "bad_psy_helmet"
+      ],
+      "cache": "esc_treasure_3",
+      "level": "l01_escape",
+      "protect_psi": true,
+      "psi_helmet_revision": 1
     }
   ],
   "locations": [
@@ -5783,6 +5797,7 @@
         "combat": false
       },
       "story_arc": "living_legend",
+      "requires_calibrated_psi": true,
       "combined_logic": {
         "any_regions": [],
         "all_regions": [
@@ -5796,8 +5811,7 @@
         ],
         "reliable": true,
         "combat": false
-      },
-      "requires_calibrated_psi": true
+      }
     },
     {
       "id": 28052606,
@@ -5824,6 +5838,7 @@
         "combat": true
       },
       "story_arc": "living_legend",
+      "requires_calibrated_psi": true,
       "combined_logic": {
         "any_regions": [],
         "all_regions": [
@@ -5837,8 +5852,7 @@
         ],
         "reliable": true,
         "combat": true
-      },
-      "requires_calibrated_psi": true
+      }
     },
     {
       "id": 28052607,

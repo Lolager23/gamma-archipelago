@@ -1,40 +1,59 @@
-# Step 15: progression stashes
+# Psi helmet reward
 
-Stack base: #18. `rewards_progression_stashes` adds one guaranteed progression
-coordinate item, ID 28051201, for a calibrated psi helmet in the named Cordon
-`esc_treasure_3` container. Its native description identifies the pipe near the
-Rookie Village. Missing/moved containers keep delivery pending rather than
-rerolling behind another gate. Loot stashes keep their separate marker identities.
+The generator and APWorld call this category **Psi helmet (uncalibrated)**.
+`rewards_progression_stashes` remains the serialized option name for compatibility.
+There is one active reward in the category. Tool kits, workshop permissions and
+other stash tiers have separate categories; they are not bundled with this toggle.
 
-Coordinates reveal an AP-owned rainbow backpack marker with a progression text
-hint, replacing its original orange tint. Only interaction with the recorded
-box enables delivery. The protected helmet is created directly in the actor's
-inventory during that use event using the inspected native `good_psy_helmet`
-section, so NPC scavenging
-cannot remove critical loot. The saved action/uncertain-creation policy from step
-14 applies. Successful creation claims the marker; merely receiving coordinates
-or taking unrelated items does not. No story task is auto-completed or granted.
+Fresh seeds use **Psi Helmet: Uncalibrated**, item ID **28051205**. Receiving it
+reveals the protected Cordon `esc_treasure_3` cache near Rookie Village. Opening
+the recorded cache delivers `bad_psy_helmet` directly to inventory, preserving the
+existing saved action plan, rainbow progression marker, reward-value bonus and
+5,000 RU payout. It needs no PDA to claim physically. The delivery notice names
+the uncalibrated item. Failed/uncertain creation and save rollback retain the
+existing delivery safeguards; inventory creation and saving are not atomic.
 
-The AP solver has a separate local Cordon claim event requiring the coordinate
-item. Receiving coordinates alone does not grant its Calibrated Psi Protection
-event. Local events have no network location IDs and never consume reward slots.
-The required coordinate item is placed exactly once. Default and legacy seeds
-remain unchanged. Later gate/goal steps will consume this local protection rule.
+Claiming grants AP acquisition permission for psi devices. The historical saved
+flag `calibrated_psi` is retained as that permission, **not** evidence of calibration.
+The native psi-protection goal still inspects a usable `good_psy_helmet` in inventory.
+Before the AP claim, the fresh contract guards both bad and good devices against
+bypassing the selected reward. Afterward, Sakharov can perform the native upgrade.
 
-The full verifier passes 446 covered tests plus two real-server cases, with 100%
-measured Python lines/branches and Lua executable lines. Tests include fixed-box
-selection, wrong-box refusal, failed creation, actor ownership, marker removal,
-reload, solver event access and excluding events from network manifests. Lua
-branch coverage is not measured. Engine geometry, orange rendering and native
-psi effects are not run; Owen will verify after merge. No game was launched.
+## Calibration and placement
 
+Take the uncalibrated device to Sakharov in Yantar and follow his upgrade dialogue.
+The inspected active economy script consumes the bad device, normally charges
+10,000 RU (unless the native free-upgrade info portion applies), starts its native
+calibration task and records the waiting time. Claiming the completed upgrade
+creates `good_psy_helmet` and assigns the native Miracle Machine/Brain Scorcher
+shutdown tasks. AP does not skip that dialogue, payment, wait or quest work.
 
-Physical interaction and the local AP claim require no PDA. A player who knows
-where the recorded cache is can claim the received coordinates directly; PDA
-information access remains separate. Existing pending plans resume without a reset.
+The AP graph models separate local events:
 
-Successful direct inventory delivery now queues an explicit local PDA message,
-so an empty container and cleared progression marker do not imply lost loot.
-The notice waits for a ready world frame, survives save/load while pending and
-retries display independently of item creation. Older claimed stashes are not
-announced retroactively. See [PDA messages](pda-reward-messages.md#direct-inventory-delivery-from-a-stash).
+1. Claim the Cordon stash, requiring the received uncalibrated reward.
+2. Obtain calibrated protection from Sakharov, requiring the claim, Yantar access
+   and a PDA permission if that group was AP-locked.
+3. Enter protected labs/routes and perform their normal shutdown/story requirements.
+
+These events have no network location IDs and consume no reward slots. The
+native X16 timer restrictor still requires **good** protection until the Miracle
+Machine is off; an uncalibrated device alone is therefore insufficient in AP
+placement logic. Radar/X19 and the psi-protection goal also retain calibrated
+requirements. Native calibration and disabling the Miracle Machine are separate
+steps. Normal money earning and the native wait remain solver assumptions.
+
+## Existing seeds and saves
+
+Published item **28051201**, `Progression Stash: Calibrated Psi Helmet`, retains
+its name, contents and behavior. A missing/zero internal `psi_helmet_revision`
+keeps that contract and its old configuration digest/wire representation. Fresh
+generation selects revision 1 and the new ID; each manifest includes exactly one
+of the two psi rewards. The companion and Lua adapter use the same selection.
+No migration, live reward replacement, automatic release or inventory removal
+runs. Current Owen/Mini manifests and configuration identities are checked read-only.
+Use matching world, companion and add-on packages for newly generated seeds.
+
+Automated coverage, generator/client traffic and compatibility evidence are
+recorded in the verification record and PR. Native in-game acceptance is **not
+run** and remains Owen's: claim the cache, upgrade with Sakharov, confirm payment
+and waiting, verify direct-delivery text, then complete X16 and reload the save.

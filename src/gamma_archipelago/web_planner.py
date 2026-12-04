@@ -68,7 +68,7 @@ LABELS = {
     "checks_story_milestones": "Story milestones",
     "checks_rank_milestones": "Stalker rank",
     "rewards_loot_stashes": "Loot stashes",
-    "rewards_progression_stashes": "Orange progression stashes",
+    "rewards_progression_stashes": "Psi helmet (uncalibrated)",
     "rewards_quest_keys": "Quest progression keys",
     "rewards_faction_reputation": "Faction goodwill",
     "rewards_stat_levels": "Character skill levels",
@@ -114,6 +114,7 @@ def metadata() -> dict[str, object]:
         )
     check_counts.update({"checks_kill_milestones": 4, "checks_side_task_milestones": 4})
     reward_counts = Counter(row.get("category") for row in data["items"])
+    reward_counts["rewards_progression_stashes"] = 1  # One selected psi-device contract.
     reward_counts["rewards_stat_levels"] = 1  # Fresh seeds use one combined reward type.
     return {
         "game": GAME,

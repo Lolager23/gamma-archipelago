@@ -117,6 +117,7 @@ def advanced_options() -> list[dict[str, object]]:
         not in {
             "ap_start",
             "shop_contract_revision",
+            "psi_helmet_revision",
             "quest_type_roster",
             "artefact_overflow_count",
             "supply_ammo_calibre",

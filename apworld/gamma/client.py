@@ -137,6 +137,7 @@ class GammaContext(CommonContext):
                     if self.expanded
                     and not self.configuration.option("equipment_class_progression")
                     and not self.configuration.option("combined_skill_rewards")
+                    and not self.configuration.option("psi_helmet_revision")
                     and self.configuration.option("shared_faction_goodwill") != 2
                     else item_ids
                 )

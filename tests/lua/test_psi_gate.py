@@ -12,7 +12,9 @@ def test_psi_pickup_veto_does_not_block_the_next_ordinary_item(lua):
 
 
 def test_native_calibrated_helmet_cannot_bypass_the_enabled_orange_stash_claim(lua):
-    game, engine = stash_game(lua, items=(28051201,), rewards_progression_stashes=1)
+    game, engine = stash_game(
+        lua, items=(28051201,), rewards_progression_stashes=1, psi_helmet_revision=0
+    )
     lua.execute("""
         engine.dropped={}
         db.actor.drop_item=function(self,item)

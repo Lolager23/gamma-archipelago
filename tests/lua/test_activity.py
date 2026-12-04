@@ -179,7 +179,7 @@ def test_pda_check_availability_matches_actual_ap_access_rules(lua, gear, keys, 
         else [row["name"] for row in CATALOG["items"] if "permission" in row]
     )
     if psi:
-        ap.collect(multi.get_location("Claim Cordon Psi Stash", 1).item, True)
+        ap.collect(multi.get_location("Obtain Calibrated Helmet from Sakharov", 1).item, True)
     for name in names:
         item = world.create_item(name)
         ap.collect(item, True)

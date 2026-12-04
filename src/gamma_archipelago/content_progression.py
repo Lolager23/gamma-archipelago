@@ -25,6 +25,13 @@ TOOL_STASHES = tuple(
 )
 TOOL_CLAIMS = tuple("Claimed " + name.split(": ", 1)[1] for name in TOOL_STASHES)
 TOOL_IDS = frozenset(row["id"] for row in _data["items"] if "tool_level" in row)
+PSI_REWARDS: dict[int, dict[str, Any]] = {
+    row.get("psi_helmet_revision", 0): row for row in _data["items"] if row.get("protect_psi")
+}
+
+
+def psi_reward(configuration: "SeedConfiguration") -> dict[str, Any]:
+    return PSI_REWARDS[configuration.option("psi_helmet_revision")]
 
 
 def tool_level(count: Callable[[str], int]) -> int:
@@ -49,6 +56,7 @@ def archived_item_ids(configuration: "SeedConfiguration") -> frozenset[int]:
 
 def configured_item_ids(configuration: "SeedConfiguration") -> frozenset[int]:
     ids = enabled_item_ids(configuration.rewards, configuration.gear)
+    ids -= {row["id"] for row in PSI_REWARDS.values()} - {psi_reward(configuration)["id"]}
     ids -= {SHARED_ID, ALLIED_ID} - {selected_id(configuration)}
     ids -= frozenset(
         row["id"]

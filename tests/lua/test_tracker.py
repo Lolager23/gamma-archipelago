@@ -41,19 +41,6 @@ def rows(view):
     return list(view.rows.values())
 
 
-def test_call_north_and_breakthrough_show_the_actual_psi_device_requirement(lua):
-    state = state_for(lua, checks_story_milestones=1)
-    blocked = {row.id: row for row in rows(view(lua, state, psi=False))}
-    available = {row.id: row for row in rows(view(lua, state, psi=True))}
-    for id_ in (28052605, 28052606):
-        assert blocked[id_].status == "blocked"
-        assert "calibrated psi protection" in blocked[id_].reason
-        assert available[id_].status == "available"
-        state.checks[id_] = True
-    completed = {row.id: row for row in rows(view(lua, state, psi=False))}
-    assert all(completed[id_].status == "completed" for id_ in (28052605, 28052606))
-
-
 @pytest.mark.parametrize("classes", [0, 1])
 @pytest.mark.parametrize("permissions", [0, 1])
 def test_equipment_use_tracker_does_not_report_missing_tools_as_a_block(lua, classes, permissions):
@@ -268,3 +255,16 @@ def test_progression_groups_are_sorted_detached_and_preserve_every_legacy_entry(
     assert view(lua, state).progression_groups.unlocked[1] != "Changed UI copy"
     assert dict(state.unlocks.items()) == {"zone_l02_garbage": True}
     assert not list(state.checks.keys())
+
+
+def test_call_north_and_breakthrough_show_the_actual_psi_device_requirement(lua):
+    state = state_for(lua, checks_story_milestones=1)
+    blocked = {row.id: row for row in rows(view(lua, state, psi=False))}
+    available = {row.id: row for row in rows(view(lua, state, psi=True))}
+    for id_ in (28052605, 28052606):
+        assert blocked[id_].status == "blocked"
+        assert "calibrated psi protection" in blocked[id_].reason
+        assert available[id_].status == "available"
+        state.checks[id_] = True
+    completed = {row.id: row for row in rows(view(lua, state, psi=False))}
+    assert all(completed[id_].status == "completed" for id_ in (28052605, 28052606))

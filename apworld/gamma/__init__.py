@@ -28,6 +28,7 @@ from gamma_archipelago.configuration import (
 )
 from gamma_archipelago.content_progression import (
     configured_item_ids,
+    psi_reward,
 )
 from gamma_archipelago.content_progression import (
     protected as content_protected,
@@ -152,11 +153,16 @@ class GammaWorld(World):
                 self.player, "Claim Cordon Psi Stash", None, regions["l01_escape"]
             )
             claim.access_rule = lambda state: state.has(
-                "Progression Stash: Calibrated Psi Helmet", self.player
+                psi_reward(self.configuration)["name"], self.player
             )
             claim.place_locked_item(
                 GammaItem(
-                    "Calibrated Psi Protection", ItemClassification.progression, None, self.player
+                    "Uncalibrated Psi Protection"
+                    if self.configuration.option("psi_helmet_revision")
+                    else "Calibrated Psi Protection",
+                    ItemClassification.progression,
+                    None,
+                    self.player,
                 )
             )
             regions["l01_escape"].locations.append(claim)

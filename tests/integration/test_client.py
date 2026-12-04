@@ -144,7 +144,7 @@ async def test_configured_stash_item_manifests_and_history_are_validated():
             ITEM_IDS
             - {
                 *range(28051801, 28052000),
-                *range(28051201, 28051205),
+                *range(28051201, 28051206),
                 *range(28051301, 28051311),
                 *range(28051401, 28051406),
                 *range(28051501, 28051504),
@@ -162,7 +162,7 @@ async def test_configured_stash_item_manifests_and_history_are_validated():
             - set(ITEM_SECTIONS)
             - {
                 *range(28051801, 28052000),
-                *range(28051201, 28051205),
+                *range(28051201, 28051206),
                 *range(28051301, 28051311),
                 *range(28051401, 28051406),
                 *range(28051501, 28051504),
@@ -456,6 +456,7 @@ async def test_legacy_equipment_manifest_keeps_only_selected_permissions_enabled
         {
             **legacy_defaults(),
             "equipment_class_progression": 0,
+            "psi_helmet_revision": 0,
             "starting_pda": 2,
             "rewards_starting_gear_unlocks": 1,
         }
@@ -557,6 +558,44 @@ async def test_connection_clears_old_notices_before_publishing_new_settings(tmp_
         },
     )
     assert acknowledgements.read_text() == "old incomplete acknowledgements"
+
+
+@run_async
+async def test_archived_psi_manifest_stays_accepted_and_fresh_contract_rejects_the_old_reward():
+    from gamma_archipelago.configuration import build_configuration, legacy_defaults
+    from gamma_archipelago.content_progression import archived_item_ids, configured_item_ids
+    from gamma_archipelago.discovery import configured_location_ids
+
+    old = build_configuration(
+        legacy_defaults()
+        | {
+            "psi_helmet_revision": 0,
+            "equipment_class_progression": 0,
+            "rewards_progression_stashes": 1,
+        }
+    )
+    slot = {
+        "schema_version": 3,
+        "pilot": False,
+        "configuration": old.to_values(),
+        "configuration_key": old.digest,
+        "location_ids": sorted(configured_location_ids(old)),
+        "item_ids": sorted(archived_item_ids(old)),
+    }
+    context = connected_context(slot)
+    assert context.session.allowed_items == configured_item_ids(old)
+    assert (
+        28051201 in context.session.allowed_items and 28051205 not in context.session.allowed_items
+    )
+    fresh = build_configuration(old.to_values() | {"psi_helmet_revision": 1})
+    changed = slot | {"configuration": fresh.to_values(), "configuration_key": fresh.digest}
+    with pytest.raises(ProtocolError, match="item manifest"):
+        connected_context(changed)
+    changed["item_ids"] = sorted(configured_item_ids(fresh))
+    context = connected_context(changed)
+    assert (
+        28051205 in context.session.allowed_items and 28051201 not in context.session.allowed_items
+    )
 
 
 @run_async

@@ -166,6 +166,25 @@ def test_repeated_fresh_sessions_rebind_pickup_guard_without_losing_permissions(
         assert pickup(allowed) is True
 
 
+@pytest.mark.parametrize("revision", [0, 1])
+def test_psi_permission_guards_the_selected_device_and_allows_native_calibration(lua, revision):
+    game, engine = stash_game(
+        lua, items=(), rewards_progression_stashes=1, psi_helmet_revision=revision
+    )
+    poll(game, engine)
+    state = progress(lua, game)
+    assert bool(state.allowed_items[28051201]) == (revision == 0)
+    assert bool(state.allowed_items[28051205]) == (revision == 1)
+    module = lua.globals().gamma_ap_gear_locks
+    bad = lua.globals().add_item(50, "bad_psy_helmet", "II_ATTCH", "i_quest", 0)
+    good = lua.globals().add_item(51, "good_psy_helmet", "II_ATTCH", "i_quest", 0)
+    assert module.pickup_locked(state, bad) == bool(revision)
+    assert module.pickup_locked(state, good)
+    state.unlocks.calibrated_psi = True
+    assert not module.pickup_locked(state, bad)
+    assert not module.pickup_locked(state, good)
+
+
 def test_utilities_reward_supplies_headlamp_once_and_preserves_receipt_on_reload(lua):
     game, engine = stash_game(
         lua, items=(28051609,), starting_utilities=2, rewards_starting_gear_unlocks=1
