@@ -105,6 +105,11 @@ def _reachable(
         chain = _chain(row) if world.multiworld.game[row.player] == world.game else None
         if chain:
             group, order = chain
+            # Armour routes are not nested: two northern detours can permit an
+            # exoskeleton before the Heavy check's Red Forest route. Keep one
+            # reachable tier per step without inventing that missing area gate.
+            if group == "checks_armour_tiers" and row not in reachable:
+                continue
             chains[row] = chain
             key = (row.player, group)
             if key not in heads or order < heads[key][0]:
