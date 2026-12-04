@@ -8214,7 +8214,8 @@
       "merchant": "Beard",
       "price": 2500,
       "description": "Purchase the Skadovsk Trade Contract check.",
-      "missable": true
+      "missable": true,
+      "shop_revision": 1
     },
     {
       "id": 28052931,
@@ -8226,7 +8227,8 @@
       "merchant": "Beard",
       "price": 7500,
       "description": "Purchase the Zaton Supply Contract check.",
-      "missable": true
+      "missable": true,
+      "shop_revision": 1
     },
     {
       "id": 28052932,
@@ -8238,7 +8240,8 @@
       "merchant": "Beard",
       "price": 15000,
       "description": "Purchase the Zaton Expedition Contract check.",
-      "missable": true
+      "missable": true,
+      "shop_revision": 1
     },
     {
       "id": 28140001,

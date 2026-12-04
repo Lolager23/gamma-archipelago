@@ -4,6 +4,11 @@ from .configuration import CHECK_OPTIONS, GEAR_OPTIONS, QUANTITY_OPTIONS, REWARD
 from .reward_quantities import DEFAULT_COUNTS, GROUPS
 
 ADVANCED = {
+    "shop_contract_revision": (
+        "Internal catalogue revision. Fresh seeds include Beard's three "
+        "Zaton contracts; older configurations without this field retain "
+        "the original nine-contract manifest and payment history."
+    ),
     "shared_faction_goodwill": (
         "Choose separate named-faction rewards or shared allied rewards. "
         "Each allied reward gives +250 to Free Stalkers, Clear Sky, Duty, "

@@ -640,6 +640,16 @@ class ChecksShops(Toggle):
     visibility = 0  # Published IDs remain readable; new seeds do not create these checks.
 
 
+class ShopContractRevision(Range):
+    """Internal version: new worlds include Beard; archived seeds keep their manifest."""
+
+    display_name = "Shop contract catalogue revision (internal)"
+    range_start = 0
+    range_end = 1
+    default = 1
+    visibility = 0
+
+
 class ChecksShopPurchases(Toggle):
     """Buy three named AP checks each at Sidorovich, Barman, Sakharov and Beard.
 
@@ -831,6 +841,7 @@ class GammaOptions(PerGameCommonOptions):
     optional_check_policy: OptionalCheckPolicy
     checks_shops: ChecksShops
     checks_shop_purchases: ChecksShopPurchases
+    shop_contract_revision: ShopContractRevision
     checks_faction_standing: ChecksFactionStanding
     scouting_mode: ScoutingMode
     reward_previews: RewardPreviews

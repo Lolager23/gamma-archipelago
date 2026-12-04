@@ -18,7 +18,7 @@ belongs to Owen after each merge; this is not an accepted or publicly released v
 See the [implementation/PR index](docs/implementation-status.md),
 [presets](docs/configuration-and-balance.md), and
 [remaining engine acceptance](docs/multiworld-acceptance.md).
-The current Full Story preset has 250 network checks. Local progression events are separate.
+The current Full Story preset has 253 network checks. Local progression events are separate.
 
 ## Seed workbench
 
@@ -85,7 +85,7 @@ Anomaly/GAMMA through official instructions. No affiliation with their owners or
 Archipelago is implied. In-world multiplayer and exploratory stretch goals remain
 separate future work.
 
-[Optional AP shop contracts](docs/shop-purchases.md) add nine named checks bought
-with game money at three traders. Enable `checks_shop_purchases` for a new seed.
+[Optional AP shop contracts](docs/shop-purchases.md) add twelve named checks bought
+with game money at Sidorovich, Barman, Sakharov and Beard. Enable `checks_shop_purchases` for a new seed.
 The official Archipelago icon carries its separate CC BY-NC 4.0 attribution in
 the mod package; it does not select a licence for this project's owned code.

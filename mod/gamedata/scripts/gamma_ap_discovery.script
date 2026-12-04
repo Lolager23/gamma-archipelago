@@ -21,6 +21,9 @@ function select(configuration, enabled)
         or configuration.options.rewards_artefact_melter ~= 1) then
         return nil,"Invalid extra artefact capacity"
     end
+    for id,offer in pairs(gamma_ap_catalog.shop_offers) do
+        if (offer.revision or 0) > (configuration.options.shop_contract_revision or 0) then enabled[id] = nil end
+    end
     for group,category in pairs(categories) do
         local count,roster = 0,{}
         for id,source in pairs(gamma_ap_catalog.discovery_sources) do

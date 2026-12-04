@@ -65,17 +65,23 @@ the configuration digest and wire option records, preserving existing seed
 identities, location sets and disabled-shop configurations for the previous add-on.
 Enable the option in a **new seed**, upgrade world/client/add-on together, and
 use a fresh Dev character for that seed. Existing bound characters are not reset
-or silently attached to another seed. The current Brain Scorcher session stays
+or silently attached to another seed. The current Owen/Mini session stays
 unchanged and does not acquire new locations retrospectively.
 
-The twelve-contract catalogue is a breaking content revision for older seeds
-with `checks_shop_purchases` enabled. The current client refuses an older
-nine-contract location manifest before publishing bridge data; keep that seed's
-matching previous world/client/add-on bundle to finish it. Generate a fresh seed
-and upgrade all three components together to use Beard. Seeds with the option
-disabled retain their existing configuration digest and location manifest.
-There is no save-schema migration or change to the original contracts' payment
-records. This source change does not update an active play session.
+The internal `shop_contract_revision` binds which contracts belong to a seed.
+Fresh generation uses revision 1 (twelve checks); archived configurations missing
+this field decode as revision 0 (the original nine). Zero is omitted from the
+configuration digest and bridge wire, preserving prior identity. It is hidden
+from generator and APWorld pickers, and cannot be used to opt new generation out
+of Beard. The world, companion, Lua selection and payment validation agree on
+that finite revision. A truncated new manifest or a cross-revision payment
+intent is refused; an unchanged old nine-contract manifest remains accepted.
+No active archive is rewritten and no check is added to an ongoing seed.
+
+The first draft of PR #125 refused older nine-contract manifests. This stacked
+integration replaces that restriction with the explicit compatible revision.
+There is no save-schema migration or change to original payment records. Install
+matching world/client/add-on versions together; native acceptance remains separate.
 
 Current playability logic keeps paid contracts available even when fragile checks
 are omitted, and permits progression rewards. The 15,000 RU expedition contracts

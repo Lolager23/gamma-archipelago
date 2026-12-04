@@ -115,6 +115,7 @@ def advanced_options() -> list[dict[str, object]]:
         if key
         not in {
             "ap_start",
+            "shop_contract_revision",
             "artefact_overflow_count",
             "supply_ammo_calibre",
             "skill_reward_levels",

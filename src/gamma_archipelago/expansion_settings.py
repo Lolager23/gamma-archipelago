@@ -1,6 +1,7 @@
 """Additional bounded settings; legacy values preserve pre-expansion seed identities."""
 
 EXPANSION_LIMITS = {
+    "shop_contract_revision": 1,
     "shared_faction_goodwill": 2,
     "varied_filler": 1,
     "randomized_stash_loot": 1,

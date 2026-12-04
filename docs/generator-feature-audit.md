@@ -15,6 +15,10 @@ This is a source-wiring audit of every serialized generator setting, plus the UI
 
 The pending fixes from PRs #112 and #116 are integrated in this stack. Fresh shared goodwill uses five allied factions; Mercenaries, Military and Bandits retain dedicated rewards. Old all-eight configurations remain readable, and repairing an existing over-granted save requires the explicit guarded procedure in [goodwill repair](goodwill-repair.md). No repair runs merely from opening the generator or loading a save.
 
+Beard contributes three AP contracts in Zaton for fresh shop-enabled seeds. An
+internal catalogue revision preserves existing nine-contract manifests. It is
+not an extra user-facing toggle; the AP shop category controls all fresh offers.
+
 ## All serialized settings
 
 Evidence references identify the owning code or inspected generic dispatcher. Generic dispatch matters: tier names, discovery modes/counts, supply percentages and repeatable quantities do not necessarily have a literal reference at every consumer. Descriptions explain activation conditions and practical limits; source presence alone is not an engine acceptance result.
@@ -41,6 +45,7 @@ Evidence references identify the owning code or inspected generic dispatcher. Ge
 | `checks_rank_milestones` | Active / conditional on its parent feature | Award supported Stalker-rank milestones. Placement uses the configured AP-goodwill proxy; progression rewards are excluded from rank checks. | [notice_causes.py](../src/gamma_archipelago/notice_causes.py), [playability.py](../src/gamma_archipelago/playability.py), [pool_budget.py](../src/gamma_archipelago/pool_budget.py) |
 | `checks_shops` | Retired for new seeds; legacy reader retained | Retired ordinary trader purchase checks. Existing seed IDs remain readable, but new seeds do not generate these checks. | [notice_causes.py](../src/gamma_archipelago/notice_causes.py), [presets.py](../src/gamma_archipelago/presets.py), [gamma_ap_services.script](../mod/gamedata/scripts/gamma_ap_services.script) |
 | `checks_shop_purchases` | Active / conditional on its parent feature | Add purchasable Archipelago contracts at supported traders. Spending roubles buys an AP check; these are separate from ordinary trader purchases. | [notice_causes.py](../src/gamma_archipelago/notice_causes.py), [playability.py](../src/gamma_archipelago/playability.py), [scouting.py](../apworld/gamma/scouting.py) |
+| `shop_contract_revision` | Internal compatibility contract; hidden from pickers | Revision 1 includes Beard in fresh seeds; absent/zero retains nine contracts in archived seeds without altering their digest or payment records. | [discovery.py](../src/gamma_archipelago/discovery.py), [gamma_ap_discovery.script](../mod/gamedata/scripts/gamma_ap_discovery.script) |
 | `checks_faction_standing` | Active / conditional on its parent feature | Award supported faction-goodwill milestones. AP reputation rewards and the selected goodwill contract determine placement requirements. | [notice_causes.py](../src/gamma_archipelago/notice_causes.py), [playability.py](../src/gamma_archipelago/playability.py), [pool_budget.py](../src/gamma_archipelago/pool_budget.py) |
 | `rewards_artefacts` | Active / conditional on its parent feature | Add physical, supported non-quest artefacts to the repeatable reward pool; their quantity is configurable. | [reward_quantities.py](../src/gamma_archipelago/reward_quantities.py), [pool.py](../apworld/gamma/pool.py) |
 | `rewards_drug_making_tools` | Active / conditional on its parent feature | Include the drug-making kit's use permission and a free kit. Extra kits can still be looted or crafted. | [presets.py](../src/gamma_archipelago/presets.py) |
