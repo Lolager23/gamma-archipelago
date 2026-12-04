@@ -14,9 +14,25 @@ and pseudogeist are distinct. Psy-dog phantoms, generic hallucinations and crows
 are excluded from both first kills and totals. Factions use actual character
 community, with military/Sin story-NPC aliases mapped to their parent factions.
 Disguise and player faction do not rewrite the victim's recorded community.
-All story-identified NPCs are conservatively excluded from faction checks and
-totals, using the installed story-object lookup. Killing a story-critical NPC
-cannot be required as the source of a check.
+An actual player kill of a story-identified NPC can complete a faction discovery,
+in both named-faction and generic discovery modes. The story ID does not veto
+the observed faction; actor attribution, enabled categories and seed exclusions
+still apply. Existing distinct discoveries survive save/load and repeated callbacks
+cannot award another faction type. Cumulative kill totals retain their existing
+exclusion of story-identified NPCs.
+
+Placement uses the separate catalogue of ordinary regional faction opportunities;
+it never assumes that the player kills a specific story NPC. Ecologists still
+require the documented Yantar opportunity in placement logic. Unverified Sin and
+UNISG sources remain unsuitable for progression, and generic faction milestones
+12 and 13 remain filler-only. Observing either faction early does not change those
+generation rules or relocate a reward in an existing seed.
+
+This detection fix changes no IDs, configuration digests, save fields or receipt
+history. It does not reconstruct historical victims that were skipped, and a
+server-side manual check release does not create a named discovery in a game save.
+Existing released checks remain complete. No deployment or save migration is part
+of this change; native acceptance is reserved for Owen.
 
 Credit requires an actual dead victim and the player actor as killer. Companion,
 other NPC, environmental, missing-killer and self deaths are excluded. The base

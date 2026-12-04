@@ -1,9 +1,12 @@
+import pytest
+
 from .test_pda_ui import load_ui, panel_text
 from .test_tracker import state_for, view
 
 
 def tracker(lua):
     module = load_ui(lua)
+    module.on_game_start()
     current = view(lua, state_for(lua))
     current.scouting_enabled = True
     requests = []
@@ -21,7 +24,10 @@ def mouse(lua, window, name, event="WINDOW_RBUTTON_DOWN"):
     rect.set(rect, 0, 0, 0, 0)
     window.buttons[name].GetAbsoluteRect(window.buttons[name], rect)
     lua.globals().cursor.x, lua.globals().cursor.y = rect.x1 + 2, rect.y1 + 2
-    return window.OnMouse(window, 0, 0, lua.globals().ui_events[event])
+    if event == "WINDOW_RBUTTON_UP":
+        return False  # Native release/hold callbacks are not registered.
+    key = lua.globals().DIK_keys["MOUSE_2" if event == "WINDOW_RBUTTON_DOWN" else "MOUSE_1"]
+    return lua.globals().callbacks.on_key_press(key)
 
 
 def test_right_click_reverses_region_and_status_filters_and_wraps_at_both_ends(lua):
@@ -106,3 +112,47 @@ def test_page_edges_and_named_rank_are_clear_and_progression_does_not_need_pagin
     assert window.progress_page.IsShown(window.progress_page)
     nonempty = sum(bool(len(entries)) for entries in current.progression_groups.values())
     assert len(window.progress["items"]) == len(current.progression) + nonempty + 1
+
+
+def test_native_key_callback_works_without_a_lua_mouse_export_and_never_double_cycles(lua):
+    window, _, _ = tracker(lua)
+    assert lua.globals().CUIScriptWnd.OnMouse is None
+    assert window.OnMouse is None
+    assert lua.globals().callbacks.on_key_release is None
+    assert lua.globals().callbacks.on_key_hold is None
+    assert mouse(lua, window, "region") is True
+    assert window.region_index == window.region_count
+    assert mouse(lua, window, "region", "WINDOW_RBUTTON_UP") is False
+    assert window.region_index == window.region_count
+    assert mouse(lua, window, "region") is True
+    assert window.region_index == window.region_count - 1
+
+
+@pytest.mark.parametrize(
+    "target,field,value",
+    [
+        ("menu", "shown", False),
+        ("menu", "enabled", False),
+        ("menu", "section", "eptTasks"),
+        ("window", "shown", False),
+        ("window", "enabled", False),
+        ("button", "shown", False),
+        ("button", "enabled", False),
+    ],
+)
+def test_reverse_navigation_ignores_hidden_disabled_or_inactive_pda(lua, target, field, value):
+    window, _, _ = tracker(lua)
+    controls = {"menu": lua.globals().native_pda, "window": window, "button": window.buttons.region}
+    controls[target][field] = value
+    assert mouse(lua, window, "region") is False
+    assert window.region_index == 1
+
+
+def test_callback_before_tracker_creation_and_outside_filters_does_nothing(lua):
+    module = load_ui(lua)
+    module.on_game_start()
+    assert lua.globals().callbacks.on_key_press(lua.globals().DIK_keys.MOUSE_2) is False
+    window, _, _ = tracker(lua)
+    lua.globals().cursor.x, lua.globals().cursor.y = -100, -100
+    assert lua.globals().callbacks.on_key_press(lua.globals().DIK_keys.MOUSE_2) is False
+    assert window.region_index == 1

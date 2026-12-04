@@ -23,13 +23,16 @@ def test_omitted_yaml_mode_defaults_to_generic_but_explicit_per_type_still_works
     options = {"checks_maps": 0, GROUPS[group]: 1}
     world = setup_multiworld(GammaWorld, options=options).worlds[1]
     assert world.configuration.option(f"{group}_discovery_mode") == 1
-    assert set(world.fill_slot_data()["location_ids"]) == set(
-        QUOTAS[group][:40] if group == "artefact" else QUOTAS[group]
-    )
+    count = 40 if group == "artefact" else 22 if group == "mutant" else 13
+    assert set(world.fill_slot_data()["location_ids"]) == set(QUOTAS[group][:count])
     named = setup_multiworld(GammaWorld, options={**options, f"{group}_discovery_mode": 0}).worlds[
         1
     ]
-    assert set(named.fill_slot_data()["location_ids"]) == set(SOURCES[group].values())
+    assert set(named.fill_slot_data()["location_ids"]) == {
+        id_
+        for token, id_ in SOURCES[group].items()
+        if token not in named.configuration.discovery_exclusions
+    }
 
 
 @pytest.mark.parametrize("policy", [0, 1, 2])

@@ -24,6 +24,56 @@ local function finite(value)
     return type(value) == "number" and value == value and math.abs(value) < 1e12
 end
 
+local function valid_target(plan, skill)
+    if type(plan) ~= "table" or plan.skill ~= skill or plan.skills ~= nil
+        or type(plan.levels) ~= "table" or type(plan.stats) ~= "table" then return false end
+    local fields = 0
+    for name,value in pairs(plan.levels) do
+        if name ~= "current_level" and name ~= "prev_requirement" and name ~= "requirement"
+            and name ~= "experience" then return false end
+        if not finite(value) or value < 0 then return false end
+        fields = fields + 1
+    end
+    if fields == 0 then return next(plan.stats) == nil end -- Already at the native cap.
+    if fields ~= 4 or plan.levels.current_level < 1 or plan.levels.current_level > 30
+        or plan.levels.current_level ~= math.floor(plan.levels.current_level) then return false end
+    for name,value in pairs(plan.stats) do
+        if type(name) ~= "string" or name == "" or name == "functor" or not finite(value) then return false end
+    end
+    return true
+end
+
+local function valid_plan(plan)
+    if type(plan) ~= "table" then return false end
+    if plan.skill == "all" then
+        if type(plan.skills) ~= "table" or plan.levels ~= nil or plan.stats ~= nil then return false end
+        local count = 0
+        for _ in pairs(plan.skills) do count = count + 1 end
+        if count ~= #SKILLS then return false end
+        for _,skill in ipairs(SKILLS) do
+            if not valid_target(plan.skills[skill],skill) then return false end
+        end
+        return true
+    end
+    for _,skill in ipairs(SKILLS) do
+        if plan.skill == skill then return valid_target(plan,skill) end
+    end
+    return false
+end
+
+function validate(state)
+    local plans = state.skill_plans
+    if plans == nil then return true end
+    if type(plans) ~= "table" or (not state.session_key and next(plans) ~= nil) then return false end
+    for receipt,plan in pairs(plans) do
+        if type(receipt) ~= "number" or receipt ~= math.floor(receipt) or receipt < 1
+            or receipt > math.min(4000,state.received_count+1) or not valid_plan(plan) then return false end
+        if receipt <= state.received_count
+            and gamma_ap_catalog.skill_rewards[state.applied_items[receipt]] ~= plan.skill then return false end
+    end
+    return true
+end
+
 local function build_plan(skill, levels, stats, increments, count)
     for _,key in ipairs({"current_level", "max_level", "base_requirement", "requirement", "experience"}) do
         if not finite(levels[key]) or levels[key] < 0 then return nil end
@@ -99,7 +149,7 @@ function receive(state, item_id)
     if not candidate then return false, reason end
     local receipt = state.received_count + 1
     local plan = state.skill_plans[receipt] or candidate
-    if plan.skill ~= skill then return false, "The installed skill schema is incompatible" end
+    if not valid_plan(plan) or plan.skill ~= skill then return false, "Invalid saved skill reward plan; restore a valid backup" end
     state.skill_plans[receipt] = plan
     local success = true
     for _,target in pairs(plan.skills or {plan}) do

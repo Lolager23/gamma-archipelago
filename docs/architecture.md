@@ -46,8 +46,20 @@ loading-readiness gate: native screen dismissal followed by a later unpaused,
 non-precaching world frame. The same gate protects weather observations and
 optional stamina restoration. It does not acknowledge items or delay receipt
 application. A user-requested MCM diagnostic can print while the menu is paused.
+Explicit Lost Signal recovery uses the same loaded-world gate with paused-menu
+permission; automatic callers retain their original unpaused requirement.
+
+The [Lost Signal adapter](lost-signal.md) narrows native job parameters with the
+shared AP access projection. Its public native wrappers receive the coordinator's
+state getter. The native quest variables still own the target, frequency and
+quest progress; rerolling an untouched locked job creates no AP ledger or receipt.
 
 The [PDA tracker](pda-tracker.md) reads a detached view from the game-state owner.
+Its Discoveries page derives remaining canonical types from saved observations
+and keeps generic server confirmations separate from known type identities.
+The discovery selector owns this read-only projection; the UI owns only cached
+rows and scroll positions. No per-player discovery telemetry or second ledger
+is added.
 Settlement diplomacy uses catalogue-backed solver requirements and a read-only
 AP receipt projection for tracker availability. Physical settlement entry is
 independent of reputation; safe placement assumptions never veto observed entry.
@@ -90,6 +102,9 @@ and uses DXML to extend the existing profile layout. No network work runs in UI
 refresh or the game update loop.
 
 The PDA Chat & hints composer owns only a transient input draft and feedback.
+Known hints are a detached presentation of CommonClient's server-owned stored
+data. A separate bounded snapshot keeps that list independent of room-chat
+overflow; it never owns hint payment, placement discovery, checks or receipts.
 It delegates unchanged player text to the existing bounded game request queue;
 the companion submits upstream Say, and server echoes/replies populate the
 existing room feed. Explicit submission and the visible page can flush bounded
@@ -160,6 +175,10 @@ progression or replace the native modifier system.
 regions and cumulative story routes to both the AP world and PDA. Distinct quotas
 count supported non-excluded source types; uncertain sources and excess quotas
 remain optional filler checks and are excluded before progression budgeting.
+Alternative native story tasks share a catalogue group: fresh worlds select one
+combined location, while older configurations retain both published IDs. The
+existing task observation map in the central save supports legacy backfill;
+neither server-confirmed checks nor the grouping creates native quest completion.
 
 [Quest-restricted travel](quest-zone-logic.md) shares catalogue-backed northern
 gates between the world and PDA. Local AP shutdown events model achievable native
