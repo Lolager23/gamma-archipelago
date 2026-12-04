@@ -255,3 +255,30 @@ def test_exclusive_psi_stash_and_zone_chain_need_early_unreserved_check_slots():
         build_configuration(
             {**defaults(), "rewards_zone_keys": 1, "rewards_progression_stashes": 1}
         )
+
+
+@pytest.mark.parametrize("revision", [-1, 2, True, None, "1", 1.0])
+def test_psi_helmet_revision_is_bounded_before_fresh_normalization(revision):
+    from gamma_archipelago.configuration import build_generation_configuration
+
+    with pytest.raises(ConfigurationError, match="psi_helmet_revision"):
+        build_generation_configuration(defaults() | {"psi_helmet_revision": revision})
+
+
+def test_old_psi_reward_configuration_keeps_its_identity_and_fresh_generation_uses_new_contract():
+    from gamma_archipelago.configuration import build_generation_configuration
+    from gamma_archipelago.content_progression import configured_item_ids, psi_reward
+
+    values = defaults() | {"rewards_progression_stashes": 1}
+    values.pop("psi_helmet_revision")
+    old = build_configuration(values)
+    explicit = build_configuration(values | {"psi_helmet_revision": 0})
+    assert old == explicit and old.digest == explicit.digest
+    assert "psi_helmet_revision" not in encode_configuration("a" * 64, old, expanded=True)
+    assert 28051201 in configured_item_ids(old) and 28051205 not in configured_item_ids(old)
+    assert psi_reward(old)["contents"] == ["good_psy_helmet"]
+    fresh = build_generation_configuration(values)
+    assert fresh.option("psi_helmet_revision") == 1 and fresh.digest != old.digest
+    assert 28051205 in configured_item_ids(fresh) and 28051201 not in configured_item_ids(fresh)
+    assert psi_reward(fresh)["contents"] == ["bad_psy_helmet"]
+    assert "option|psi_helmet_revision|1" in encode_configuration("a" * 64, fresh, expanded=True)

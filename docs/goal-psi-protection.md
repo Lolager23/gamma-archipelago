@@ -8,7 +8,9 @@ in (0,1]. Inventory API failure refuses goal reporting. Observed completion is
 saved and monotonic after later item loss/reload.
 
 The solver models ordinary calibrated acquisition as a local Yantar/Sakharov
-event, or the protected orange cache's separate local claim. Local events have
+event. Fresh AP psi rewards first require the protected Cordon claim and then
+Sakharov’s native calibration; legacy calibrated-stash seeds retain their direct
+claim route. See [psi helmet rewards](progression-stash-rewards.md). Local events have
 no network IDs and consume no item slots. Ordinary acquisition assumes normal
 earnable money and completing calibration; the add-on does not bypass that task.
 Configured seeds use outgoing protocol 3, bound to the validated configuration

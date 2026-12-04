@@ -84,6 +84,11 @@ def activity_lines(catalog: dict[str, Any]) -> list[str]:
         "weapon_grade_ids": {
             row["id"]: True for row in catalog["locations"] if "weapon_grade" in row
         },
+        "psi_helmet_revisions": {
+            row["id"]: row.get("psi_helmet_revision", 0)
+            for row in catalog["items"]
+            if row.get("protect_psi")
+        },
         "protected_stash_items": {
             row["id"]: True for row in catalog["items"] if row.get("protect_psi")
         },

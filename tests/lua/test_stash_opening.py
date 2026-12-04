@@ -137,6 +137,7 @@ def test_saved_physical_stash_fills_without_a_pda_and_reload_never_duplicates(
         starting_pda=2,
         rewards_starting_gear_unlocks=1,
         rewards_progression_stashes=int(protected),
+        psi_helmet_revision=0,
     )
     lua.globals().make_cache(15693, cache, "l01_escape", 65535, "invbox")
     lua.globals().treasure_manager.caches = lua.table_from({15693: False})

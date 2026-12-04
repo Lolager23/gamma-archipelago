@@ -14,7 +14,9 @@ TEMPLATE = 'Archipelago stash: "{item}" was delivered directly to your inventory
 
 
 def protected_stash(lua, items=(PSI,), **options):
-    game, engine = stash_game(lua, items=items, rewards_progression_stashes=1, **options)
+    game, engine = stash_game(
+        lua, items=items, rewards_progression_stashes=1, **({"psi_helmet_revision": 0} | options)
+    )
     box = lua.globals().make_cache(30, "esc_treasure_3", "l01_escape", 65535, "invbox")
     for _ in items:
         poll(game, engine)
@@ -189,3 +191,16 @@ def test_translation_resource_contains_the_exact_fallback_template():
         node.attrib["id"]: node.findtext("text") for node in ElementTree.parse(path).getroot()
     }
     assert entries["gamma_ap_stash_inventory_delivery"] == TEMPLATE
+
+
+def test_new_uncalibrated_stash_announces_its_own_device_without_changing_legacy_names(lua):
+    game, engine, box = protected_stash(lua, items=(28051205,), psi_helmet_revision=1)
+    lua.execute("""
+        translations.st_bad_psi_name='Uncalibrated Psi Helmet'
+        engine.meta.bad_psy_helmet={inv_name='st_bad_psi_name'}
+    """)
+    game.physic_object_on_use_callback(box, lua.globals().db.actor)
+    poll(game, engine)
+    assert any(spawn.section == "bad_psy_helmet" for spawn in engine.spawns.values())
+    assert not any(spawn.section == "good_psy_helmet" for spawn in engine.spawns.values())
+    assert list(engine.stash_news.values()) == [TEMPLATE.format(item="Uncalibrated Psi Helmet")]

@@ -59,7 +59,7 @@ Legacy seed identities and published IDs remain readable. The Free Stalker
 starting faction is a fixed restriction, not an editable picker. The first helmet
 tier is labelled Novice / Light because novice facemasks share that native tier.
 See the [complete generator feature audit](generator-feature-audit.md) for all
-116 serialized settings, conditional consumers and engine acceptance limits.
+serialized settings, conditional consumers and engine acceptance limits.
 
 The `Progressive sphere pacing` control separates progressive reward copies into
 distinct actual AP spheres. Progression presets enable it; sparse presets keep
@@ -203,3 +203,10 @@ stack. Native acceptance and deployment remain separate. See the
 [feature audit](generator-feature-audit.md) and [guarded repair](goodwill-repair.md).
 
 Beard is included in the AP Shop category: twelve contracts, 100,000 RU total. The internal shop catalogue revision is hidden; old nine-contract seeds remain readable and are not expanded retroactively.
+
+
+The **Psi helmet (uncalibrated)** reward category contains one reward: a protected
+Cordon stash delivering the bad/uncalibrated native device. Sakharov calibration
+is required before full psi protection and native X16 access; it does not itself
+disable the Miracle Machine. Tool rewards remain separate. Existing archives
+retain their calibrated reward. See [psi helmet rewards](progression-stash-rewards.md).

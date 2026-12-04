@@ -208,3 +208,17 @@ def test_estimates_are_scenarios_sensitive_to_goal_pace_totals_and_wait():
     assert preview(totals, {})["estimates"]["breakdown_hours"]["tasks"] > 300
     with pytest.raises(ValueError, match="Unknown"):
         estimate_playtime(build_configuration(values), {}, {"invented": 1})
+
+
+def test_psi_helmet_category_names_its_single_fresh_reward_and_hides_the_contract_revision():
+    data = metadata()
+    row = next(row for row in data["rewards"] if row["key"] == "rewards_progression_stashes")
+    assert row["label"] == "Psi helmet (uncalibrated)" and row["count"] == 1
+    assert "Sakharov" in row["description"] and "Tool rewards are separate" in row["description"]
+    assert "psi_helmet_revision" not in {row["key"] for row in data["advanced"]}
+    result = preview(presets()["living_legend"], {})
+    assert [
+        row["name"]
+        for row in result["rewards"]
+        if row.get("category") == "rewards_progression_stashes"
+    ] == ["Psi Helmet: Uncalibrated"]

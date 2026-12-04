@@ -22,6 +22,7 @@ S.T.A.L.K.E.R. GAMMA:
   checks_story_milestones: 1
   checks_rank_milestones: 1
   shop_contract_revision: 1
+  psi_helmet_revision: 1
   checks_shop_purchases: 1
   checks_faction_standing: 1
   rewards_artefacts: 1

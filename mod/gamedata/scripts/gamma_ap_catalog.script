@@ -206,7 +206,8 @@ tool_stash_levels = {[28051202]=1,[28051203]=2,[28051204]=3}
 weather_levels = {["k00_marsh"]=true,["l01_escape"]=true,["l02_garbage"]=true,["l03_agroprom"]=true,["k01_darkscape"]=true,["l04_darkvalley"]=true,["l05_bar"]=true,["l06_rostok"]=true,["l07_military"]=true,["l08_yantar"]=true,["l09_deadcity"]=true,["l10_limansk"]=true,["l10_radar"]=true,["l10_red_forest"]=true,["l11_hospital"]=true,["l11_pripyat"]=true,["l12_stancia"]=true,["l12_stancia_2"]=true,["l13_generators"]=true,["zaton"]=true,["jupiter"]=true,["pripyat"]=true,["k02_trucks_cemetery"]=true,["y04_pole"]=true}
 weapon_grade_locations = {["pistol"]=28052751,["shotgun"]=28052752,["rifle_5"]=28052753,["rifle_7"]=28052754}
 weapon_grade_ids = {[28052751]=true,[28052752]=true,[28052753]=true,[28052754]=true}
-protected_stash_items = {[28051201]=true}
+psi_helmet_revisions = {[28051201]=0,[28051205]=1}
+protected_stash_items = {[28051201]=true,[28051205]=true}
 start_locations = {
     [0]={key="rookie_village",name="Rookie Village",level="l01_escape"},
     [1]={key="hidden_base",name="Clear Sky Base",level="k00_marsh"},
@@ -412,6 +413,7 @@ item_effects = {
     [28051934] = "supply_package",
     [28051935] = "supply_package",
     [28051936] = "supply_package",
+    [28051205] = "progression_stash",
 }
 item_categories = {
     [28051001] = "",
@@ -608,6 +610,7 @@ item_categories = {
     [28051934] = "rewards_supply_expedition",
     [28051935] = "rewards_supply_expedition",
     [28051936] = "rewards_supply_expedition",
+    [28051205] = "rewards_progression_stashes",
 }
 lab_levels = {
     ["l04u_labx18"] = true,
@@ -887,12 +890,14 @@ stash_contents = {
     [28051202] = {"itm_basickit"},
     [28051203] = {"itm_advancedkit"},
     [28051204] = {"itm_expertkit"},
+    [28051205] = {"bad_psy_helmet"},
 }
 progression_stashes = {
     [28051201] = "esc_treasure_3",
     [28051202] = "esc_treasure_2",
     [28051203] = "esc_treasure_10",
     [28051204] = "esc_treasure_17",
+    [28051205] = "esc_treasure_3",
 }
 location_by_level = {
     ["l01_escape"] = 28052001,
@@ -2366,6 +2371,7 @@ config_limits = {
     ["playability_logic"] = 1,
     ["progressive_sphere_pacing"] = 1,
     ["progressive_tool_receipts"] = 1,
+    ["psi_helmet_revision"] = 1,
     ["quest_zone_logic"] = 1,
     ["random_starting_unlock"] = 1,
     ["randomized_stash_loot"] = 1,
@@ -2590,8 +2596,8 @@ tracker_checks = {
     [28052602]={name="Story: Living Legend / Visit Agro Ug",region="Menu",category="checks_story_milestones",key="lttz_ll_visit_agro_ug",weapon_grade="", quota="", minimum=0, price=0, quests={"living_legend"}},
     [28052603]={name="Story: Living Legend / Visit Barkeep",region="Menu",category="checks_story_milestones",key="lttz_ll_visit_barkeep",weapon_grade="", quota="", minimum=0, price=0, quests={"living_legend"}},
     [28052604]={name="Story: Living Legend / Visit Blackjack",region="Menu",category="checks_story_milestones",key="lttz_ll_visit_blackjack",weapon_grade="", quota="", minimum=0, price=0, quests={"living_legend"}},
-    [28052605]={name="Story: Living Legend / Call North",region="Menu",category="checks_story_milestones",key="lttz_ll_call_north",weapon_grade="", quota="", minimum=0, price=0, quests={"living_legend"}},
-    [28052606]={name="Story: Living Legend / Breakthrough",region="Menu",category="checks_story_milestones",key="lttz_ll_breakthrough",weapon_grade="", quota="", minimum=0, price=0, quests={"living_legend"}},
+    [28052605]={name="Story: Living Legend / Call North",region="Menu",category="checks_story_milestones",key="lttz_ll_call_north",weapon_grade="", quota="", minimum=0, price=0, quests={"living_legend"},requires_calibrated_psi=true},
+    [28052606]={name="Story: Living Legend / Breakthrough",region="Menu",category="checks_story_milestones",key="lttz_ll_breakthrough",weapon_grade="", quota="", minimum=0, price=0, quests={"living_legend"},requires_calibrated_psi=true},
     [28052607]={name="Story: Living Legend / Turn Off Brain Scorcher",region="Menu",category="checks_story_milestones",key="lttz_ll_turn_off_brain_scorcher",weapon_grade="", quota="", minimum=0, price=0, quests={"living_legend"}},
     [28052608]={name="Story: Living Legend / Visit Beard",region="Menu",category="checks_story_milestones",key="lttz_ll_visit_beard",weapon_grade="", quota="", minimum=0, price=0, quests={"living_legend"}},
     [28052609]={name="Story: Living Legend / Meet Rogue",region="Menu",category="checks_story_milestones",key="lttz_ll_meet_rogue",weapon_grade="", quota="", minimum=0, price=0, quests={"living_legend"}},
@@ -3135,6 +3141,7 @@ tracker_item_names = {
     [28051934]="Field Ration",
     [28051935]="Drinking Water",
     [28051936]="Energy Drink",
+    [28051205]="Psi Helmet: Uncalibrated",
 }
 tracker_milestones = {
     checks_kill_milestones="Defeat {count} Enemies",
@@ -3522,6 +3529,7 @@ config_defaults = {
     ["playability_logic"]=0,
     ["progressive_sphere_pacing"]=0,
     ["progressive_tool_receipts"]=0,
+    ["psi_helmet_revision"]=0,
     ["quest_zone_logic"]=0,
     ["random_starting_unlock"]=0,
     ["randomized_stash_loot"]=0,

@@ -165,6 +165,8 @@ local function fill_record(state, record, box, budget)
     while record.next_action <= #record.actions and budget.remaining > 0 do
         -- Pickup guards must permit our helmet during creation, but a failed
         -- spawn must not leave its progression permission unlocked.
+        -- This saved flag is the AP acquisition permission, not proof of native
+        -- calibration. The psi goal still requires an actual good_psy_helmet.
         local previous = state.unlocks.calibrated_psi
         if protected then state.unlocks.calibrated_psi = true end
         local ok, problem = spawn_action(record.actions[record.next_action], protected and db.actor or box)

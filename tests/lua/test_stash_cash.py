@@ -103,7 +103,9 @@ def test_cash_cap_remains_pending_until_the_player_has_room_for_the_whole_payout
 
 def test_value_bonus_is_varied_and_uses_frozen_prices_instead_of_duplicating_a_quest_item(lua):
     item = 28051201
-    game, engine = stash_game(lua, items=(item,), rewards_progression_stashes=1)
+    game, engine = stash_game(
+        lua, items=(item,), rewards_progression_stashes=1, psi_helmet_revision=0
+    )
     lua.globals().make_cache(30, "esc_treasure_3", "l01_escape", 65535, "invbox")
     engine.prices = lua.table_from({"good_psy_helmet": 0, "medkit_scientic": 2300, "morphine": 700})
     poll(game, engine)

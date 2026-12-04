@@ -51,3 +51,25 @@ and call that integration verification.
 
 The GAMMA/Anomaly/AP version combination is pinned after its first successful
 in-game smoke test. Update compatibility deliberately on a separate branch.
+
+## Psi reward calibration references (4 December 2026)
+
+Read-only inspection used the active Archipelago DEV mod list and these installed
+or extracted native sources; hashes remain in the local verification evidence:
+
+- Active GAMMA Economy `gamedata/scripts/dialogs_yantar.script`:
+  `upgrade_player_bad_psi_helmet` consumes the uncalibrated device, charges the
+  native fee unless waived, and starts calibration. `give_player_good_psi_helmet`
+  gives the calibrated device and assigns the machine shutdown tasks.
+- Active Darkasleif's More Vodka Trades
+  `gamedata/configs/gameplay/dialogs_yantar.xml`: the Sakharov psi discussion,
+  bad-device upgrade and calibrated pickup dialogues remain present; pickup
+  opens the native Yantar/X16 route.
+- Extracted Anomaly `configs/scripts/labx16/x16_timer_restrictor.ltx`:
+  before Miracle Machine shutdown the lethal timer requires `good_psy_helmet`.
+  No installed override of that filename was found. The uncalibrated device is
+  not sufficient protection for this lab in AP placement logic.
+
+These are source observations, not native play-test evidence. The new reward
+contract and old-seed compatibility are described in
+[Psi helmet reward](progression-stash-rewards.md).

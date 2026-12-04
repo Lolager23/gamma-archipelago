@@ -1835,3 +1835,49 @@ original contract ID changed. See [shop contracts](shop-purchases.md).
 Native acceptance and full release sweeps are **not run**. No game launch,
 deployment, active-session/server change or protected normal-game write was
 performed. Current-head Windows/Linux CI is separate evidence on the draft PR.
+
+## 4 December 2026 - explicit uncalibrated psi reward
+
+The generator/APWorld now label the single progression-stash category **Psi
+helmet (uncalibrated)**. Fresh generation selects new item 28051205, delivering
+`bad_psy_helmet` through the protected Cordon cache and its existing inventory
+notice, bonus contents and cash contract. The AP graph separates claiming that
+reward from Sakharov calibration, which requires Yantar and a PDA permission when
+AP-locked. X16, Radar/X19 and the psi goal still need calibrated protection.
+Call North and Breakthrough retain that prerequisite too, preventing the device
+from being placed behind its own native upgrade-dependent story check; this
+includes the prerequisite correction previously proposed in #121.
+
+The published calibrated item 28051201 and its contents remain unchanged. Missing
+or zero `psi_helmet_revision` preserves archived configuration digests, wire
+representation and manifests. Fresh generation selects revision 1; Lua and the
+companion select the same one-device manifest. Existing saves keep the historical
+`calibrated_psi` permission flag without a schema migration. That permission is
+separate from the actual calibrated device inspected by the native goal.
+Read-only comparison of both current Owen/Mini slots passed for their original
+configuration digests and item/check manifests; no active session file changed.
+
+Read-only native source inspection confirmed the active Sakharov upgrade dialogue,
+fee/task and calibrated pickup actions, and X16's lethal good-device requirement
+before Miracle Machine shutdown. See [resources](resources.md) and
+[psi reward contracts](progression-stash-rewards.md). Calibration and disabling
+the Miracle Machine remain separate native tasks. Automated browser inspection
+passed for the fresh category label, one-reward count, calibration help and the
+new progression item in the reward explorer.
+
+Affected verification against `origin/codex/generator-category-panels` **passed**:
+lint, format, typing, 33 Node cases, reproducible packages and actual APWorld
+archive loading, **2,809 covered regressions** and **19 untraced real AP server
+tests**. Every changed measured Python module reached **100% line and branch
+coverage**. All 72 owned Lua modules passed the executable-line gate (minimum
+98%); changed `gear_locks`, `stashes`, `state` and `tracker` reached 99.04%, 100%,
+100% and 98.67% respectively. Lua branch coverage is not measured. Regressions
+cover legacy/fresh manifests, wrong-contract rejection, bounded revision input,
+protected delivery failure/retry/save replay, pickup permissions, calibration
+access and completed-check monotonicity. Focused actual filled seeds cannot
+hide the selected psi reward behind its own calibration-dependent story check.
+
+Native gameplay acceptance and full release sweeps are **not run**. No game
+launch, deployment, server/session switch, save mutation, private developer-panel
+change or protected normal-game write was performed. Exact-head Windows/Linux
+CI evidence is recorded separately on the PR.

@@ -185,6 +185,10 @@ def apply_access_rules(world: "GammaWorld", catalog: dict[str, Any]) -> None:
             )
             return (
                 prior(state)
+                and (
+                    not definition.get("requires_calibrated_psi")
+                    or state.has("Calibrated Psi Protection", player)
+                )
                 and allowed(
                     world.configuration,
                     definition,

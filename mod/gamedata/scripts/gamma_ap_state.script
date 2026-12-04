@@ -19,6 +19,8 @@ function enabled_items(configuration)
             and configuration.options[category] == 1) then
             local gear = gamma_ap_catalog.gear_rewards[id]
             if (not gear or (configuration and configuration.options["starting_" .. gear.group] == 2))
+                and (gamma_ap_catalog.psi_helmet_revisions[id] == nil or (configuration
+                    and configuration.options.psi_helmet_revision == gamma_ap_catalog.psi_helmet_revisions[id]))
                 and gamma_ap_goodwill_scope.enabled(configuration,id)
                 and gamma_ap_tool_permissions.item_enabled(configuration,id)
                 and gamma_ap_equipment_classes.item_enabled(configuration,id)

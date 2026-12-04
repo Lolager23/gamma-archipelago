@@ -240,7 +240,7 @@ def test_loot_stash_pool_is_optional_seeded_and_fits_even_one_check():
         assert "Basic Toolkit" in names
         assert set(world.fill_slot_data()["item_ids"]) == ITEM_IDS - {
             *range(28051801, 28052000),
-            *range(28051201, 28051205),
+            *range(28051201, 28051206),
             *range(28051301, 28051311),
             *range(28051401, 28051406),
             *range(28051501, 28051504),
@@ -251,7 +251,7 @@ def test_loot_stash_pool_is_optional_seeded_and_fits_even_one_check():
         }
         assert enabled_item_ids(world.configuration.rewards) == ITEM_IDS - {
             *range(28051801, 28052000),
-            *range(28051201, 28051205),
+            *range(28051201, 28051206),
             *range(28051301, 28051311),
             *range(28051401, 28051406),
             *range(28051501, 28051504),
@@ -285,19 +285,20 @@ def test_orange_stash_is_required_and_its_local_claim_is_a_separate_event():
     claim = multiworld.get_location("Claim Cordon Psi Stash", 1)
     state = CollectionState(multiworld)
     assert not claim.can_reach(state)
-    state.collect(world.create_item("Progression Stash: Calibrated Psi Helmet"))
+    state.collect(world.create_item("Psi Helmet: Uncalibrated"))
     assert claim.can_reach(state)
     assert claim.address is None and claim.item.code is None
-    assert claim.item.name == "Calibrated Psi Protection"
+    assert claim.item.name == "Uncalibrated Psi Protection"
     distribute_items_restrictive(multiworld)
     assert len(world.fill_slot_data()["location_ids"]) == 33
-    assert 28051201 in world.fill_slot_data()["item_ids"]
+    assert 28051205 in world.fill_slot_data()["item_ids"]
+    assert 28051201 not in world.fill_slot_data()["item_ids"]
     assert (
         len(
             [
                 loc
                 for loc in multiworld.get_locations()
-                if loc.item.name == "Progression Stash: Calibrated Psi Helmet"
+                if loc.item.name == "Psi Helmet: Uncalibrated"
             ]
         )
         == 1
@@ -357,7 +358,7 @@ def test_restricted_start_places_selected_permissions_but_physical_stash_needs_n
     state = CollectionState(multiworld)
     world = multiworld.worlds[1]
     assert not claim.can_reach(state)
-    state.collect(world.create_item("Progression Stash: Calibrated Psi Helmet"), prevent_sweep=True)
+    state.collect(world.create_item("Psi Helmet: Uncalibrated"), prevent_sweep=True)
     assert claim.can_reach(state)
     state.collect(world.create_item("Equipment Unlock: PDA"), prevent_sweep=True)
     assert claim.can_reach(state)
@@ -531,3 +532,47 @@ def test_disconnected_zone_catalogue_fails_clearly_before_placing_a_key():
     catalog["connections"] = []
     with pytest.raises(OptionError, match="cannot reach"):
         place_zone_keys(multiworld.worlds[1], catalog)
+
+
+@pytest.mark.parametrize("pda_locked", [False, True])
+def test_uncalibrated_claim_needs_sakharov_and_pda_before_calibrated_psi_routes(pda_locked):
+    from BaseClasses import CollectionState
+
+    multiworld = setup_multiworld(
+        GammaWorld,
+        options={
+            "goal": "psi_protection",
+            "rewards_progression_stashes": 1,
+            "rewards_zone_keys": 1,
+            "checks_settlements": 1,
+            "equipment_class_progression": 0,
+            "starting_pda": 2 if pda_locked else 0,
+            "rewards_starting_gear_unlocks": int(pda_locked),
+        },
+    )
+    world = multiworld.worlds[1]
+    state = CollectionState(multiworld)
+    claim = multiworld.get_location("Claim Cordon Psi Stash", 1)
+    calibration = multiworld.get_location("Obtain Calibrated Helmet from Sakharov", 1)
+    assert not claim.can_reach(state) and not calibration.can_reach(state)
+    state.collect(world.create_item("Psi Helmet: Uncalibrated"), prevent_sweep=True)
+    assert claim.can_reach(state) and not calibration.can_reach(state)
+    state.sweep_for_advancements()
+    assert state.has("Uncalibrated Psi Protection", 1)
+    assert not state.has("Calibrated Psi Protection", 1)
+    assert not multiworld.completion_condition[1](state)
+    for name in world.item_name_to_id:
+        if name.startswith("Zone Key:"):
+            state.collect(world.create_item(name), prevent_sweep=True)
+    assert not state.can_reach_region("l08u_brainlab", 1)
+    if pda_locked:
+        assert not calibration.can_reach(state)
+        state.collect(world.create_item("Equipment Unlock: PDA"), prevent_sweep=True)
+    assert calibration.can_reach(state)
+    state.sweep_for_advancements()
+    assert state.has("Calibrated Psi Protection", 1)
+    assert state.can_reach_region("l08u_brainlab", 1)
+    assert state.can_reach_region("l10_radar", 1)
+    assert multiworld.completion_condition[1](state)
+    distribute_items_restrictive(multiworld)
+    assert multiworld.can_beat_game()

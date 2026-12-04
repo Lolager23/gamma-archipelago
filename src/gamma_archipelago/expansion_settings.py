@@ -2,6 +2,7 @@
 
 EXPANSION_LIMITS = {
     "shop_contract_revision": 1,
+    "psi_helmet_revision": 1,
     "shared_faction_goodwill": 2,
     "varied_filler": 1,
     "randomized_stash_loot": 1,

@@ -38,7 +38,10 @@ function pickup_locked(state, item)
     local configuration = state.configuration
     if not configuration or not configuration.expanded or not item then return false end
     -- This non-equippable quest device grants protection just by being carried.
-    return item:section() == "good_psy_helmet" and configuration.options.rewards_progression_stashes == 1
+    local section = item:section()
+    local psi_device = section == "good_psy_helmet" or (section == "bad_psy_helmet"
+        and configuration.options.psi_helmet_revision == 1)
+    return psi_device and configuration.options.rewards_progression_stashes == 1
         and not state.unlocks.calibrated_psi
 end
 

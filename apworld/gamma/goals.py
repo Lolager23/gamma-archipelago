@@ -17,17 +17,33 @@ def add_goal_events(
     item_type: type[Item],
 ) -> None:
     if (
-        world.configuration.goal not in {"pilot_tour", "talk_sidorovich"}
+        (
+            world.configuration.option("psi_helmet_revision")
+            and "rewards_progression_stashes" in world.configuration.rewards
+        )
+        or world.configuration.goal not in {"pilot_tour", "talk_sidorovich"}
+        or "checks_story_milestones" in world.configuration.checks
         or world.configuration.option("quest_zone_logic")
         or world.configuration.option("regional_progression")
         or (
             world.configuration.option("playability_logic")
             and bool(world.configuration.checks & {"checks_armour_tiers", "checks_weapon_tiers"})
         )
-    ) and "rewards_progression_stashes" not in world.configuration.rewards:
+    ) and (
+        "rewards_progression_stashes" not in world.configuration.rewards
+        or world.configuration.option("psi_helmet_revision")
+    ):
         claim = location_type(
             world.player, "Obtain Calibrated Helmet from Sakharov", None, regions["l08_yantar"]
         )
+        if "rewards_progression_stashes" in world.configuration.rewards:
+            claim.access_rule = lambda state: (
+                state.has("Uncalibrated Psi Protection", world.player)
+                and (
+                    dict(world.configuration.gear)["starting_pda"] != 2
+                    or state.has("Equipment Unlock: PDA", world.player)
+                )
+            )
         claim.place_locked_item(
             item_type(
                 "Calibrated Psi Protection", ItemClassification.progression, None, world.player
