@@ -713,6 +713,16 @@
       "cap": 3000
     },
     {
+      "id": 28051310,
+      "name": "Faction Goodwill: Allied Factions",
+      "classification": "progression",
+      "effect": "reputation",
+      "category": "rewards_faction_reputation",
+      "faction": "allied",
+      "bonus": 250,
+      "cap": 3000
+    },
+    {
       "id": 28051401,
       "name": "Skill Level: Strength",
       "classification": "useful",
@@ -865,7 +875,7 @@
       "category": "rewards_starting_gear_unlocks",
       "permission": "gear_utilities",
       "group": "utilities",
-      "baseline": "device_flashlight"
+      "baseline": "device_torch_dummy"
     },
     {
       "id": 28051701,
@@ -5636,7 +5646,8 @@
           "l07_military"
         ],
         "reliable": false
-      }
+      },
+      "retired": true
     },
     {
       "id": 28052601,
@@ -5725,7 +5736,19 @@
         "reliable": true,
         "combat": false
       },
-      "story_arc": "living_legend"
+      "story_arc": "living_legend",
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar"
+        ],
+        "reliable": true,
+        "combat": false
+      }
     },
     {
       "id": 28052605,
@@ -5751,7 +5774,22 @@
         "reliable": true,
         "combat": false
       },
-      "story_arc": "living_legend"
+      "story_arc": "living_legend",
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar"
+        ],
+        "reliable": true,
+        "combat": false
+      },
+      "requires_calibrated_psi": true
     },
     {
       "id": 28052606,
@@ -5777,7 +5815,22 @@
         "reliable": true,
         "combat": true
       },
-      "story_arc": "living_legend"
+      "story_arc": "living_legend",
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar"
+        ],
+        "reliable": true,
+        "combat": true
+      },
+      "requires_calibrated_psi": true
     },
     {
       "id": 28052607,
@@ -5810,6 +5863,22 @@
         "firearms": 3,
         "outfit": 3,
         "tools": 2
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -5844,6 +5913,23 @@
         "firearms": 3,
         "outfit": 3,
         "tools": 2
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker",
+          "zaton"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -5879,6 +5965,24 @@
         "firearms": 3,
         "outfit": 3,
         "tools": 2
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "jupiter",
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker",
+          "zaton"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -5914,6 +6018,24 @@
         "firearms": 3,
         "outfit": 3,
         "tools": 2
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "jupiter",
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker",
+          "zaton"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -5951,6 +6073,26 @@
         "firearms": 4,
         "outfit": 4,
         "tools": 3
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "jupiter",
+          "jupiter_underground",
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker",
+          "pripyat",
+          "zaton"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -5988,6 +6130,26 @@
         "firearms": 4,
         "outfit": 4,
         "tools": 3
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "jupiter",
+          "jupiter_underground",
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker",
+          "pripyat",
+          "zaton"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -6025,6 +6187,26 @@
         "firearms": 4,
         "outfit": 4,
         "tools": 3
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "jupiter",
+          "jupiter_underground",
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker",
+          "pripyat",
+          "zaton"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -6063,6 +6245,27 @@
         "firearms": 4,
         "outfit": 4,
         "tools": 3
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "jupiter",
+          "jupiter_underground",
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker",
+          "labx8",
+          "pripyat",
+          "zaton"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -6101,6 +6304,27 @@
         "firearms": 4,
         "outfit": 4,
         "tools": 3
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "jupiter",
+          "jupiter_underground",
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker",
+          "labx8",
+          "pripyat",
+          "zaton"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -6139,6 +6363,27 @@
         "firearms": 4,
         "outfit": 4,
         "tools": 3
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "jupiter",
+          "jupiter_underground",
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker",
+          "labx8",
+          "pripyat",
+          "zaton"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -6177,6 +6422,27 @@
         "firearms": 4,
         "outfit": 4,
         "tools": 3
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "jupiter",
+          "jupiter_underground",
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker",
+          "labx8",
+          "pripyat",
+          "zaton"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -6216,6 +6482,28 @@
         "firearms": 4,
         "outfit": 4,
         "tools": 3
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "jupiter",
+          "jupiter_underground",
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker",
+          "l12_stancia",
+          "labx8",
+          "pripyat",
+          "zaton"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -6257,6 +6545,30 @@
         "firearms": 4,
         "outfit": 4,
         "tools": 3
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "jupiter",
+          "jupiter_underground",
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker",
+          "l12_stancia",
+          "l12u_control_monolith",
+          "l12u_sarcofag",
+          "labx8",
+          "pripyat",
+          "zaton"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -6298,6 +6610,30 @@
         "firearms": 4,
         "outfit": 4,
         "tools": 3
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "jupiter",
+          "jupiter_underground",
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker",
+          "l12_stancia",
+          "l12u_control_monolith",
+          "l12u_sarcofag",
+          "labx8",
+          "pripyat",
+          "zaton"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -6344,6 +6680,30 @@
         "firearms": 4,
         "outfit": 4,
         "tools": 3
+      },
+      "combined_logic": {
+        "any_regions": [],
+        "all_regions": [
+          "jupiter",
+          "jupiter_underground",
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar",
+          "l07_military",
+          "l08_yantar",
+          "l10_radar",
+          "l10u_bunker",
+          "l12_stancia",
+          "l12u_control_monolith",
+          "l12u_sarcofag",
+          "labx8",
+          "pripyat",
+          "zaton"
+        ],
+        "reliable": true,
+        "combat": true
       }
     },
     {
@@ -9214,6 +9574,86 @@
       "readiness": {
         "tools": 3
       }
+    },
+    {
+      "id": 28052680,
+      "name": "Story: Living Legend / Following the Trail (Barkeep or Aslan)",
+      "level": "Menu",
+      "category": "checks_story_milestones",
+      "key": "living_legend_following_the_trail",
+      "tasks": [
+        "lttz_ll_visit_barkeep",
+        "lttz_ll_visit_blackjack"
+      ],
+      "logic": {
+        "any_regions": [],
+        "all_regions": [
+          "k00_marsh",
+          "l01_escape",
+          "l03_agroprom",
+          "l03u_agr_underground",
+          "l05_bar"
+        ],
+        "reliable": true,
+        "combat": false
+      },
+      "story_arc": "living_legend"
+    },
+    {
+      "id": 28052761,
+      "name": "Equip Detector Tier: Echo",
+      "category": "checks_detector_tiers",
+      "level": "Menu",
+      "key": "1",
+      "device_craft_tier": 0
+    },
+    {
+      "id": 28052762,
+      "name": "Equip Detector Tier: Bear",
+      "category": "checks_detector_tiers",
+      "level": "Menu",
+      "key": "2",
+      "device_craft_tier": 1
+    },
+    {
+      "id": 28052763,
+      "name": "Equip Detector Tier: Grizzly / Veles",
+      "category": "checks_detector_tiers",
+      "level": "Menu",
+      "key": "3",
+      "device_craft_tier": 2
+    },
+    {
+      "id": 28052764,
+      "name": "Equip Detector Tier: Svarog",
+      "category": "checks_detector_tiers",
+      "level": "Menu",
+      "key": "4",
+      "device_craft_tier": 3
+    },
+    {
+      "id": 28052771,
+      "name": "Equip NVG Tier: Generation 1",
+      "category": "checks_nvg_tiers",
+      "level": "Menu",
+      "key": "1",
+      "device_craft_tier": 1
+    },
+    {
+      "id": 28052772,
+      "name": "Equip NVG Tier: Generation 2",
+      "category": "checks_nvg_tiers",
+      "level": "Menu",
+      "key": "2",
+      "device_craft_tier": 2
+    },
+    {
+      "id": 28052773,
+      "name": "Equip NVG Tier: Generation 3",
+      "category": "checks_nvg_tiers",
+      "level": "Menu",
+      "key": "3",
+      "device_craft_tier": 3
     }
   ],
   "content_inventory": {
@@ -9973,6 +10413,12 @@
     "checks_faction_standing": [
       "l01_escape",
       "l05_bar"
+    ],
+    "checks_detector_tiers": [
+      "l01_escape"
+    ],
+    "checks_nvg_tiers": [
+      "l01_escape"
     ]
   },
   "story_goal_checks": {
@@ -10285,5 +10731,51 @@
       "ammo_9x18_pmm",
       "ammo_9x18_ap"
     ]
+  },
+  "story_check_groups": [
+    {
+      "combined_id": 28052680,
+      "legacy_ids": [
+        28052603,
+        28052604
+      ]
+    }
+  ],
+  "device_tiers": {
+    "detector": {
+      "category": "checks_detector_tiers",
+      "group": "detector",
+      "slot": 9,
+      "sections": {
+        "detector_simple": 1,
+        "detector_advanced": 2,
+        "detector_elite": 3,
+        "detector_scientific": 4,
+        "detector_grizzly": 3
+      },
+      "field": "class",
+      "values": {
+        "DET_SIMP": 1,
+        "DET_ADVA": 2,
+        "DET_ELIT": 3,
+        "DET_SCIE": 4
+      }
+    },
+    "nvg": {
+      "category": "checks_nvg_tiers",
+      "group": "utilities",
+      "slot": 10,
+      "sections": {
+        "device_torch_nv_1": 1,
+        "device_torch_nv_2": 2,
+        "device_torch_nv_3": 3
+      },
+      "field": "nv_effect",
+      "values": {
+        "nightvision_1": 1,
+        "nightvision_2": 2,
+        "nightvision_3": 3
+      }
+    }
   }
 }

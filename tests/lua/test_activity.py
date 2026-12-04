@@ -60,6 +60,7 @@ def test_quota_tracker_requires_new_reachable_types_after_early_roster_is_exhaus
         checks_mutant_first_kills=1,
         mutant_discovery_mode=1,
         mutant_discovery_count=25,
+        discovery_exclusions=[],
         rewards_zone_keys=1,
     )
     checks = {row.id: row for row in rows(view(lua, state))}

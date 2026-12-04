@@ -99,11 +99,18 @@ def generate_catalogues() -> None:
                 f'    [{item["id"]}] = {{faction="{item["faction"]}", '
                 f"bonus={item['bonus']}, cap={item['cap']}}},"
             )
-    lines.extend(["}", "shared_goodwill_id = 28051309", "goodwill_factions = {"])
+    lines.extend(
+        [
+            "}",
+            "shared_goodwill_id = 28051309",
+            "allied_goodwill_id = 28051310",
+            "goodwill_factions = {",
+        ]
+    )
     lines.extend(
         json.dumps(item["faction"]) + ","
         for item in catalogue["items"]
-        if item.get("effect") == "reputation" and item["faction"] != "all"
+        if item.get("effect") == "reputation" and item["faction"] not in {"all", "allied"}
     )
     lines.extend(["}", "stash_containers = {"])
     lines.extend(
@@ -173,8 +180,9 @@ def generate_catalogues() -> None:
         if loc["category"] == "checks_quest_types"
     )
     lines.extend(["}", "story_task_locations = {"])
+    combined = {group["combined_id"] for group in catalogue["story_check_groups"]}
     for loc in catalogue["locations"]:
-        for task_id in loc.get("tasks", []):
+        for task_id in loc.get("tasks", []) if loc["id"] not in combined else []:
             lines.append(f'    ["{task_id}"] = {loc["id"]},')
     lines.append("}")
     milestone = catalogue["milestones"]["checks_side_task_milestones"]

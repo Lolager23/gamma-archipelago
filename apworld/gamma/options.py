@@ -11,7 +11,20 @@ from Options import (
     Range,
     StartInventoryPool,
     Toggle,
+    Visibility,
 )
+
+from gamma_archipelago.discovery import DEFAULT_EXCLUSIONS
+
+
+class CombinedStoryChecks(DefaultOnToggle):
+    """One Following the Trail check; Barkeep or Aslan task completion qualifies.
+
+    Disable only to retain the two-location manifest used by older seeds.
+    New Free Stalker worlds use Barkeep's route without requiring Dead City.
+    """
+
+    display_name = "Combine alternative story branches"
 
 
 class RegionalProgression(DefaultOnToggle):
@@ -278,6 +291,12 @@ class ChecksArtefacts(Toggle):
     display_name = "Checks: Artefacts"
 
 
+class QuestTypeRoster(DefaultOnToggle):
+    """Current task roster; zero is reserved for reading pre-retirement sessions."""
+
+    visibility = Visibility.none
+
+
 class ChecksQuestTypes(Toggle):
     """Enable quest types checks."""
 
@@ -306,6 +325,18 @@ class ChecksKnifeTiers(Toggle):
     """Enable knife tiers checks."""
 
     display_name = "Checks: Knife Tiers"
+
+
+class ChecksDetectorTiers(Toggle):
+    """Equip Echo, Bear, Grizzly/Veles and Svarog; higher tiers credit lower tiers."""
+
+    display_name = "Checks: Artefact Detector Tiers"
+
+
+class ChecksNvgTiers(Toggle):
+    """Equip NVG generations 1, 2 and 3; higher generations credit lower ones."""
+
+    display_name = "Checks: Night Vision Tiers"
 
 
 class ChecksKillMilestones(Toggle):
@@ -639,13 +670,23 @@ class ChecksFactionStanding(Toggle):
     display_name = "Checks: Faction standing"
 
 
-class SharedFactionGoodwill(DefaultOnToggle):
-    """Twelve guaranteed rewards each grant +250 personal goodwill to all eight factions.
+class SharedFactionGoodwill(Choice):
+    """Share twelve rewards among allied factions; hostile bases retain dedicated rewards.
 
-    Disabled preserves faction-specific generation. Existing seeds are unchanged.
+    Legacy all-eight mode remains available for existing seeds and configurations.
     """
 
-    display_name = "Shared goodwill for all supported factions"
+    display_name = "Shared allied-faction goodwill"
+    option_faction_specific = 0
+    option_legacy_all_factions = 1
+    option_allied_factions = 2
+    alias_true = 1
+    alias_false = 0
+    alias_on = 1
+    alias_off = 0
+    alias_yes = 1
+    alias_no = 0
+    default = 2
 
 
 class SettlementReputationLogic(DefaultOnToggle):
@@ -708,10 +749,13 @@ class ArtefactFillerTail(MutantFillerTail):
 
 
 class DiscoveryExclusions(OptionSet):
-    """Canonical catalogue tokens, such as faction:stalker or artefact:af_atom."""
+    """Excluded canonical types. Borya, Bibliotekar and Rat are excluded by default.
+
+    Custom modpacks may explicitly replace this list; existing seeds retain theirs.
+    """
 
     display_name = "Excluded discovery types"
-    default = frozenset()
+    default = frozenset(DEFAULT_EXCLUSIONS)
 
 
 class OptionalCheckPolicy(Choice):
@@ -767,6 +811,7 @@ class GammaOptions(PerGameCommonOptions):
     playability_logic: PlayabilityLogic
     settlement_reputation_logic: SettlementReputationLogic
     shared_faction_goodwill: SharedFactionGoodwill
+    combined_story_checks: CombinedStoryChecks
     ap_start: ArchipelagoStart
     starting_faction: StartingFaction
     starting_location: StartingLocation
@@ -808,10 +853,13 @@ class GammaOptions(PerGameCommonOptions):
     checks_faction_first_kills: ChecksFactionFirstKills
     checks_artefacts: ChecksArtefacts
     checks_quest_types: ChecksQuestTypes
+    quest_type_roster: QuestTypeRoster
     checks_gear_upgrades: ChecksGearUpgrades
     checks_armour_tiers: ChecksArmourTiers
     checks_weapon_tiers: ChecksWeaponTiers
     checks_knife_tiers: ChecksKnifeTiers
+    checks_detector_tiers: ChecksDetectorTiers
+    checks_nvg_tiers: ChecksNvgTiers
     checks_kill_milestones: ChecksKillMilestones
     checks_side_task_milestones: ChecksSideTaskMilestones
     checks_story_milestones: ChecksStoryMilestones

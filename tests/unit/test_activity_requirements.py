@@ -48,7 +48,10 @@ def test_individual_sources_require_any_documented_region_and_story_requires_its
 
 def test_generic_quotas_count_types_and_respect_exclusions_and_unverified_rosters():
     options = config(
-        mutant_discovery_mode=1, checks_mutant_first_kills=1, mutant_discovery_count=25
+        mutant_discovery_mode=1,
+        checks_mutant_first_kills=1,
+        mutant_discovery_count=25,
+        discovery_exclusions=[],
     )
     first = regional_requirement(ROWS[28140001], options)
     assert first.accessible(lambda region: region == "l01_escape")

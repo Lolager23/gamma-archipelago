@@ -1,5 +1,30 @@
 # Native quest-restricted northern travel
 
+## Call of the North device requirement
+
+Call North and Breakthrough require the `Calibrated Psi Protection` capability,
+in addition to their existing PDA, Living Legend permission and regional route.
+The authoritative catalogue marks these two checks; actual AP access rules and
+the generated PDA projection read the same marker. This prevents placing the
+only required helmet reward behind its own story dependency. Later northern
+story checks retain their existing psi-gated routes.
+
+The inspected task status functor accepts either `good_psy_helmet` or
+`bad_psy_helmet`, but the active More Vodka Trades dialogue override removes
+Sakharov's uncalibrated-purchase branch. Ordinary trader presets exclude that
+device. With AP progression stashes enabled, the supported route is the AP
+calibrated reward and its existing stash-claim event. With that reward category
+disabled, the normal Sakharov acquisition event remains available, including
+custom pilot goals that enable story checks without regional/quest-zone logic.
+
+These are placement and tracker-availability requirements. Observed native task
+completion still records a fact; no new rejection is added to the completion
+callback. Existing completed checks, receipt history, IDs, configuration digests
+and saves are retained. New generations use the corrected graph; existing seed
+archives are not refilled or certified anew by updating an APWorld. An updated
+tracker can show a corrected blocked reason in an older session. No current
+session, game installation or private developer panel is changed by this PR.
+
 Fresh generations default to `quest_zone_logic=1`. The active Dev baseline's
 northern psi script is lethal to Free Stalkers in story mode until both X16's
 Miracle Machine and Radar/X19's Brain Scorcher are disabled. A calibrated helmet

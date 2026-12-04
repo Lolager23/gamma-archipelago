@@ -138,7 +138,7 @@ def test_xml_viewports_and_buttons_are_bounded_and_do_not_overlap():
 
     # The two pages intentionally share a rectangle and are mutually exclusive.
     common = [node for node in root if node.tag != "main" and not node.tag.endswith("_row")]
-    for page in ("checks_page", "progress_page", "hints_page"):
+    for page in ("checks_page", "progress_page", "discovery_page", "hints_page"):
         check(
             [node for node in common if not node.tag.endswith("_page") or node.tag == page],
             float(main.get("width")),

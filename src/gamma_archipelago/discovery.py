@@ -29,6 +29,7 @@ QUOTAS: dict[str, tuple[int, ...]] = {
     for group in GROUPS
 }
 TOKENS = frozenset(token for roster in SOURCES.values() for token in roster)
+DEFAULT_EXCLUSIONS = ("mutant:bibliotekar", "mutant:borya", "mutant:rat")
 MISSABLE_IDS = frozenset(row["id"] for row in _data["locations"] if row.get("missable"))
 
 
@@ -55,9 +56,14 @@ def configured_location_ids(configuration: "SeedConfiguration") -> frozenset[int
         raise ValueError("Extra artefacts require a 40-type base, melter and sufficient ceiling")
     ids = set(
         enabled_location_ids(
-            configuration.checks, configuration.kill_milestones, configuration.side_task_milestones
+            configuration.checks,
+            configuration.kill_milestones,
+            configuration.side_task_milestones,
+            bool(configuration.option("combined_story_checks")),
         )
     )
+    if configuration.option("quest_type_roster"):
+        ids.difference_update(row["id"] for row in _data["locations"] if row.get("retired"))
     excluded = set(configuration.discovery_exclusions)
     for group, category in GROUPS.items():
         roster = SOURCES[group]

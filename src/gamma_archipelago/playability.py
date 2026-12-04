@@ -15,7 +15,7 @@ EARLY_REWARD_CATEGORIES = frozenset({"rewards_starting_gear_unlocks", "rewards_w
 GOODWILL = tuple(
     row["name"]
     for row in _catalog["items"]
-    if row.get("effect") == "reputation" and row["faction"] != "all"
+    if row.get("effect") == "reputation" and row["faction"] not in {"all", "allied"}
 )
 FRIENDLY_FACTIONS = (
     frozenset(_catalog["faction_standing_factions"])
@@ -177,6 +177,8 @@ def early_check(row: Mapping[str, Any], regions: frozenset[str]) -> bool:
         "checks_armour_tiers",
         "checks_weapon_tiers",
         "checks_knife_tiers",
+        "checks_detector_tiers",
+        "checks_nvg_tiers",
         "checks_faction_standing",
         "checks_story_milestones",
         "checks_emissions",

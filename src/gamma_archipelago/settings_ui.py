@@ -4,9 +4,11 @@ from .expansion_settings import EXPANSION_LIMITS
 from .reward_quantities import DEFAULT_COUNTS
 
 CHOICES = {
+    "combined_story_checks": ["Legacy two-check manifest", "One Barkeep-or-Aslan story check"],
     "shared_faction_goodwill": [
         "Legacy faction-specific goodwill",
-        "Twelve all-faction goodwill rewards",
+        "Legacy all-eight-faction goodwill",
+        "Twelve allied-faction goodwill rewards",
     ],
     "varied_filler": ["Legacy basic filler", "Varied enabled supplies and stashes"],
     "randomized_stash_loot": ["Fixed legacy stash contents", "Varied tier/calibre stash contents"],
@@ -100,5 +102,11 @@ def advanced_options() -> list[dict[str, object]]:
         }
         for key, maximum in {"pda_tracker": 1, **EXPANSION_LIMITS}.items()
         if key
-        not in {"ap_start", "artefact_overflow_count", "supply_ammo_calibre", *DEFAULT_COUNTS}
+        not in {
+            "ap_start",
+            "quest_type_roster",
+            "artefact_overflow_count",
+            "supply_ammo_calibre",
+            *DEFAULT_COUNTS,
+        }
     ]
