@@ -5,13 +5,23 @@ four armour tiers (28052701–28052704), six firearm classes (28052711–2805271
 four improved knife tiers (28052721–28052724), and 1/3/5 installed-upgrade
 milestones for firearms and armour (28052731–28052736).
 
-Armour uses the actual outfit in slot 7 with condition above zero. The catalogue
+Armour uses the actual outfit in slot 7 meeting the configured condition threshold
+(65% by default in class-progression seeds). The catalogue
 maps light, medium/scientific and heavy kinds to tiers 1–3, and explicitly lists
 27 exoskeleton/Nosorog sections as tier 4. Weight, price, disguise and displayed
 damage numbers do not determine a tier. Equipping a higher tier awards the
 reached lower thresholds too; downgrading cannot remove or repeat saved checks.
 The classification is a published project progression scale, not a claim that
 every scientific suit has identical protection to every medium suit.
+
+The Exoskeleton/Nosorog check records a qualifying worn suit immediately, without
+consulting regional access, psi protection, story shutdowns, goodwill, repair tools
+or forecast class requirements. Ordinary equipment-use permissions still control
+what the player can equip. Ownership without wearing the suit and insufficient
+condition do not complete the check. Its independent AP placement/PDA forecast
+requires two reachable northern maps beyond Radar/Red Forest; see
+[regional story balance](regional-story-balance.md). An early actual completion
+remains completed through save/load even while its forecast would be blocked.
 
 Firearms and knives must be the active, usable item, rather than merely present
 in inventory. Firearm milestones are pistol, shotgun, SMG, rifle, sniper and

@@ -101,6 +101,43 @@ def test_armour_tiers_require_worn_usable_gear_and_keep_a_saved_high_water_mark(
     poll(game, engine)
 
 
+@pytest.mark.parametrize("practical,regional", [(1, 0), (0, 1), (1, 1)])
+def test_worn_repaired_exoskeleton_counts_before_placement_requirements(lua, practical, regional):
+    game, engine, _ = equipment_game(
+        lua,
+        checks_armour_tiers=1,
+        rewards_starting_gear_unlocks=1,
+        equipment_class_progression=1,
+        starting_outfit=2,
+        initial_outfit_class=5,
+        equipment_check_condition=65,
+        playability_logic=practical,
+        regional_progression=regional,
+    )
+    lua.execute("ini_sys.section_exist=function() return true end")
+    game.on_game_start()
+    engine.creation.new_game_faction = None
+    poll(game, engine)
+    assert progress(lua, game).configuration is not None
+    item = gear(lua, section="exo_outfit", kind="o_exo", condition=0.649)
+    engine.meta.exo_outfit.repair_type = "outfit_exo"
+    poll(game, engine)  # Owning an outfit is insufficient; it must be worn.
+    assert not progress(lua, game).checks[28052704]
+    engine.outfit = item
+    poll(game, engine)
+    assert not progress(lua, game).checks[28052704]
+    item.health = 0.65
+    poll(game, engine)
+    state = progress(lua, game)
+    assert state.checks[28052704] is True
+    assert not state.unlocks.calibrated_psi
+    saved = saved_state(lua, game)
+    engine.outfit = None
+    game.load_state(saved)
+    poll(game, engine)
+    assert progress(lua, game).checks[28052704] is True
+
+
 def test_all_weapon_classes_and_better_knives_require_the_active_usable_item(lua):
     game, engine, _ = equipment_game(lua, checks_weapon_tiers=1, checks_knife_tiers=1)
     catalogue = lua.globals().gamma_ap_catalog

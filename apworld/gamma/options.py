@@ -11,7 +11,20 @@ from Options import (
     Range,
     StartInventoryPool,
     Toggle,
+    Visibility,
 )
+
+from gamma_archipelago.discovery import DEFAULT_EXCLUSIONS
+
+
+class CombinedStoryChecks(DefaultOnToggle):
+    """One Following the Trail check; Barkeep or Aslan task completion qualifies.
+
+    Disable only to retain the two-location manifest used by older seeds.
+    New Free Stalker worlds use Barkeep's route without requiring Dead City.
+    """
+
+    display_name = "Combine alternative story branches"
 
 
 class RegionalProgression(DefaultOnToggle):
@@ -294,6 +307,12 @@ class ChecksArtefacts(Toggle):
     display_name = "Checks: Artefacts"
 
 
+class QuestTypeRoster(DefaultOnToggle):
+    """Current task roster; zero is reserved for reading pre-retirement sessions."""
+
+    visibility = Visibility.none
+
+
 class ChecksQuestTypes(Toggle):
     """Enable quest types checks."""
 
@@ -322,6 +341,18 @@ class ChecksKnifeTiers(Toggle):
     """Enable knife tiers checks."""
 
     display_name = "Checks: Knife Tiers"
+
+
+class ChecksDetectorTiers(Toggle):
+    """Equip Echo, Bear, Grizzly/Veles and Svarog; higher tiers credit lower tiers."""
+
+    display_name = "Checks: Artefact Detector Tiers"
+
+
+class ChecksNvgTiers(Toggle):
+    """Equip NVG generations 1, 2 and 3; higher generations credit lower ones."""
+
+    display_name = "Checks: Night Vision Tiers"
 
 
 class ChecksKillMilestones(Toggle):
@@ -641,7 +672,7 @@ class ChecksShops(Toggle):
 
 
 class ShopContractRevision(Range):
-    """Internal version: new worlds include Beard; archived seeds keep their manifest."""
+    """Internal version: new worlds include Beard; archives keep their manifest."""
 
     display_name = "Shop contract catalogue revision (internal)"
     range_start = 0
@@ -748,10 +779,13 @@ class ArtefactFillerTail(MutantFillerTail):
 
 
 class DiscoveryExclusions(OptionSet):
-    """Canonical catalogue tokens, such as faction:stalker or artefact:af_atom."""
+    """Excluded canonical types. Borya, Bibliotekar and Rat are excluded by default.
+
+    Custom modpacks may explicitly replace this list; existing seeds retain theirs.
+    """
 
     display_name = "Excluded discovery types"
-    default = frozenset()
+    default = frozenset(DEFAULT_EXCLUSIONS)
 
 
 class OptionalCheckPolicy(Choice):
@@ -809,6 +843,7 @@ class GammaOptions(PerGameCommonOptions):
     playability_logic: PlayabilityLogic
     settlement_reputation_logic: SettlementReputationLogic
     shared_faction_goodwill: SharedFactionGoodwill
+    combined_story_checks: CombinedStoryChecks
     ap_start: ArchipelagoStart
     starting_faction: StartingFaction
     starting_location: StartingLocation
@@ -851,10 +886,13 @@ class GammaOptions(PerGameCommonOptions):
     checks_faction_first_kills: ChecksFactionFirstKills
     checks_artefacts: ChecksArtefacts
     checks_quest_types: ChecksQuestTypes
+    quest_type_roster: QuestTypeRoster
     checks_gear_upgrades: ChecksGearUpgrades
     checks_armour_tiers: ChecksArmourTiers
     checks_weapon_tiers: ChecksWeaponTiers
     checks_knife_tiers: ChecksKnifeTiers
+    checks_detector_tiers: ChecksDetectorTiers
+    checks_nvg_tiers: ChecksNvgTiers
     checks_kill_milestones: ChecksKillMilestones
     checks_side_task_milestones: ChecksSideTaskMilestones
     checks_story_milestones: ChecksStoryMilestones

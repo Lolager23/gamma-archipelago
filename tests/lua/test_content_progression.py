@@ -197,7 +197,7 @@ def test_friendly_trader_goodwill_has_a_permanent_ap_earned_floor(lua):
     assert lua.globals().goodwill == 3000
 
 
-def test_late_equipment_checks_wait_but_the_equipment_itself_is_not_restricted(lua):
+def test_exoskeleton_counts_immediately_while_other_late_equipment_keeps_its_rules(lua):
     from .test_equipment_checks import equipment_game, gear, progress
 
     game, engine, _ = equipment_game(
@@ -210,7 +210,8 @@ def test_late_equipment_checks_wait_but_the_equipment_itself_is_not_restricted(l
     module = lua.globals().gamma_ap_equipment_checks
     assert module.poll(state, state.configuration)
     assert state.checks[28052701] and state.checks[28052702]
-    assert not state.checks[28052703] and not state.checks[28052704] and not state.checks[28052754]
+    assert state.checks[28052704]
+    assert not state.checks[28052703] and not state.checks[28052754]
     assert not lua.globals().gamma_ap_gear_locks.locked(state, engine.outfit)
     state.applied_items = lua.table_from([28051307] * 8)
     assert module.poll(state, state.configuration) and not state.checks[28052754]

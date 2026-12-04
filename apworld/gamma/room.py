@@ -6,13 +6,13 @@ from collections import deque
 from copy import deepcopy
 from typing import TYPE_CHECKING, Any
 
-from NetUtils import NetworkItem
+from NetUtils import Hint, HintStatus, NetworkItem
 
 from gamma_archipelago.notice_causes import CAUSE_TEMPLATES
 from gamma_archipelago.notice_text import clean_label
 from gamma_archipelago.notifications import is_unlock
 from gamma_archipelago.protocol import ProtocolError
-from gamma_archipelago.room_feed import MAX_MESSAGES, RoomMessage, safe_text
+from gamma_archipelago.room_feed import MAX_KNOWN_HINTS, MAX_MESSAGES, RoomMessage, safe_text
 
 from .notices import source_cause
 
@@ -57,7 +57,7 @@ class RoomFeed:
             elif kind in {"Chat", "ServerChat", "CommandResult", "Hint", "Join", "Part", "Goal"}:
                 data = arguments.get("data")
                 if isinstance(data, list):
-                    self.append(context.jsontotextparser(deepcopy(data)))
+                    self.append(context.rawjsontotextparser(deepcopy(data)))
         self.resolve(context)
 
     def resolve(self, context: "GammaContext") -> None:
@@ -91,6 +91,7 @@ class RoomFeed:
                 self.heartbeat,
                 tuple(self.messages),
             )
+            self.publish_hints(context)
         except (OSError, ProtocolError) as error:
             message = str(error)
             if message != self.last_error:
@@ -98,3 +99,58 @@ class RoomFeed:
             self.last_error = message
         else:
             self.last_error = None
+
+    def publish_hints(self, context: "GammaContext") -> None:
+        key = f"_read_hints_{context.team}_{context.slot}"
+        if key not in context.stored_data:
+            return
+        values = context.stored_data[key]
+        if not isinstance(values, list) or len(values) > MAX_KNOWN_HINTS:
+            raise ProtocolError("Invalid known hint list")
+        hints = []
+        for value in values:
+            if isinstance(value, Hint):
+                hint = value
+            elif isinstance(value, dict) and all(field in value for field in Hint._fields):
+                hint = Hint(*(value[field] for field in Hint._fields))
+            else:
+                raise ProtocolError("Invalid known hint record")
+            if (
+                any(
+                    type(n) is not int or n <= 0
+                    for n in (hint.receiving_player, hint.finding_player, hint.location, hint.item)
+                )
+                or type(hint.found) is not bool
+                or type(hint.entrance) is not str
+                or len(hint.entrance) > 2048
+                or type(hint.item_flags) is not int
+                or type(hint.status) not in (int, HintStatus)
+                or hint.status not in HintStatus
+            ):
+                raise ProtocolError("Invalid known hint fields")
+            hints.append(hint._replace(status=HintStatus.HINT_FOUND) if hint.found else hint)
+        messages = tuple(
+            RoomMessage(
+                index, safe_text(context.rawjsontotextparser(hint.as_network_message()["data"]))
+            )
+            for index, hint in enumerate(
+                sorted(
+                    hints,
+                    key=lambda h: (
+                        h.found,
+                        h.finding_player,
+                        h.location,
+                        h.receiving_player,
+                        h.item,
+                    ),
+                ),
+                1,
+            )
+        )
+        context.bridge.write_known_hints(
+            context.session.session_key,
+            context.bridge.configuration_key,
+            self.epoch,
+            self.heartbeat,
+            messages,
+        )

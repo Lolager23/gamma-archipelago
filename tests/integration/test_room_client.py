@@ -1,9 +1,11 @@
 from unittest.mock import Mock
 
-from NetUtils import NetworkItem, NetworkSlot
+import pytest
+from NetUtils import Hint, HintStatus, NetworkItem, NetworkSlot, decode, encode
 from test_client import connected_context, run_async
 
 from gamma_archipelago.catalog import GAME
+from gamma_archipelago.protocol import ProtocolError
 
 
 @run_async
@@ -58,7 +60,7 @@ async def test_room_feed_does_not_duplicate_own_transfers_and_handles_chat_repli
         context.on_package("PrintJSON", packet)
     context.on_package("Print", {"text": 12})
     context.on_package("Print", {"text": "Hint points: 4"})
-    context.jsontotextparser = lambda data: data[0]["text"]
+    context.rawjsontotextparser = lambda data: data[0]["text"]
     context.on_package("PrintJSON", {"type": "Chat", "data": [{"text": "Dave: Hello"}]})
     assert [message.text for message in context.room.messages] == ["Hint points: 4", "Dave: Hello"]
     for _ in range(70):
@@ -96,3 +98,65 @@ async def test_optional_news_failure_does_not_block_checks_and_logs_once(caplog)
     context.bridge.write_room_feed = Mock()
     await context.poll_game_once()
     assert context.room.last_error is None
+
+
+@run_async
+async def test_complete_known_hints_survive_chat_overflow_and_use_plain_text():
+    context = connected_context()
+    context.slot_info.update({1: NetworkSlot("Owen", GAME, 1), 2: NetworkSlot("Mini", GAME, 1)})
+    context.player_names.update({1: "Owen", 2: "Mini"})
+    context.item_names.update_game(GAME, {"Progressive Tools": 28051001})
+    context.location_names.update_game(GAME, {f"Check {i}": 9000 + i for i in range(100)})
+    values = [Hint(1, 2, 9000 + i, 28051001, i % 2 == 0) for i in range(100)]
+    # Exercise the real JSON wire shape (Hint is decoded as a dict).
+    context.stored_data["_read_hints_0_1"] = decode(encode(values))
+    context.stored_data["_read_hints_0_2"] = [Hint(2, 2, 1, 2, False)]
+    context.bridge.write_known_hints = Mock()
+    for i in range(100):
+        context.room.append(f"Chat {i}")
+    await context.poll_game_once()
+    messages = context.bridge.write_known_hints.call_args.args[-1]
+    assert len(messages) == 100 and len(context.room.messages) == 64
+    assert "Check 1" in messages[0].text and "(found)" in messages[-1].text
+    assert all("35m" not in m.text and "\x1b" not in m.text for m in messages)
+    assert "Mini" in messages[0].text and "Owen" in messages[0].text
+    context.on_package("PrintJSON", values[1].as_network_message())
+    assert "35m" not in context.room.messages[-1].text
+    context.stored_data["_read_hints_0_1"] = []
+    await context.poll_game_once()
+    assert context.bridge.write_known_hints.call_args.args[-1] == ()
+    context.stored_data["_read_hints_0_1"] = [values[0]]
+    await context.poll_game_once()
+    assert len(context.bridge.write_known_hints.call_args.args[-1]) == 1
+    assert not context.session.item_ids and not context.session.checked_locations
+
+
+@pytest.mark.parametrize("value", [None, [None], [{}], [0] * 4097])
+@run_async
+async def test_malformed_known_hint_collections_are_refused(value):
+    context = connected_context()
+    context.stored_data["_read_hints_0_1"] = value
+    with pytest.raises(ProtocolError, match="Invalid known hint"):
+        context.room.publish_hints(context)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"item": True},
+        {"location": 0},
+        {"found": 1},
+        {"entrance": None},
+        {"entrance": "x" * 2049},
+        {"item_flags": None},
+        {"status": []},
+        {"status": 999},
+    ],
+)
+@run_async
+async def test_malformed_known_hint_fields_are_refused(changes):
+    context = connected_context()
+    hint = Hint(1, 2, 3, 4, False, status=HintStatus.HINT_PRIORITY)._replace(**changes)
+    context.stored_data["_read_hints_0_1"] = [hint]
+    with pytest.raises(ProtocolError, match="fields"):
+        context.room.publish_hints(context)

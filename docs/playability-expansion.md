@@ -21,10 +21,15 @@ PR #69. No current seed is refilled, deployed or reset. Owen owns native testing
   the legacy playability toggle. Neither progression nor useful rewards can be
   placed there. Faction-standing checks use their own 500/1,000/2,000/3,000 values
   and retain their existing placement rules.
-- Heavy/exoskeleton checks require calibrated psi protection, Red Forest access
+- Heavy checks require calibrated psi protection, Red Forest access
   and a region beyond it, or 2,000 AP-earned goodwill with one baseline-friendly faction as a trader
   access proxy. Class D receives a separate check; published pistol/rifle/etc IDs
   keep their meanings.
+- Exoskeleton placement instead requires calibrated psi protection, Scorcher
+  shutdown and two distinct reachable northern maps beyond Radar/Red Forest.
+  Goodwill cannot replace those maps. A qualifying worn exoskeleton still
+  completes its actual check immediately; these requirements describe the AP/PDA
+  forecast. See [regional story balance](regional-story-balance.md).
 - Equipment permissions use low-grind checks within two map transitions of the
   selected start in activity pools. Sparse maps-only custom worlds retain their
   existing route-safety fallback. They cannot be placed at artefact 15, late rank, upgrades,

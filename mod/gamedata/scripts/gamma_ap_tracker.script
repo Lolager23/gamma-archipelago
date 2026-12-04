@@ -1,6 +1,6 @@
 -- Read-only presentation. Availability means AP requirements, not ALife spawn proof.
 local psi_regions = {l10_radar=true, l10u_bunker=true, l08u_brainlab=true}
-local equipment = {checks_artefacts="detector",
+local equipment = {checks_detector_tiers="detector", checks_nvg_tiers="utilities", checks_artefacts="detector",
     checks_weapon_tiers="firearms", checks_knife_tiers="melee",
     checks_quest_types="pda", checks_side_task_milestones="pda", checks_story_milestones="pda",checks_gear_upgrades="tools"}
 local combat = {checks_mutant_first_kills=true, checks_faction_first_kills=true,
@@ -42,8 +42,24 @@ function reachable(state, psi)
     return result
 end
 
+local function device_crafting_reason(state,row)
+    local tier = row.device_craft_tier or 0
+    if tier == 0 then return end
+    local config = options(state)
+    -- A reliable craft route is an AP placement assumption, never an equip veto.
+    if not gamma_ap_equipment_classes.permitted(state,"tools") then return "Tools permission required for device crafting" end
+    if config.rewards_progressive_tools == 1 and gamma_ap_workshop.tools_level(state) < tier then
+        return "Device crafting requires "..({"Basic","Advanced","Expert"})[tier].." tools"
+    end
+    if config.rewards_recipe_access == 1 and not state.unlocks.recipe_general then return "Recipe Access: General required for device crafting" end
+    if config.rewards_workshop_access == 1 and not state.unlocks.workshop_craft then return "Workshop Access: Crafting required for devices" end
+end
+
 local function blocked(state, row, regions, psi, id)
     local config = options(state)
+    if row.requires_calibrated_psi and psi ~= true then
+        return "Usable calibrated psi protection required"
+    end
     local class_problem=gamma_ap_equipment_classes.check_reason(state,row)
     if class_problem then return class_problem end
     if row.region ~= "Menu" and not regions[row.region] then
@@ -69,10 +85,16 @@ local function blocked(state, row, regions, psi, id)
     end
     if config.rewards_workshop_access == 1 and row.category == "checks_gear_upgrades"
         and not state.unlocks.workshop_upgrade then return "Workshop upgrade permission required" end
+    if row.category == "checks_quest_types" and row.key == "investigation"
+        and config.starting_utilities == 2 and not state.unlocks.gear_utilities then
+        return "Equipment permission required: utilities (RF receiver)"
+    end
     local group = equipment[row.category]
     if group and not gamma_ap_equipment_classes.permitted(state,group) then
         return "Equipment permission required: " .. group
     end
+    local device_problem = device_crafting_reason(state,row)
+    if device_problem then return device_problem end
     local fighting = combat[row.category] or (row.category == "checks_quest_types"
         and (row.key == "hunting" or row.key == "bounty" or row.key == "rescue" or row.key == "defence"
             or row.key == "assault" or row.key == "territory" or row.key == "vehicle"))
@@ -121,6 +143,7 @@ function snapshot(state, total, problem, psi)
     result.problem = problem
     result.delivery = gamma_ap_deliveries.summary(state)
     if not result.bound or not result.enabled then return result end
+    result.discoveries = gamma_ap_discovery.remaining(state)
     local regions = reachable(state, psi)
     for id in pairs(state.enabled_checks) do
         local row = definition(id)
