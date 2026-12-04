@@ -48,6 +48,11 @@ optional stamina restoration. It does not acknowledge items or delay receipt
 application. A user-requested MCM diagnostic can print while the menu is paused.
 
 The [PDA tracker](pda-tracker.md) reads a detached view from the game-state owner.
+Its Discoveries page derives remaining canonical types from saved observations
+and keeps generic server confirmations separate from known type identities.
+The discovery selector owns this read-only projection; the UI owns only cached
+rows and scroll positions. No per-player discovery telemetry or second ledger
+is added.
 Settlement diplomacy uses catalogue-backed solver requirements and a read-only
 AP receipt projection for tracker availability. Physical settlement entry is
 independent of reputation; safe placement assumptions never veto observed entry.

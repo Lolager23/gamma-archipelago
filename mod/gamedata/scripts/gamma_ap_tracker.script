@@ -125,6 +125,7 @@ function snapshot(state, total, problem, psi)
     result.problem = problem
     result.delivery = gamma_ap_deliveries.summary(state)
     if not result.bound or not result.enabled then return result end
+    result.discoveries = gamma_ap_discovery.remaining(state)
     local regions = reachable(state, psi)
     for id in pairs(state.enabled_checks) do
         local row = definition(id)
