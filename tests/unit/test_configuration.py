@@ -16,26 +16,6 @@ from gamma_archipelago.protocol import ProtocolError
 from gamma_archipelago.session import SessionCoordinator
 
 
-def test_nine_shop_archive_keeps_its_published_configuration_digest_and_wire():
-    import hashlib
-
-    from gamma_archipelago.configuration import legacy_defaults
-    from gamma_archipelago.discovery import configured_location_ids
-
-    old_values = legacy_defaults() | {"checks_shop_purchases": 1}
-    old_values.pop("shop_contract_revision")
-    old = build_configuration(old_values)
-    assert old.digest == "84d2da5de99c5418f687c760a7ca75465c6ecf5872c65675d2d4f26cdd989ce1"
-    wire = encode_configuration("a" * 64, old, expanded=True)
-    assert hashlib.sha256(wire.encode()).hexdigest() == (
-        "3080a1faa474d6ae5aaedbff0856b930890cc6fbb1189a1bf78274cdef8cfc70"
-    )
-    assert "shop_contract_revision" not in wire
-    assert len(configured_location_ids(old) & set(range(28052921, 28052933))) == 9
-    explicit = build_configuration(old_values | {"shop_contract_revision": 0})
-    assert explicit == old
-
-
 @pytest.mark.parametrize("revision", [-1, 2, True, None, "1", 1.0])
 def test_shop_catalogue_revision_is_validated_before_fresh_normalization(revision):
     from gamma_archipelago.configuration import build_generation_configuration
@@ -282,3 +262,23 @@ def test_old_psi_reward_configuration_keeps_its_identity_and_fresh_generation_us
     assert 28051205 in configured_item_ids(fresh) and 28051201 not in configured_item_ids(fresh)
     assert psi_reward(fresh)["contents"] == ["bad_psy_helmet"]
     assert "option|psi_helmet_revision|1" in encode_configuration("a" * 64, fresh, expanded=True)
+
+
+def test_nine_shop_archive_keeps_its_published_configuration_digest_and_wire():
+    import hashlib
+
+    from gamma_archipelago.configuration import legacy_defaults
+    from gamma_archipelago.discovery import configured_location_ids
+
+    old_values = legacy_defaults() | {"checks_shop_purchases": 1}
+    old_values.pop("shop_contract_revision")
+    old = build_configuration(old_values)
+    assert old.digest == "84d2da5de99c5418f687c760a7ca75465c6ecf5872c65675d2d4f26cdd989ce1"
+    wire = encode_configuration("a" * 64, old, expanded=True)
+    assert hashlib.sha256(wire.encode()).hexdigest() == (
+        "3080a1faa474d6ae5aaedbff0856b930890cc6fbb1189a1bf78274cdef8cfc70"
+    )
+    assert "shop_contract_revision" not in wire
+    assert len(configured_location_ids(old) & set(range(28052921, 28052933))) == 9
+    explicit = build_configuration(old_values | {"shop_contract_revision": 0})
+    assert explicit == old

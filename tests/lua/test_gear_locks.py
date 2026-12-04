@@ -183,3 +183,18 @@ def test_psi_permission_guards_the_selected_device_and_allows_native_calibration
     state.unlocks.calibrated_psi = True
     assert not module.pickup_locked(state, bad)
     assert not module.pickup_locked(state, good)
+
+
+def test_utilities_reward_supplies_headlamp_once_and_preserves_receipt_on_reload(lua):
+    game, engine = stash_game(
+        lua, items=(28051609,), starting_utilities=2, rewards_starting_gear_unlocks=1
+    )
+    game.on_game_start()
+    engine.creation.new_game_faction = None
+    poll(game, engine)
+    assert progress(lua, game).received_count == 1
+    assert progress(lua, game).unlocks.gear_utilities
+    assert [item.section for item in engine.spawns.values()] == ["device_torch_dummy"]
+    game.load_state(saved_state(lua, game))
+    poll(game, engine)
+    assert engine.spawn_calls == 1

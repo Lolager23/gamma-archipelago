@@ -29,7 +29,13 @@ def _chains() -> dict[str, str]:
     result = {}
     for row in _data["locations"]:
         category = row["category"]
-        if category in {"checks_knife_tiers", "checks_armour_tiers", "checks_rank_milestones"}:
+        if category in {
+            "checks_knife_tiers",
+            "checks_armour_tiers",
+            "checks_rank_milestones",
+            "checks_detector_tiers",
+            "checks_nvg_tiers",
+        }:
             result[row["name"]] = category
         elif category == "checks_gear_upgrades":
             result[row["name"]] = category + row["key"]

@@ -1,3 +1,6 @@
+import json
+from importlib.resources import files
+
 import pytest
 from BaseClasses import CollectionState
 from Fill import distribute_items_restrictive
@@ -5,6 +8,7 @@ from test.general import setup_multiworld
 from worlds.gamma import GammaWorld
 from worlds.gamma.analysis import analyse
 
+from gamma_archipelago.catalog import POST_RED_FOREST_REGIONS
 from gamma_archipelago.equipment_classes import GROUPS
 from gamma_archipelago.presets import presets
 
@@ -63,17 +67,54 @@ def test_path_pripyat_requires_expert_heavy_and_class_d(name):
     assert check.can_reach(state) and multi.can_beat_game(state)
 
 
-def test_northern_checks_cannot_use_goodwill_to_bypass_shutdown_or_red_forest():
+def test_machinegun_keeps_red_forest_gate_while_exoskeleton_accepts_a_northern_detour():
     multi = setup_multiworld(GammaWorld, options=presets()["full_story"])
     world = multi.worlds[1]
     for missing in ({"Zone Key: Agroprom"}, {"Zone Key: Red Forest"}):
         state = maximum(world, missing)
         assert not multi.get_location("Use Firearm Class: Machinegun", 1).can_reach(state)
-        assert not multi.get_location("Reach Armour Tier: Exoskeleton / Nosorog", 1).can_reach(
+        assert multi.get_location("Reach Armour Tier: Exoskeleton / Nosorog", 1).can_reach(
             state
-        )
+        ) is ("Zone Key: Red Forest" in missing)
     state = maximum(world)
     assert multi.get_location("Use Firearm Class: Machinegun", 1).can_reach(state)
+    assert multi.get_location("Reach Armour Tier: Exoskeleton / Nosorog", 1).can_reach(state)
+
+
+@pytest.mark.parametrize("practical,regional", [(1, 0), (0, 1), (1, 1)])
+def test_exoskeleton_access_needs_two_distinct_northern_keys_not_goodwill(practical, regional):
+    multi = setup_multiworld(
+        GammaWorld,
+        options=presets()["full_story"]
+        | {"playability_logic": practical, "regional_progression": regional},
+    )
+    world = multi.worlds[1]
+    catalog = json.loads(files("gamma_archipelago").joinpath("catalog.json").read_text())
+    missing = {
+        row["name"]
+        for row in catalog["items"]
+        if row.get("category") == "rewards_zone_keys"
+        and row["level"] in set(POST_RED_FOREST_REGIONS) - {"l11_pripyat"}
+    } | {"Zone Key: Red Forest"}
+    state = maximum(world, missing)
+    assert state.has("Brain Scorcher Disabled", 1)
+    assert sum(state.can_reach_region(region, 1) for region in POST_RED_FOREST_REGIONS) == 1
+    check = multi.get_location("Reach Armour Tier: Exoskeleton / Nosorog", 1)
+    assert not check.can_reach(state)
+    state.collect(world.create_item("Zone Key: CNPP South"), True)
+    assert sum(state.can_reach_region(region, 1) for region in POST_RED_FOREST_REGIONS) == 2
+    assert not state.can_reach_region("l10_red_forest", 1)
+    assert check.can_reach(state)
+
+
+def test_practical_only_exoskeleton_forecast_has_a_collectable_shutdown_event():
+    multi = setup_multiworld(
+        GammaWorld,
+        options=presets()["full_story"]
+        | {"goal": 0, "regional_progression": 0, "quest_zone_logic": 0},
+    )
+    state = maximum(multi.worlds[1])
+    assert state.has("Brain Scorcher Disabled", 1)
     assert multi.get_location("Reach Armour Tier: Exoskeleton / Nosorog", 1).can_reach(state)
 
 

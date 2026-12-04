@@ -75,6 +75,10 @@ def add_goal_events(
     if (
         world.configuration.option("quest_zone_logic")
         or world.configuration.option("regional_progression")
+        or (
+            world.configuration.option("playability_logic")
+            and "checks_armour_tiers" in world.configuration.checks
+        )
         or world.configuration.goal
         in {
             "brain_scorcher",

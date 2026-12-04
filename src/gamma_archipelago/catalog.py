@@ -76,11 +76,17 @@ def enabled_location_ids(
     checks: frozenset[str],
     kill_milestones: tuple[int, ...] = (10, 25, 50, 100),
     side_task_milestones: tuple[int, ...] = (5, 10, 20, 40),
+    combined_story_checks: bool = False,
 ) -> frozenset[int]:
+    excluded = {
+        identity
+        for group in _data["story_check_groups"]
+        for identity in (group["legacy_ids"] if combined_story_checks else [group["combined_id"]])
+    }
     locations = frozenset(
         row["id"]
         for row in _data["locations"]
-        if row["category"] in checks and "quota_group" not in row
+        if row["category"] in checks and "quota_group" not in row and row["id"] not in excluded
     )
     if "checks_kill_milestones" in checks:
         locations |= frozenset(KILL_MILESTONE_BASE + count for count in kill_milestones)

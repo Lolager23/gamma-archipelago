@@ -38,6 +38,11 @@ function enabled_locations(configuration)
             if configuration.options[category] == 1 and (configuration.options.content_progression == 1
                 or not gamma_ap_catalog.weapon_grade_ids[id]) then enabled[id] = true end
         end
+        for _,group in ipairs(gamma_ap_catalog.story_check_groups) do
+            if configuration.options.combined_story_checks == 1 then
+                for _,id in ipairs(group.legacy_ids) do enabled[id] = nil end
+            else enabled[group.combined_id] = nil end
+        end
         for id,arc in pairs(gamma_ap_catalog.story_arcs) do
             if arc ~= "living_legend" then
                 if configuration.options.content_progression == 1 then enabled[id] = nil end

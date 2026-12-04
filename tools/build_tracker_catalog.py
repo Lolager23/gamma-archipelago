@@ -25,6 +25,8 @@ def tracker_lines(catalogue: dict[str, Any]) -> list[str]:
                 ("weapon_grade", "weapon_grade", ""),
             )
         )
+        if "device_craft_tier" in row:
+            fields += f",device_craft_tier={row['device_craft_tier']}"
         quota = quoted(row.get("quota_group", ""))
         minimum = row.get("minimum", 0)
         psi = ",requires_calibrated_psi=true" if row.get("requires_calibrated_psi") else ""
@@ -80,7 +82,8 @@ def tracker_lines(catalogue: dict[str, Any]) -> list[str]:
         group = groups.get(row["category"])
         if group and "quota_group" not in row:
             token = quoted(group + ":" + row["key"])
-            lines.append(f"    [{row['id']}]={{group={quoted(group)},token={token}}},")
+            name = quoted(row["name"].partition(": ")[2] or row["name"])
+            lines.append(f"    [{row['id']}]={{group={quoted(group)},token={token},name={name}}},")
     lines.extend(["}", "discovery_quotas = {"])
     for group in groups.values():
         values = ",".join(
