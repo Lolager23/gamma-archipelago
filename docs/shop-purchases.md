@@ -68,14 +68,14 @@ use a fresh Dev character for that seed. Existing bound characters are not reset
 or silently attached to another seed. The current Brain Scorcher session stays
 unchanged and does not acquire new locations retrospectively.
 
-The twelve-contract catalogue is a breaking content revision for older seeds
-with `checks_shop_purchases` enabled. The current client refuses an older
-nine-contract location manifest before publishing bridge data; keep that seed's
-matching previous world/client/add-on bundle to finish it. Generate a fresh seed
-and upgrade all three components together to use Beard. Seeds with the option
-disabled retain their existing configuration digest and location manifest.
-There is no save-schema migration or change to the original contracts' payment
-records. This source change does not update an active play session.
+The internal `shop_contract_revision` defaults to one for fresh worlds. An absent
+or zero revision keeps the original nine checks, configuration digest and wire
+records. Beard's three contracts are omitted from those archived manifests and
+cannot spend money there. Cross-revision payment intents and truncated new
+manifests are refused before bridge publication or save copy. The earlier #133
+compatibility correction is included in this merge review before Beard reaches
+main. Existing server placements and earned progress are not rewritten.
+There is no save-schema migration. Use matching bundles for new worlds.
 
 Current playability logic keeps paid contracts available even when fragile checks
 are omitted, and permits progression rewards. The 15,000 RU expedition contracts

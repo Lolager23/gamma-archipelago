@@ -105,6 +105,30 @@ def test_beard_contracts_cannot_be_bought_at_sidorovich_and_survive_save_load(lu
     assert not buy(game, beard_offer)[0] and engine.debits == 1
 
 
+def test_old_shop_seed_keeps_nine_checks_and_cannot_charge_for_a_beard_contract(lua):
+    game, engine = shop_game(lua, shop_contract_revision=0)
+    assert not set(progress(lua, game).enabled_checks.keys()) & set(range(OFFER + 9, OFFER + 12))
+    assert buy(game)[0] and engine.debits == 1
+    before = saved_state(lua, game)
+    before.gamma_archipelago_v1.configuration.options.shop_contract_revision = None
+    game.load_state(before)
+    assert not progress(lua, game).refused_save
+    engine.story, engine.level = "zat_a2_stalker_barmen", "zaton"
+    assert len(game.shop_view().rows) == 0
+    assert not buy(game, OFFER + 9)[0] and engine.debits == 1
+    assert OFFER in progress(lua, game).checks
+
+
+def test_old_shop_save_refuses_a_payment_intent_from_the_new_beard_revision(lua):
+    game, _ = shop_game(lua, shop_contract_revision=0)
+    saved = saved_state(lua, game)
+    saved.gamma_archipelago_v1.shop_payments = lua.table_from(
+        {OFFER + 9: lua.table(price=2500, balance_before=5000)}
+    )
+    game.load_state(saved)
+    assert progress(lua, game).refused_save
+
+
 @pytest.mark.parametrize(
     "change", ["npc", "shop", "id", "key", "hidden", "mode", "dead", "refused", "disabled"]
 )
