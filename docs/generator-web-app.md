@@ -149,7 +149,8 @@ arbitrary uploaded player files. Follow the development guide to host and connec
 
 Open **Playtime calculator** in the sidebar, or **Tune estimate** in the workbench's
 headline time card. The calculator lives at `/playtime`; the old `/#playtime`
-bookmark redirects there. The workbench retains only the headline time/session
+bookmark redirects there, including a fragment change on an already-open workbench.
+The workbench retains only the headline time/session
 summary. Assumption sliders, result ranges, session count, activity breakdown and
 methodology are on the dedicated page.
 

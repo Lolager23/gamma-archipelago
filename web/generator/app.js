@@ -12,6 +12,7 @@ import { syncCategoryPanels } from "./category_cards.js";
 import { parkCategorySettings, mountCategorySettings } from "./category_settings.js";
 import { syncControlVisibility } from "./control_visibility.js";
 import { loadDraft, saveDraft } from "./draft_storage.js";
+import { redirectLegacyCalculator } from "./legacy_navigation.js";
 import { rewardControls, syncRewardControls } from "./reward_controls.js";
 import { milestoneControls, milestoneGroups, profileMilestones } from "./milestone_controls.js";
 import {
@@ -310,5 +311,4 @@ async function start() {
   }
 }
 
-if (window.location.hash === "#playtime") window.location.replace("/playtime");
-else start();
+if (!redirectLegacyCalculator(window)) start();

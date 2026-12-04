@@ -1133,3 +1133,30 @@ test('calculator default timers call browser functions without an invalid object
     assert.equal(cancels,1);assert.equal(doc.getElementById('goal-range').textContent,'10–20 h');
   } finally {globalThis.document=oldDocument;globalThis.window=oldWindow;globalThis.setTimeout=oldSchedule;globalThis.clearTimeout=oldCancel;}
 });
+
+test('workbench redirects a legacy playtime bookmark reached by a same-document hash change',async()=>{
+  const oldWindow=globalThis.window,oldFetch=globalThis.fetch;
+  const listeners={},destinations=[];
+  const page={location:{hash:'#catalogue',replace:path=>destinations.push(path)},
+    addEventListener:(event,callback)=>{listeners[event]=callback;}};
+  globalThis.window=page;globalThis.fetch=()=>new Promise(()=>{});
+  try {
+    await import('../../web/generator/app.js?legacy-hash-navigation');
+    assert.equal(typeof listeners.hashchange,'function');
+    page.location.hash='#playtime';listeners.hashchange();
+    assert.deepEqual(destinations,['/playtime']);
+  } finally {globalThis.window=oldWindow;globalThis.fetch=oldFetch;}
+});
+
+test('legacy calculator navigation redirects initial bookmarks and leaves other anchors alone',async()=>{
+  const {redirectLegacyCalculator}=await import('../../web/generator/legacy_navigation.js');
+  for (const hash of ['#playtime','#catalogue','#playtime-other','']) {
+    const destinations=[],listeners={};
+    const page={location:{hash,replace:path=>destinations.push(path)},
+      addEventListener:(event,callback)=>{listeners[event]=callback;}};
+    assert.equal(redirectLegacyCalculator(page),hash==='#playtime');
+    assert.deepEqual(destinations,hash==='#playtime'?['/playtime']:[]);
+    page.location.hash='#catalogue';listeners.hashchange();
+    assert.equal(destinations.length,hash==='#playtime'?1:0);
+  }
+});

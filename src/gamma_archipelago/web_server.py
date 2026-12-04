@@ -16,6 +16,7 @@ ASSETS = {
     "/playtime": "playtime.html",
     "/playtime.js": "playtime.js",
     "/playtime_ui.js": "playtime_ui.js",
+    "/legacy_navigation.js": "legacy_navigation.js",
     "/explorer.js": "explorer.js",
     "/explorer_data.js": "explorer_data.js",
     "/check_explorer.js": "check_explorer.js",
