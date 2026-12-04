@@ -33,6 +33,16 @@ candidate counts; enabled categories show resolved preview counts. Discovery
 exclusions toggle with an ordinary click, including clearing the only selected
 type by clicking it again. Native keyboard and Ctrl/Shift selection remain available.
 
+Disabled categories keep their toggle and count but hide their configuration.
+Reward sliders, skill/goodwill settings, discovery modes/quotas, exclusions,
+threshold fields and zone-unlock travel appear only for their enabled categories.
+Shared controls remain visible while any of their consumers is enabled. Generic
+discovery quotas/tails also hide in per-type mode; exact reward counts hide in
+weighted mode, while skill levels per reward remain available. Hidden choices
+are preserved and return when re-enabled, including excluded discovery types.
+Independent goal, starting-location and quality-of-life settings remain visible.
+This changes presentation only; configuration validation and AP rules are unchanged.
+
 Ordinary trader purchase checks and the random starting unlock have been retired
 for new generation. AP shop contracts remain a separate supported category.
 Legacy seed identities and published IDs remain readable. The Free Stalker

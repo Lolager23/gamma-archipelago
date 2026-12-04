@@ -16,6 +16,7 @@ ASSETS = {
     "/ui.js": "ui.js",
     "/form_state.js": "form_state.js",
     "/reward_controls.js": "reward_controls.js",
+    "/control_visibility.js": "control_visibility.js",
 }
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript"}
 

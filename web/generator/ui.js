@@ -59,6 +59,7 @@ export function loadoutOptions(metadata, options, change) {
     }),
     ...(classes ? metadata.advanced.filter(({key}) => /^initial_.*_class$/.test(key)).map(({key,label,choices}) => {
       const row = element("label", label, "", metadata.help?.[key]);
+      row.dataset.config = key;
       const select = document.createElement("select");
       select.dataset.option = key;
       choices.forEach((text,index) => select.add(new Option(text,index)));
@@ -98,6 +99,7 @@ export function advancedOptions(metadata, options, change) {
       !["reward_quantities", "varied_filler", "randomized_stash_loot"].includes(key) &&
       !/^initial_.*_class$/.test(key)).map(({ key, label, maximum, choices, choice_values }) => {
       const row = element("label", label, "", metadata.help?.[key]);
+      row.dataset.config = key;
       const input = document.createElement(choices ? "select" : "input");
       input.setAttribute("aria-label", label);
       if (choices) {

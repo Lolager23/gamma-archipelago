@@ -26,6 +26,7 @@ function toggle(key, text, options, change) {
 
 function quantity(definition, options, change) {
   const row = element("div", "", "reward-quantity");
+  row.dataset.rewardQuantity = definition.key;
   const state = rewardQuantityState(definition, options);
   const name = element("label", definition.label);
   name.title = definition.description ?? "";
@@ -73,20 +74,23 @@ function category(definition, metadata, options, change) {
   badge.dataset.count = definition.key;
   badge.title = "Eligible reward types; repeatable copies are configured below.";
   header.append(badge);
+  const configuration = element("div");
+  configuration.dataset.rewardConfiguration = definition.key;
   if (definition.key === "rewards_stat_levels")
-    card.append(element("p", "Combined rewards improve Strength, Endurance, Survival and Scavenging, up to their native caps.", "reward-rule"));
+    configuration.append(element("p", "Combined rewards improve Strength, Endurance, Survival and Scavenging, up to their native caps.", "reward-rule"));
   const requirement = element("p", "Minimum copies follow your checks and starting permissions.", "reward-rule");
   requirement.dataset.requiredCategory = definition.key;
-  card.append(header, requirement);
+  card.append(header, configuration);
+  configuration.append(requirement);
   for (const row of metadata.reward_quantities.filter((row) => row.category === definition.key))
-    card.append(quantity(row, options, change));
+    configuration.append(quantity(row, options, change));
   if (definition.key === "rewards_stat_levels") {
     const warning = element("p", "", "skill-cap-warning");
     warning.id = "skill-cap-warning";
     warning.setAttribute("role", "status");
     warning.setAttribute("aria-live", "polite");
     warning.hidden = true;
-    card.append(warning);
+    configuration.append(warning);
   }
   return card;
 }
@@ -98,6 +102,7 @@ export function rewardControls(metadata, options, change) {
   for (const [key, label, description] of policies) {
     const row = element("div", "", "reward-policy");
     row.title = description;
+    row.dataset.config = key;
     row.append(toggle(key, label, options, change), element("p", description));
     policy.append(row);
   }
@@ -122,6 +127,7 @@ export function rewardControls(metadata, options, change) {
     appendGroup(label, keys.map((key) => metadata.rewards.find((row) => row.key === key)).filter(Boolean));
   appendGroup("Other rewards", metadata.rewards.filter((row) => !known.has(row.key)));
   const extra = element("details", "", "reward-extras");
+  extra.dataset.config = "basic_toolkits";
   extra.append(element("summary", "Extra basic toolkits", "", metadata.help?.["Extra basic toolkits"]));
   extra.append(element("p", "These are physical kits. Workshop and tool-use permissions remain separate.", "reward-rule"));
   for (const row of metadata.reward_quantities.filter((row) => !row.category))
@@ -144,10 +150,14 @@ export function syncRewardControls(metadata, options, result, error = "") {
   root.querySelectorAll("[data-reward-category]").forEach((node) => {
     node.classList.toggle("reward-disabled", options[node.dataset.rewardCategory] !== 1);
   });
+  root.querySelectorAll("[data-reward-configuration]").forEach(node => {
+    node.hidden = options[node.dataset.rewardConfiguration] !== 1;
+  });
   for (const definition of metadata.reward_quantities) {
     const state = rewardQuantityState(definition, options);
     const number = root.querySelector(`[data-reward-number="${definition.key}"]`);
     const slider = root.querySelector(`[data-reward-slider="${definition.key}"]`);
+    root.querySelector(`[data-reward-quantity="${definition.key}"]`).hidden = !state.enabled;
     number.disabled = slider.disabled = !state.enabled;
     if (number !== document.activeElement) number.value = state.value ?? "";
     if (state.valid) {

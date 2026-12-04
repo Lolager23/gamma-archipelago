@@ -1,5 +1,23 @@
 # Verification record
 
+## 4 December 2026 — conditional generator configuration
+
+Category toggles/counts remain available while their dependent configuration is
+hidden when disabled. Re-enabling restores draft quantities and excluded discovery
+types. Shared controls stay visible for their other enabled consumers; exact
+counts hide in weighted mode without hiding levels per skill reward. No AP rule,
+option default, published ID, save schema or active-session state changed.
+
+Affected verification against `origin/codex/beard-shop-stack` passed 63 Python
+web/planner regressions and 24 Node regressions. The changed web-server module
+reached 100% line and branch coverage. Browser acceptance passed for collapsing
+reward cards, restoring entered values, hiding discovery/milestone fields, shared
+control dependencies, switching presets and weighted-mode skill controls. No
+browser console errors were observed. Windows/Linux current-head CI is recorded
+on the PR. GAMMA/native acceptance and real AP server traffic: **not run**, since
+this increment changes the planner presentation and its static asset registration.
+The developer panel, installed games and current session were untouched.
+
 ## 27 November 2026 — suppress message replay on region changes
 
 Room cursors and first-entry/chat counters previously lived only in Lua locals.

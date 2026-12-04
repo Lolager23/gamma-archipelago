@@ -20,6 +20,7 @@ def web(tmp_path):
         "ui.js",
         "form_state.js",
         "reward_controls.js",
+        "control_visibility.js",
     ):
         (tmp_path / filename).write_text("asset")
     generator = SimpleNamespace(generate=lambda document, seed: ("AP_test.zip", b"seed archive"))
@@ -65,6 +66,7 @@ def test_metadata_assets_preview_and_exports(web):
         "/ui.js",
         "/form_state.js",
         "/reward_controls.js",
+        "/control_visibility.js",
     ):
         assert request("GET", path)[2] == b"asset"
     body = {"options": defaults(), "name": "Owen", "seed": "123"}

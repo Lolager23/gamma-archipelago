@@ -19,6 +19,13 @@ Beard contributes three AP contracts in Zaton for fresh shop-enabled seeds. An
 internal catalogue revision preserves existing nine-contract manifests. It is
 not an extra user-facing toggle; the AP shop category controls all fresh offers.
 
+Category-specific configuration now hides when its check/reward category is
+disabled. Shared controls retain visibility for any enabled consumer. Generic-only
+discovery controls, exact reward counts and starting class tiers also follow their
+active modes. Hidden values and exclusions are preserved, not removed from the
+draft. The [workbench guide](generator-web-app.md) describes these presentation
+rules; the Python configuration and generation contracts are unchanged.
+
 ## All serialized settings
 
 Evidence references identify the owning code or inspected generic dispatcher. Generic dispatch matters: tier names, discovery modes/counts, supply percentages and repeatable quantities do not necessarily have a literal reference at every consumer. Descriptions explain activation conditions and practical limits; source presence alone is not an engine acceptance result.
