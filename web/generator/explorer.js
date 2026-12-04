@@ -1,6 +1,5 @@
 import { $, showRoster, explainStaticControls } from "./ui.js";
-import { loadDraft } from "./draft_storage.js";
-import { restoreOptions } from "./form_state.js";
+import { explorerData } from "./explorer_data.js";
 
 export function explorerKind(path) {
   if (path === "/checks") return "checks";
@@ -21,22 +20,11 @@ export async function startExplorer(path, fetchPage = fetch) {
   $("catalogue-heading").textContent = kind === "checks" ? "Enabled checks" : "Eligible rewards";
   document.querySelector(`a[href="/${kind}"]`).setAttribute("aria-current", "page");
   document.querySelector(`a[href="/${kind}"]`).classList.add("nav-active");
-  const response = await fetchPage("/api/metadata");
-  if (!response.ok) throw new Error("Planner could not load its catalogue.");
-  const metadata = await response.json();
+  const {metadata, result, context, draftError} = await explorerData(fetchPage);
   explainStaticControls(metadata);
-  const saved = loadDraft();
-  $("draft-status").textContent = saved.error;
-  $("draft-status").hidden = !saved.error;
-  const options = restoreOptions(metadata.presets.standard, saved.draft?.options ?? {});
-  $("draft-context").textContent = saved.draft ?
-    `Current generator draft · ${saved.draft.name} · ${metadata.goals.find(row => row.value === Number(options.goal))?.label ?? "Custom goal"}` :
-    "Standard preset · Open the seed workbench to configure your world.";
-  const preview = await fetchPage("/api/preview", {method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({options, assumptions: saved.draft?.assumptions ?? {}})});
-  const result = await preview.json();
-  if (!preview.ok) throw new Error(result.error || "Configuration could not be previewed.");
+  $("draft-status").textContent = draftError;
+  $("draft-status").hidden = !draftError;
+  $("draft-context").textContent = context;
   const render = () => showRoster(result, metadata, kind);
   $("search").addEventListener("input", render);
   render();

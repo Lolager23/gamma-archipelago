@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GAMMA · Check logic explorer</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/check_explorer.js"></script>
+  </head>
+  <body>
+    <aside class="rail">
+      <a class="brand" href="/" aria-label="GAMMA workbench home"><span class="brand-mark">A</span><span>GAMMA<span class="brand-sub">ARCHIPELAGO</span></span></a>
+      <div class="rail-rule"></div><div class="rail-label">PLANNING TOOLS</div>
+      <a href="/">Seed workbench</a><a href="/checks" class="nav-active" aria-current="page">Check explorer</a><a href="/rewards">Reward explorer</a><a href="/#playtime">Playtime calculator</a>
+      <div class="rail-bottom"><span class="version">1.0.0rc1</span><p>Local settings preview<br />Archipelago 0.6.8</p><p>In-game acceptance is pending.</p></div>
+    </aside>
+    <main class="explorer-page logic-page">
+      <header><span class="eyebrow">GAMMA ARCHIPELAGO</span><span class="local-badge">LOCAL PLANNER</span></header>
+      <section class="intro"><div><h1>Understand what unlocks a check.</h1><p id="draft-context">Loading generator settings…</p><p><a class="back-to-workbench" href="/">← Edit settings in the seed workbench</a></p></div></section>
+      <p id="connection" role="status">Loading logic explanations…</p>
+      <p id="draft-status" class="validation error" role="status" hidden></p>
+      <details class="logic-guide"><summary>How to read this page: placement logic and in-game completion</summary><p>AP uses equipment, travel, story and goodwill assumptions to avoid locking rewards behind themselves. An action you manage early can still complete a check. Open a card to see both rules. These are your draft’s rules, without live inventory or seed spoilers.</p></details>
+      <div class="logic-totals"><div><strong id="check-total">—</strong><span>Enabled checks</span></div><div><strong id="progression-total">—</strong><span>Progression permitted*</span></div><div><strong id="filler-total">—</strong><span>Filler only</span></div></div>
+      <p class="section-note">*Subject to each check’s item restrictions and AP’s dependency-safe fill. Local goal events are not network reward slots.</p>
+      <section id="catalogue" class="panel catalogue">
+        <div class="section-heading"><div><span class="eyebrow">CHECK LOGIC EXPLORER</span><h2>Find a check. Follow its requirements.</h2></div><span id="roster-count" class="subtle" role="status"></span></div>
+        <div class="logic-filters">
+          <label class="logic-search">Search checks and requirements<input id="search" type="search" placeholder="Try Class D, detector, Brain Scorcher or goodwill…" /></label>
+          <label>Check category<select id="filter-category"><option value="">All categories</option></select></label>
+          <label title="A region referenced by the access assumptions, not proof that this check is available there.">References region<select id="filter-region"><option value="">All regions</option></select></label>
+          <label title="Finds references in access clauses and their travel/story dependencies, including alternative source routes. A match does not mean this unlock is mandatory on every route.">References unlock / event<select id="filter-unlock"><option value="">All unlocks and events</option></select></label>
+          <label>Reward policy<select id="filter-policy"><option value="">All policies</option><option value="progression">Progression permitted</option><option value="filler">Filler only</option></select></label>
+          <button id="reset-filters" class="secondary" type="button">Reset filters</button>
+        </div>
+        <p class="section-note">Filters combine and include alternative routes. Region references show supported opportunities, not encounter probabilities. All cards use the selected draft settings.</p>
+        <div id="check-list" class="logic-checks"></div>
+        <p id="empty-results" hidden>No checks match these filters. Try a broader search or reset the filters.</p>
+        <nav class="logic-pagination" aria-label="Check pages"><button id="previous-page" type="button" disabled>← Previous</button><span id="page-status" role="status"></span><button id="next-page" type="button" disabled>Next →</button></nav>
+      </section>
+    </main>
+  </body>
+</html>

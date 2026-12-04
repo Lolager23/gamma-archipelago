@@ -3,6 +3,8 @@
 See [discovery and milestone settings](generator-discovery-settings.md) for named
 artefact/faction pickers, independent durability thresholds, editable kill/task
 lists, undo and reward-capacity diagnostics.
+See [the check logic explorer](check-logic-explorer.md) for access requirements,
+travel/story dependencies, native completion triggers and reward restrictions.
 
 This web app configures one GAMMA player, displays its exact enabled network
 checks and eligible reward types, exports a player YAML and generates a real seed
