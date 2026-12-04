@@ -11,6 +11,10 @@ from .web_planner import metadata, player_document, preview
 ASSETS = {
     "/": "index.html",
     "/index.html": "index.html",
+    "/checks": "explorer.html",
+    "/rewards": "explorer.html",
+    "/explorer.js": "explorer.js",
+    "/draft_storage.js": "draft_storage.js",
     "/style.css": "style.css",
     "/app.js": "app.js",
     "/ui.js": "ui.js",

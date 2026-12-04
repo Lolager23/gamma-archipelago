@@ -56,6 +56,27 @@ PR; Lua branch coverage is not measured. Native acceptance and full release
 verification are not run. Current Owen/Mini placements/progress and all installed
 files, including the private developer panel and normal game, are unchanged.
 
+## 4 December 2026 — separate check and reward explorer pages
+
+The generator no longer embeds a catalogue. `/checks` and `/rewards` are separate
+read-only pages with sidebar navigation, search, category labels and region/cost
+or reward classification. Per-tab browser session storage retains the generator
+draft during navigation, including hidden values, exclusions, assumptions,
+player name and the full unsigned 64-bit seed string. Explorers recalculate their
+lists through the existing Python preview boundary, without cached results or
+any live AP connection. Direct links without a draft explicitly use Standard.
+Malformed or unavailable storage reports a warning; closing a tab is not a durable
+settings backup. AP configuration, generation and save contracts are unchanged.
+
+Affected verification against `origin/codex/generator-category-controls` passed
+63 Python web/planner tests and 28 Node regressions. The changed web-server module
+retains 100% line and branch coverage. Browser acceptance passed separate routes,
+searches, no embedded generator catalogue, disabled-category projection and a
+round trip preserving an edited quantity, player name and maximum seed value.
+No browser console errors were observed. Windows/Linux current-head CI is recorded
+on the PR. GAMMA acceptance and live AP traffic: **not run** for this UI increment.
+No game deployment, session switch, developer-panel or protected-game change.
+
 ## 4 December 2026 — conditional generator configuration
 
 Category toggles/counts remain available while their dependent configuration is

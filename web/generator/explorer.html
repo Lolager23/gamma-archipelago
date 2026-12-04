@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GAMMA · Explorer</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/explorer.js"></script>
+  </head>
+  <body>
+    <aside class="rail">
+      <a class="brand" href="/" aria-label="GAMMA workbench home"
+        ><span class="brand-mark">A</span
+        ><span>GAMMA<span class="brand-sub">ARCHIPELAGO</span></span></a
+      >
+      <div class="rail-rule"></div>
+      <div class="rail-label">PLANNING TOOLS</div>
+      <a href="/">Seed workbench</a
+      ><a href="/checks">Check explorer</a
+      ><a href="/rewards">Reward explorer</a
+      ><a href="/#playtime">Playtime calculator</a>
+      <div class="rail-bottom">
+        <span class="version">1.0.0rc1</span>
+        <p>Private development candidate<br />Archipelago 0.6.8</p>
+        <p>Expanded in-game acceptance<br />is pending.</p>
+      </div>
+    </aside>
+    <main class="explorer-page">
+      <header><span class="eyebrow">GAMMA ARCHIPELAGO</span><span class="local-badge">LOCAL PLANNER</span></header>
+      <section class="intro"><div>
+        <h1 id="explorer-title" data-help="catalogue">Explore your configuration</h1>
+        <p id="draft-context">Loading generator settings…</p>
+        <p><a class="back-to-workbench" href="/">← Edit settings in the seed workbench</a></p>
+      </div></section>
+      <p id="connection" role="status">Loading catalogue…</p>
+      <p id="draft-status" class="validation error" role="status" hidden></p>
+          <section id="catalogue" class="panel catalogue">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">LIVE CATALOGUE</span>
+                <h2 id="catalogue-heading" data-help="catalogue">Explore your seed</h2>
+              </div>
+              <span id="roster-count" class="subtle"></span>
+            </div>
+            <div class="catalogue-controls">
+              <label data-help="search" class="search-label"
+                ><span id="search-label" class="sr-only">Search catalogue</span
+                ><input
+                  id="search"
+                  type="search"
+                  placeholder="Search names, categories or regions…" /></label
+              >
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-help="name">Name</th>
+                    <th data-help="category">Category</th>
+                    <th id="detail-heading" data-help="detail">Region</th>
+                  </tr>
+                </thead>
+                <tbody id="roster"></tbody>
+              </table>
+            </div>
+            <p class="section-note">
+              Local goal events are excluded. This is an option preview, not a
+              generated spoiler or a claim about encounter availability.
+            </p>
+          </section>
+    </main>
+  </body>
+</html>
