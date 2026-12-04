@@ -27,6 +27,14 @@ def explain_checks(
     return context(c, data)
 
 
+def condition_threshold(c: SeedConfiguration, field: str) -> int:
+    """Match native usable_condition, including archived shared-threshold settings."""
+    if not c.option("equipment_class_progression"):
+        return 0
+    threshold = c.option(field)
+    return c.option("equipment_check_condition") if threshold == 101 else threshold
+
+
 def weapon_detection(c: SeedConfiguration, row: dict[str, Any]) -> str:
     native_route = bool(
         (c.option("playability_logic") and row.get("weapon_grade") == "D")
@@ -34,7 +42,7 @@ def weapon_detection(c: SeedConfiguration, row: dict[str, Any]) -> str:
     )
     result = (
         "Hold a permitted qualifying weapon as the active item, with average part condition "
-        f"at least {c.option('weapon_check_condition')}%. "
+        f"at least {condition_threshold(c, 'weapon_check_condition')}%. "
         "Engine gun condition is not the part average. Repair tools are AP placement-only: "
         "a qualifying owned firearm can count without repairing it."
     )
@@ -49,7 +57,7 @@ def weapon_detection(c: SeedConfiguration, row: dict[str, Any]) -> str:
 def armour_detection(c: SeedConfiguration, row: dict[str, Any]) -> str:
     result = (
         "Wear a permitted qualifying outfit OR helmet at least "
-        f"{c.option('armour_check_condition')}% condition. "
+        f"{condition_threshold(c, 'armour_check_condition')}% condition. "
     )
     if exoskeleton(row):
         return (
@@ -70,6 +78,12 @@ def detection(c: SeedConfiguration, row: dict[str, Any]) -> str:
         return weapon_detection(c, row)
     if category == "checks_armour_tiers":
         return armour_detection(c, row)
+    if category == "checks_knife_tiers":
+        return (
+            "Hold a qualifying knife as the active item, with condition at least "
+            f"{condition_threshold(c, 'weapon_check_condition')}%. Broken gear never counts. "
+            "Higher knife tiers also satisfy skipped lower tiers."
+        )
     if row.get("quota_group"):
         return (
             f"Record {row['minimum']} distinct, non-excluded {row['quota_group']} types. "

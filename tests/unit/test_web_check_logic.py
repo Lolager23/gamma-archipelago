@@ -1,4 +1,5 @@
 import copy
+import re
 
 import pytest
 
@@ -22,6 +23,32 @@ def configuration(**changes):
 
 def text(parts):
     return " ".join(part["text"] for part in parts)
+
+
+def test_knife_completion_explains_active_item_and_weapon_condition_threshold():
+    row = next(row for row in DATA["locations"] if row["category"] == "checks_knife_tiers")
+    explanation = detection(
+        configuration(weapon_check_condition=25, armour_check_condition=90), row
+    )
+    assert "active item" in explanation
+    assert "at least 25%" in explanation
+    assert "90%" not in explanation
+    assert "lower" in explanation
+
+
+@pytest.mark.parametrize(
+    "category", ["checks_weapon_tiers", "checks_armour_tiers", "checks_knife_tiers"]
+)
+def test_condition_explanations_follow_native_legacy_fallback(category):
+    row = next(row for row in DATA["locations"] if row["category"] == category)
+    inherited = configuration(
+        weapon_check_condition=101, armour_check_condition=101, equipment_check_condition=80
+    )
+    assert re.search(r"at least 80%", detection(inherited, row))
+    old_contract = configuration(
+        equipment_class_progression=0, weapon_check_condition=25, armour_check_condition=90
+    )
+    assert re.search(r"at least 0%", detection(old_contract, row))
 
 
 @pytest.mark.parametrize("preset", presets())
