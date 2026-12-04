@@ -333,3 +333,8 @@ and opening Discoveries never sends chat, scouting or hint requests. Labels and
 counter templates live in the English string-table resources. Actual native font
 rendering, aspect ratios and mouse/scroll behaviour remain Owen's acceptance.
 No APWorld option, check ID, configuration digest, save or bridge format changes.
+
+Paced seed reports retain one reachable armour tier per step. If an exoskeleton
+route is available while a lower armour check remains blocked on another region,
+the report may take the reachable tier first; it does not invent a new area-key
+requirement. Enemy/task milestones and artefact batches retain their strict order.
