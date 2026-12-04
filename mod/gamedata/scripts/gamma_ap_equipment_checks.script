@@ -84,6 +84,25 @@ local function award_tiers(state, locations, tier)
     end
 end
 
+local function check_devices(state, options)
+    for name,definition in pairs(gamma_ap_catalog.device_tiers) do
+        if options[definition.category] == 1 then
+            local object = db.actor:item_in_slot(definition.slot)
+            if object and not gamma_ap_gear_locks.locked(state,object) then
+                -- Device condition is power-related; the firearm repair threshold
+                -- does not describe detector/NVG generation or battery charge.
+                local condition = object:condition()
+                if type(condition) == "number" and condition > 0 and condition <= 1 then
+                    local section = object:section()
+                    local tier = definition.sections[section]
+                        or definition.values[ini_sys:r_string_ex(section,definition.field)]
+                    award_tiers(state,gamma_ap_catalog.device_locations[name],tier)
+                end
+            end
+        end
+    end
+end
+
 local function check_worn_armour(state, object, group)
     if not object or gamma_ap_gear_locks.locked(state,object)
         or not gamma_ap_equipment_classes.usable_condition(state,object) then return end
@@ -187,6 +206,7 @@ end
 function poll(state, configuration)
     if not state.session_key or not state.expanded or not configuration or not configuration.expanded then return true end
     check_equipped(state, configuration.options)
+    check_devices(state, configuration.options)
     if configuration.options.checks_gear_upgrades == 1 then return check_upgrades(state) end
     return true
 end

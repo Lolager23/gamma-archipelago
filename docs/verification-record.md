@@ -1896,3 +1896,44 @@ Source-only fix on `codex/tracker-right-click`; no installation, game launch,
 seed/session switch, server mutation, receipt/check reset, developer-panel edit or
 normal-game write. Current Owen/Mini progress is unchanged; no new seed or
 migration is required. The other open tracker PRs are not prerequisites.
+
+## Optional detector/NVG tiers and headlamp grant: 29 November 2026
+
+`codex/device-tier-checks` adds independent APWorld/generator detector-tier and
+NVG-tier check options. Four detector tiers cover Echo, Bear, Grizzly/Veles and
+Svarog; NVGs have three generations. Equipped devices credit enabled lower tiers
+and use the existing saved check set. Placement/PDA use the verified GAMMA craft
+route (Basic/Advanced/Expert, General recipes, Crafting workshop and applicable
+gear permissions); physical equip observations still count bought/looted devices
+early. These checks do not use the firearm condition percentage. The Utilities
+baseline changes from handheld flashlight to the player headlamp. See
+[equipment classes](equipment-classes.md) for exact triggers and compatibility.
+
+Read-only effective-source inspection covered Wildkins DAO Svarog's devices,
+Artefacts Reinvention's crafting/Grizzly definitions, native device slots and
+supported section/effect mappings. Existing IDs and definitions are unchanged
+apart from the requested Utilities baseline. Seven additive location IDs are
+28052761-28052764 and 28052771-28052773. Zero-default options retain the exact
+old default configuration digest and omit new wire records when disabled.
+Completed gear receipts are not replayed; new check categories require a fresh
+seed and matching bundle. No new save ledger or receipt/schema migration.
+
+Affected verification used `tools/verify.py --base origin/main --ap-root
+D:/GAMMAAPTools/device-tier-verification-runtime`. Lint, formatting, typing,
+build/catalogue/package/archive regressions, Node checks and 2,674 tests passed;
+one obsolete pool-size expectation needed the seven newly eligible locations.
+After correcting that assertion, the settlement/device subset passed **16 tests**,
+including the final craft-permission isolation and legacy binary-tools cases.
+The original flashlight model reproduces the headlamp regression; the corrected
+receipt/reload path passes without duplication. Additional direct regression
+calls exercised the final tool/recipe/workshop decision cases before publication.
+The separate untraced real AP server pass passed **19 tests**. Changed owned
+Python modules measured **100% lines and branches** (modules with no branches
+have no branch denominator). Equipment-check Lua measured **100% executable
+lines**, tracker **98.74%**; Lua branch coverage is not measured. All selected
+independent coverage gates passed. Full release generation sweeps and native
+engine acceptance are **not run**. Current-head Windows/Linux evidence is checked
+separately on the PR.
+
+No deployment, game launch, active server/session/save change, private developer
+panel edit or protected normal-game write. The Owen/Mini multiworld is retained.

@@ -177,6 +177,8 @@ def early_check(row: Mapping[str, Any], regions: frozenset[str]) -> bool:
         "checks_armour_tiers",
         "checks_weapon_tiers",
         "checks_knife_tiers",
+        "checks_detector_tiers",
+        "checks_nvg_tiers",
         "checks_faction_standing",
         "checks_story_milestones",
         "checks_emissions",

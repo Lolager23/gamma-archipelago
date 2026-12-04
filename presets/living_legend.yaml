@@ -17,6 +17,8 @@ S.T.A.L.K.E.R. GAMMA:
   checks_gear_upgrades: 1
   checks_armour_tiers: 1
   checks_weapon_tiers: 1
+  checks_detector_tiers: 1
+  checks_nvg_tiers: 1
   checks_knife_tiers: 1
   checks_kill_milestones: 1
   checks_side_task_milestones: 1
