@@ -11,6 +11,7 @@ import {
   bindDiscoverySelection,
   explainStaticControls,
 } from "./ui.js";
+import { syncControlVisibility, mergeDiscoveryExclusions } from "./control_visibility.js";
 import { rewardControls, syncRewardControls } from "./reward_controls.js";
 import {
   DraftConfiguration,
@@ -113,6 +114,7 @@ function renderGear() {
   $("no-weapons-label").textContent = classes ? "No starting firearms (knife remains available)" : "No starting weapons (firearms and melee)";
   $("no-weapons-note").textContent = classes ? "Starting firearm choices are temporarily overridden. Knife use remains allowed and a missing starter knife is supplied." : "This temporarily overrides firearms and melee choices. Turning it off restores your choices.";
   syncAdvanced(form.options);
+  syncControlVisibility(form.options);
   syncRewardControls(metadata, form.options, form.result);
   document.querySelectorAll("#gear-options select").forEach((node) => {
     const key = node.dataset.option;
@@ -176,12 +178,10 @@ async function download(path) {
 }
 
 function bindControls() {
-  bindDiscoverySelection($("discovery-exclusions"), values => changeOption("discovery_exclusions", values));
+  const changeExclusions = values => changeOption("discovery_exclusions", mergeDiscoveryExclusions(values, form.options));
+  bindDiscoverySelection($("discovery-exclusions"), changeExclusions);
   $("discovery-exclusions").addEventListener("change", () =>
-    changeOption(
-      "discovery_exclusions",
-      Array.from($("discovery-exclusions").selectedOptions, (node) => node.value),
-    ),
+    changeExclusions(Array.from($("discovery-exclusions").selectedOptions, (node) => node.value)),
   );
   $("preset").addEventListener("change", loadPreset);
   $("goal").addEventListener("change", () =>
