@@ -73,13 +73,26 @@ def test_each_living_legend_route_drops_only_the_inherited_alternate_city_requir
 
 def test_legacy_missing_contract_preserves_old_default_digest_and_full_story_counts():
     values = defaults()
+    # Freeze the published pre-combination defaults, independently of new contracts.
+    values.update(discovery_exclusions=[], shared_faction_goodwill=1)
+    for key in (
+        "quest_type_roster",
+        "shop_contract_revision",
+        "psi_helmet_revision",
+        "combined_skill_rewards",
+    ):
+        if key in values:
+            values[key] = 0
+    if "skill_reward_levels" in values:
+        values["skill_reward_levels"] = 1
     values.pop("combined_story_checks")
     old = build_configuration(values)
     assert old.digest == "e32e7a2619788a512cf42a81add57681c0a9c40788add63ef45a29099ed2c8f6"
     assert "option|combined_story_checks|" not in encode_configuration("a" * 64, old)
     full = presets()["full_story"]
-    assert len(configured_location_ids(build_configuration(full))) == 252
+    fresh_ids = configured_location_ids(build_configuration(full))
+    assert fresh_ids & (OLD | {NEW}) == {NEW}
     assert (
         len(configured_location_ids(build_configuration(full | {"combined_story_checks": 0})))
-        == 253
+        == len(fresh_ids) + 1
     )
