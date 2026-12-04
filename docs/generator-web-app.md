@@ -166,3 +166,5 @@ is upgraded to allied mode, while an existing archive retains its old contract.
 The pending allied-goodwill and helmet-armour changes are integrated in this
 stack. Native acceptance and deployment remain separate. See the
 [feature audit](generator-feature-audit.md) and [guarded repair](goodwill-repair.md).
+
+Beard is included in the AP Shop category: twelve contracts, 100,000 RU total. The internal shop catalogue revision is hidden; old nine-contract seeds remain readable and are not expanded retroactively.

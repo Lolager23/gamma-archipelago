@@ -85,7 +85,7 @@ Anomaly/GAMMA through official instructions. No affiliation with their owners or
 Archipelago is implied. In-world multiplayer and exploratory stretch goals remain
 separate future work.
 
-[Optional AP shop contracts](docs/shop-purchases.md) add nine named checks bought
-with game money at three traders. Enable `checks_shop_purchases` for a new seed.
+[Optional AP shop contracts](docs/shop-purchases.md) add twelve named checks bought
+with game money at Sidorovich, Barman, Sakharov and Beard. Enable `checks_shop_purchases` for a new seed.
 The official Archipelago icon carries its separate CC BY-NC 4.0 attribution in
 the mod package; it does not select a licence for this project's owned code.

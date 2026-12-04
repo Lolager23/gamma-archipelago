@@ -70,6 +70,11 @@ def configured_location_ids(configuration: "SeedConfiguration") -> frozenset[int
         if row.get("shop_revision", 0) > configuration.option("shop_contract_revision")
     )
     excluded = set(configuration.discovery_exclusions)
+    ids.difference_update(
+        row["id"]
+        for row in _data["locations"]
+        if row.get("shop_revision", 0) > configuration.option("shop_contract_revision")
+    )
     for group, category in GROUPS.items():
         roster = SOURCES[group]
         qualifying = set(roster) - excluded

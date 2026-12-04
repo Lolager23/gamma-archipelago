@@ -106,18 +106,6 @@ def test_beard_contracts_require_zaton_key_and_northern_shutdowns():
             assert beard.can_reach(state)
 
 
-def test_old_nine_contract_seed_is_refused_before_bridge_publication():
-    world = setup_multiworld(GammaWorld, options=dict(checks_shop_purchases=1)).worlds[1]
-    data = world.fill_slot_data()
-    data["location_ids"] = sorted(set(data["location_ids"]) - BEARD_SHOPS)
-
-    async def exercise():
-        with pytest.raises(ProtocolError, match="manifest"):
-            connected_context(data)
-
-    asyncio.run(exercise())
-
-
 @pytest.mark.parametrize("explicit_revision", [False, True])
 def test_old_nine_contract_seed_is_accepted_without_adding_beard_checks(explicit_revision):
     world = setup_multiworld(GammaWorld, options=dict(checks_shop_purchases=1)).worlds[1]
@@ -150,3 +138,11 @@ def test_new_seed_rejects_a_truncated_or_cross_revision_shop_manifest():
             connected_context(data)
 
     asyncio.run(exercise())
+
+
+def test_new_generation_includes_beard_even_if_an_old_revision_was_requested():
+    world = setup_multiworld(
+        GammaWorld, options=dict(checks_shop_purchases=1, shop_contract_revision=0)
+    ).worlds[1]
+    assert world.configuration.option("shop_contract_revision") == 1
+    assert set(world.fill_slot_data()["location_ids"]) >= BEARD_SHOPS
