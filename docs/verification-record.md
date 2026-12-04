@@ -1693,6 +1693,99 @@ separate operational work; this PR changes no active server progress. Current-he
 Windows/Linux CI must be checked separately before treating the PR as validated.
 
 
+### Donation completion detection - 27 November 2026
+
+The native faction-change payment templates carry `storyline=true`; the generic
+story exclusion previously discarded their successful completion before Donation
+classification. Allow this one explicit normalized type while preserving known
+story-ID precedence and keeping those payments outside side-task totals. No IDs,
+configuration keys, save schemas, receipt history or AP placement rules change.
+
+The regression failed eleven cases before the fix and passed all nineteen after
+it. Affected verification against `origin/main` passed 1,529 native adapter tests,
+static checks and deterministic packaging. `gamma_ap_tasks.script` measured 100%
+executable-line coverage; Lua branch coverage is not measured. Cases include all
+ten pinned payment templates, target fallback, duplicate completion and reload,
+disabled checks, incomplete/failed/cancelled payments and main-story exclusion.
+Native acceptance is **not run**, reserved for Owen. No game launch, deployment,
+protected normal-game change or private developer-panel modification occurred.
+The requested manual Donation releases were saved separately on the active server
+with previous checks and ordered item history preserved; they are recovery work,
+not engine verification of this patch.
+
+
+
+### Retire Vehicle from new worlds - 27 November 2026
+
+Current generation and generator previews omit Vehicle (28052513), leaving twelve
+quest types. Preserve its catalogue ID/name, functors, server confirmations and
+old save support. The hidden roster value defaults to one in APWorld/new presets;
+old slot data defaults to zero and omits that value from its digest and wire.
+Python selection and generated Lua apply the same retirement filter.
+
+Regressions cover both exact client manifests, rejecting a mismatched roster,
+legacy outbound completion, game save/load confirmations, native functor mapping,
+category counts and independent task-category generation. A read-only check of
+the actual active two-player seed confirms both old configuration digests and
+both exact check manifests are preserved. Updated bundled presets use the current
+roster. Affected verification and current-head Windows/Linux results are recorded
+on the PR; full release sweeps and native acceptance are **not run**. No game
+launch, deployment, session regeneration, developer-panel change or protected
+normal-game write is part of this source change. Requested manual Vehicle
+completions were saved separately with prior checks and item history preserved.
+
+### GAMMA Recovery, Defence and Investigation corrections - 27 November 2026
+
+This increment builds on the Donation detector. Native quest-stash recovery was
+classified as Fetch or absent from the functor roster; New Tasks' Flea Market
+`hold_the_ground` defence functors were absent. Add the explicit status/target
+mappings and permit successful standalone storyline Recovery, without giving
+known trilogy tasks another category or adding story jobs to side-task totals.
+The reproducer failed seven cases before the fix and passed eleven guard cases.
+Regressions retain duplicate, reload, disabled, cancelled and incomplete handling.
+
+The installed Lost Signal task selects Darkscape, Truck Cemetery, Meadow, Zaton,
+Jupiter or Jupiter Outskirts. The native Tasks QoL blacklist filters northern
+destinations before both psi emitters are disabled. Replace the erroneous
+Garbage-only source rule with those supported regions and require the RF
+receiver's Utilities permission alongside PDA access. Preserve `reliable=false`:
+an accessible candidate is not a guaranteed target for an accepted random task,
+so it cannot hold progression or useful rewards. Focused regional/world
+regressions passed seventeen cases; native tracker parity and the affected
+component/coverage gates are recorded on the PR with current-head Windows/Linux
+CI. Full release sweeps and native acceptance are **not run**.
+
+No published IDs, save formats, receipt history or configuration identity change.
+Existing seed placements are not recomputed. Manual Recovery releases for both
+players and Defence for Owen were saved separately, preserving earlier checks
+and ordered rewards. No game launch, deployment, developer-panel modification,
+normal-game write or session reset occurred.
+
+### Helmets as alternative armour-tier checks - 27 November 2026
+
+Armour-tier observations now inspect outfit slot 7 and helmet slot 12. A known,
+permitted helmet can satisfy Light/Medium/Heavy/Exoskeleton without the equivalent
+outfit permission; the outfit route remains supported. Helmet tiers 1–4 align
+with the four checks, while outfit tiers 2–5 account for the extra Novice class.
+The APWorld uses an explicit outfit-or-helmet predicate and the PDA mirrors it,
+including legacy binary permissions. Condition and regional requirements remain;
+separate story and mutant outfit-readiness prerequisites are not broadened.
+
+The active GAMMA helmet repair-kit override and pinned actor scripts confirm the
+repair-type mapping and native helmet slot. The reproducer failed seven cases
+before correction; seven rejection cases already passed. Focused Python/world
+regressions passed 37 cases. Added tests cover each tier and its skipped lower
+checks, the inclusive condition boundary, carried/broken/locked/unknown items,
+legacy permission alternatives, copied save state, AP reachability and tracker
+explanations. Affected verification and exact-head Windows/Linux evidence are
+recorded on the PR. Lua branch coverage is not measured; native acceptance and
+full release verification are **not run**.
+
+No catalogue IDs, manifests, configuration digests, save schema or receipt
+history change. The running session, installed mod, private developer panel and
+normal game are not modified. Future generation uses the new placement rule;
+existing archives are not regenerated or retroactively refilled.
+
 ### Remaining discovery page - 28 November 2026
 
 Add a fourth internal PDA page with independently scrollable Artefact, Faction

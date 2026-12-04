@@ -112,7 +112,7 @@ activity_rules = {
     [28052506]={["any_regions"]={},["all_regions"]={"l07_military"},["reliable"]=false},
     [28052507]={["any_regions"]={},["all_regions"]={"l07_military"},["reliable"]=false},
     [28052508]={["any_regions"]={},["all_regions"]={"l08_yantar","jupiter"},["reliable"]=false},
-    [28052509]={["any_regions"]={},["all_regions"]={"l02_garbage"},["reliable"]=false},
+    [28052509]={["any_regions"]={"k01_darkscape","k02_trucks_cemetery","y04_pole","zaton","jupiter","pripyat"},["all_regions"]={},["reliable"]=false},
     [28052510]={["any_regions"]={},["all_regions"]={"l01_escape"},["reliable"]=true},
     [28052511]={["any_regions"]={},["all_regions"]={"l01_escape"},["reliable"]=false},
     [28052512]={["any_regions"]={},["all_regions"]={"l01_escape"},["reliable"]=true},
@@ -185,6 +185,7 @@ settlement_rules = {
 }
 rank_goodwill_proxy = {["0"]=0,["3999"]=250,["5999"]=500,["9999"]=750,["15999"]=1000,["23999"]=1500,["34999"]=2000,["49999"]=3000}
 northern_equipment_regions = {"jupiter","zaton","l11_pripyat","pripyat","l11_hospital","l12_stancia","l12_stancia_2","l13_generators"}
+retired_locations = {[28052513]=true}
 adaptive_ammunition = {["item_id"]=28051903,["max_types"]=32,["fallback"]={"ammo_9x18_fmj","ammo_9x18_pmm","ammo_9x18_ap"}}
 mutant_diversity = {["starting_region_slots"]=5,["additional_region_slots"]=2,["starting_region_overrides"]={["l01_escape"]=3}}
 filler_reward_items = {[28051920]=true,[28051921]=true,[28051922]=true,[28051923]=true,[28051924]=true,[28051925]=true,[28051926]=true,[28051927]=true,[28051928]=true,[28051929]=true,[28051930]=true,[28051931]=true,[28051932]=true,[28051933]=true,[28051934]=true,[28051935]=true,[28051936]=true}
@@ -258,6 +259,7 @@ item_effects = {
     [28051307] = "reputation",
     [28051308] = "reputation",
     [28051309] = "reputation",
+    [28051310] = "reputation",
     [28051401] = "skill",
     [28051402] = "skill",
     [28051403] = "skill",
@@ -452,6 +454,7 @@ item_categories = {
     [28051307] = "rewards_faction_reputation",
     [28051308] = "rewards_faction_reputation",
     [28051309] = "rewards_faction_reputation",
+    [28051310] = "rewards_faction_reputation",
     [28051401] = "rewards_stat_levels",
     [28051402] = "rewards_stat_levels",
     [28051403] = "rewards_stat_levels",
@@ -817,8 +820,10 @@ reputation_rewards = {
     [28051307] = {faction="army", bonus=250, cap=3000},
     [28051308] = {faction="bandit", bonus=250, cap=3000},
     [28051309] = {faction="all", bonus=250, cap=3000},
+    [28051310] = {faction="allied", bonus=250, cap=3000},
 }
 shared_goodwill_id = 28051309
+allied_goodwill_id = 28051310
 goodwill_factions = {
 "stalker",
 "csky",
@@ -1471,7 +1476,7 @@ task_functors = {
     ["actor_has_fetch_item"] = "fetch",
     ["general_fetch_task"] = "fetch",
     ["multifetch_status_functor"] = "fetch",
-    ["drx_sl_quest_item_task_status"] = "fetch",
+    ["drx_sl_quest_item_task_status"] = "recovery",
     ["delivery_task"] = "delivery",
     ["general_delivery"] = "delivery",
     ["drx_sl_retrieve_item_task_status"] = "recovery",
@@ -1502,6 +1507,11 @@ task_functors = {
     ["smart_control_task_status_functor"] = "territory",
     ["veh_destroy_sf"] = "vehicle",
     ["veh_destroy_tf"] = "vehicle",
+    ["drx_sl_quest_item_task_target"] = "recovery",
+    ["nta_stash_task_status_functor"] = "recovery",
+    ["nta_stash_task_target_functor"] = "recovery",
+    ["hold_the_ground_task_status_functor"] = "defence",
+    ["hold_the_ground_task_target_functor"] = "defence",
 }
 quest_type_locations = {
     ["fetch"] = 28052501,
@@ -2352,6 +2362,7 @@ config_limits = {
     ["playability_logic"] = 1,
     ["progressive_sphere_pacing"] = 1,
     ["progressive_tool_receipts"] = 1,
+    ["quest_type_roster"] = 1,
     ["quest_zone_logic"] = 1,
     ["random_starting_unlock"] = 1,
     ["randomized_stash_loot"] = 1,
@@ -2379,7 +2390,7 @@ config_limits = {
     ["rewards_zone_keys"] = 1,
     ["scouting_mode"] = 2,
     ["settlement_reputation_logic"] = 1,
-    ["shared_faction_goodwill"] = 1,
+    ["shared_faction_goodwill"] = 2,
     ["starting_ammo"] = 100,
     ["starting_backpack"] = 2,
     ["starting_detector"] = 2,
@@ -2962,6 +2973,7 @@ tracker_item_names = {
     [28051307]="Faction Goodwill: army",
     [28051308]="Faction Goodwill: bandit",
     [28051309]="Faction Goodwill: All Factions",
+    [28051310]="Faction Goodwill: Allied Factions",
     [28051401]="Skill Level: Strength",
     [28051402]="Skill Level: Endurance",
     [28051403]="Skill Level: Survival",
@@ -3494,6 +3506,7 @@ config_defaults = {
     ["playability_logic"]=0,
     ["progressive_sphere_pacing"]=0,
     ["progressive_tool_receipts"]=0,
+    ["quest_type_roster"]=0,
     ["quest_zone_logic"]=0,
     ["random_starting_unlock"]=0,
     ["randomized_stash_loot"]=0,
