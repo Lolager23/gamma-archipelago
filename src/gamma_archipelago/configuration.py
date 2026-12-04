@@ -175,6 +175,7 @@ def defaults() -> dict[str, object]:
     values.update(dict.fromkeys(QUANTITY_OPTIONS, 100))
     values.update(
         checks_maps=1,
+        quest_type_roster=1,
         pda_tracker=1,
         kill_milestones=[10, 25, 50, 100],
         side_task_milestones=[5, 10, 20, 40],
@@ -183,7 +184,7 @@ def defaults() -> dict[str, object]:
         faction_discovery_mode=1,
         artefact_discovery_mode=1,
         settlement_reputation_logic=1,
-        shared_faction_goodwill=1,
+        shared_faction_goodwill=2,
         playability_logic=1,
         content_progression=1,
         tool_use_permissions=1,
@@ -405,6 +406,7 @@ def encode_configuration(
         elif (
             name
             in {
+                "quest_type_roster",
                 "checks_shop_purchases",
                 "quest_zone_logic",
                 "regional_progression",
