@@ -18,17 +18,10 @@ ADVANCED = {
         "seeds; completing either native route credits those legacy entries."
     ),
     "shared_faction_goodwill": (
-<<<<<<< HEAD
         "Choose separate named-faction rewards or shared allied rewards. "
         "Each allied reward gives +250 to Free Stalkers, Clear Sky, Duty, "
         "Freedom and Ecologists. Mercenaries, Military and Bandits retain "
         "their own rewards. Existing all-eight sessions remain readable."
-=======
-        "Choose named faction rewards or twelve allied rewards. Each allied "
-        "reward grants +250 to Free Stalkers, Clear Sky, Duty, Freedom and "
-        "Ecologists; Mercenaries, Military and Bandits keep dedicated rewards. "
-        "Archived all-eight contracts retain their original meaning."
->>>>>>> codex/merge-review-pr-130
     ),
     "varied_filler": (
         "Fill spare reward slots with enabled ammunition, supplies and stash "
@@ -308,15 +301,9 @@ CHECKS = {
         "determines Basic, Advanced or Expert toolkit requirements."
     ),
     "checks_armour_tiers": (
-<<<<<<< HEAD
         "Award checks for qualifying worn outfits or helmets. Either route "
         "can complete the matching tier at the configured condition "
         "threshold; a higher tier also credits eligible lower tiers."
-=======
-        "Award armour-tier checks from a qualifying worn outfit or helmet "
-        "at the configured repaired-condition threshold. The matching equipment "
-        "permission is required; higher tiers credit eligible lower checks."
->>>>>>> codex/merge-review-pr-130
     ),
     "checks_weapon_tiers": (
         "Award supported firearm class and role checks when the equipped "
