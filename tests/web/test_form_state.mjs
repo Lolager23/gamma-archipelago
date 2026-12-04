@@ -8,6 +8,7 @@ import { explorerKind, startExplorer } from "../../web/generator/explorer.js";
 import { checkFacets, checkPage, matchingChecks, checkReferences, checkSummary, unlockLabel } from "../../web/generator/check_model.js";
 import { checkCard } from "../../web/generator/check_cards.js";
 import { startCheckExplorer } from "../../web/generator/check_explorer.js";
+import { startPlaytime } from "../../web/generator/playtime.js";
 import { advancedOptions, syncAdvanced, showSummary, showStepReport, loadoutOptions, bindDiscoverySelection, explainStaticControls } from "../../web/generator/ui.js";
 import { configurationOwner, configurationVisible, discoveryEnabled, mergeDiscoveryExclusions, syncControlVisibility } from "../../web/generator/control_visibility.js";
 import { rewardControls, syncRewardControls } from "../../web/generator/reward_controls.js";
@@ -1018,4 +1019,117 @@ test("category setting placement is singular and discovery pickers preserve othe
     assert.equal(persistent.parentElement.id,"settings-checks_kill_milestones");
     assert.equal(input.value,"5, 15");input.listeners.input();assert.equal(calls,1);
   } finally {globalThis.document=previous;globalThis.Option=oldOption;}
+});
+
+function playtimeDocument() {
+  const doc=rewardDocument();
+  const html=readFileSync(new URL('../../web/generator/playtime.html',import.meta.url),'utf8');
+  for (const match of html.matchAll(/\bid="([^"]+)"/g)) {
+    const element=doc.createElement('div');element.id=match[1];doc.root.append(element);
+  }
+  return doc;
+}
+const timeResult=(hours=10)=>({estimates:{goal_hours:[hours,hours*2],completion_hours:[hours*2,hours*4],
+  sessions:[2,4],assumptions:{session_hours:3},method:'Scenario bounds, not measured time.',breakdown_hours:{map_travel:5}},validation_error:''});
+const timeMetadata={presets:{standard:{goal:4,kill_milestones:[10],side_task_milestones:[5],discovery_exclusions:[]}},
+  goals:[{value:4,label:'Living Legend'}],help:{},assumptions:{session_hours:{default:2,minimum:1,maximum:12,description:'Time per playing session.'}}};
+function previewClock() {
+  let pending;
+  return {schedule:callback=>{pending=callback;return 1;},cancel:()=>{pending=null;},
+    flush:()=>{const callback=pending;pending=null;return callback();}};
+}
+
+test('playtime calculator has its own route and all planning pages link to it',()=>{
+  const home=readFileSync(new URL('../../web/generator/index.html',import.meta.url),'utf8');
+  assert.doesNotMatch(home,/id="playtime"|id="assumption-options"|id="goal-range"/);
+  for (const file of ['index.html','checks.html','explorer.html','playtime.html']) {
+    const html=readFileSync(new URL(`../../web/generator/${file}`,import.meta.url),'utf8');
+    assert.match(html,/href="\/playtime"/);assert.doesNotMatch(html,/href="\/?#playtime"/);
+  }
+  const page=readFileSync(new URL('../../web/generator/playtime.html',import.meta.url),'utf8');
+  assert.match(page,/id="assumption-options"/);assert.match(page,/id="sessions-summary"/);
+});
+
+test('calculator changes only assumptions, keeps the full draft and updates the separate result panel',async()=>{
+  const oldDocument=globalThis.document,oldWindow=globalThis.window;
+  const doc=playtimeDocument();globalThis.document=doc;
+  const storage=draftStorage();saveDraft(navigationDraft,storage);globalThis.window={sessionStorage:storage};
+  const calls=[],clock=previewClock();
+  try {
+    const change=await startPlaytime(async(url,request)=>{calls.push([url,request]);return {ok:true,json:async()=>url==='/api/metadata'?timeMetadata:timeResult(request&&JSON.parse(request.body).assumptions.session_hours===4?20:10)};},clock);
+    assert.equal(doc.getElementById('goal-range').textContent,'10–20 h');
+    assert.equal(doc.getElementById('sessions-summary').textContent,'2–4');
+    const slider=doc.getElementById('assumption-session_hours');slider.value='4';slider.listeners.input();
+    assert.equal(doc.getElementById('goal-range').textContent,'—');
+    assert.equal(slider.parentElement.children[0].children[1].textContent,'4 h');
+    await clock.flush();
+    assert.equal(doc.getElementById('goal-range').textContent,'20–40 h');
+    assert.equal(doc.getElementById('estimate-method').textContent,timeResult().estimates.method);
+    assert.deepEqual(loadDraft(storage).draft,{version:1,...navigationDraft,assumptions:{session_hours:4}});
+    assert.deepEqual(JSON.parse(calls.at(-1)[1].body).options,navigationDraft.options);
+    assert.deepEqual(calls.map(row=>row[0]),['/api/metadata','/api/preview','/api/preview']);
+    assert.equal(typeof change,'function');
+  } finally {globalThis.document=oldDocument;globalThis.window=oldWindow;}
+});
+
+test('calculator debounces rapid edits and rejects stale results and stale failures',async()=>{
+  const oldDocument=globalThis.document,oldWindow=globalThis.window;
+  const doc=playtimeDocument();globalThis.document=doc;globalThis.window={sessionStorage:draftStorage()};
+  const clock=previewClock(),pending=[];let initialized=false;
+  try {
+    const change=await startPlaytime(async url=>{
+      if (url==='/api/metadata') return {ok:true,json:async()=>timeMetadata};
+      if (!initialized) {initialized=true;return {ok:true,json:async()=>timeResult()};}
+      return new Promise(resolve=>pending.push(resolve));
+    },clock);
+    change('session_hours',4);change('session_hours',5);
+    assert.equal(pending.length,0);
+    const older=clock.flush();assert.equal(pending.length,1);
+    change('session_hours',6);const newer=clock.flush();
+    pending[1]({ok:true,json:async()=>timeResult(30)});await newer;
+    pending[0]({ok:true,json:async()=>timeResult(1)});await older;
+    assert.equal(doc.getElementById('goal-range').textContent,'30–60 h');
+    change('session_hours',7);const failedOld=clock.flush();
+    change('session_hours',8);const successfulNew=clock.flush();
+    pending[3]({ok:true,json:async()=>timeResult(40)});await successfulNew;
+    pending[2]({ok:false,json:async()=>({error:'Old error'})});await failedOld;
+    assert.equal(doc.getElementById('goal-range').textContent,'40–80 h');
+    assert.doesNotMatch(doc.getElementById('connection').textContent,/Old error/);
+    change('session_hours',9);const failedNew=clock.flush();
+    pending[4]({ok:false,json:async()=>({error:'Invalid assumption'})});await failedNew;
+    assert.equal(doc.getElementById('goal-range').textContent,'—');
+    assert.match(doc.getElementById('connection').textContent,/Invalid assumption/);
+    const draft=loadDraft().draft;
+    assert.deepEqual(draft.options,timeMetadata.presets.standard);assert.equal(draft.assumptions.session_hours,9);
+  } finally {globalThis.document=oldDocument;globalThis.window=oldWindow;}
+});
+
+test('calculator keeps capacity diagnostics and reports failed browser storage',async()=>{
+  const oldDocument=globalThis.document,oldWindow=globalThis.window;
+  const doc=playtimeDocument();globalThis.document=doc;
+  const storage={getItem:()=>{throw Object.assign(new Error(),{name:'SecurityError'});},setItem:()=>{throw Object.assign(new Error(),{name:'QuotaExceededError'});}};
+  globalThis.window={sessionStorage:storage};const clock=previewClock();
+  try {
+    const change=await startPlaytime(async url=>({ok:true,json:async()=>url==='/api/metadata'?timeMetadata:{...timeResult(),validation_error:'Over capacity'}}),clock);
+    assert.match(doc.getElementById('draft-context').textContent,/Standard preset/);
+    assert.equal(doc.getElementById('draft-status').hidden,false);
+    assert.match(doc.getElementById('connection').textContent,/Budget warning/);
+    change('session_hours',4);await clock.flush();
+    assert.match(doc.getElementById('draft-status').textContent,/storage is unavailable/);
+    assert.equal(doc.getElementById('goal-range').textContent,'10–20 h');
+  } finally {globalThis.document=oldDocument;globalThis.window=oldWindow;}
+});
+
+test('calculator default timers call browser functions without an invalid object receiver',async()=>{
+  const oldDocument=globalThis.document,oldWindow=globalThis.window;
+  const oldSchedule=globalThis.setTimeout,oldCancel=globalThis.clearTimeout;
+  const doc=playtimeDocument();globalThis.document=doc;globalThis.window={sessionStorage:draftStorage()};
+  let queued,cancels=0;
+  globalThis.setTimeout=function(callback,delay){assert.equal(this,undefined);assert.equal(delay,150);queued=callback;return 1;};
+  globalThis.clearTimeout=function(){assert.equal(this,undefined);cancels++;};
+  try {
+    const change=await startPlaytime(async url=>({ok:true,json:async()=>url==='/api/metadata'?timeMetadata:timeResult()}));
+    change('session_hours',4);await queued();
+    assert.equal(cancels,1);assert.equal(doc.getElementById('goal-range').textContent,'10–20 h');
+  } finally {globalThis.document=oldDocument;globalThis.window=oldWindow;globalThis.setTimeout=oldSchedule;globalThis.clearTimeout=oldCancel;}
 });

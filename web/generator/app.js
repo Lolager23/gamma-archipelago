@@ -2,7 +2,6 @@ import {
   $,
   categoryOptions,
   loadoutOptions,
-  assumptionOptions,
   showSummary,
   advancedOptions,
   syncAdvanced,
@@ -291,11 +290,6 @@ async function start() {
         value.default,
       ]),
     ), ...saved.draft?.assumptions};
-    assumptionOptions(metadata.assumptions, assumptions, (key, value) => {
-      assumptions[key] = value;
-      form.invalidate();
-      schedule();
-    });
     bindControls();
     if (saved.draft) {
       const draft = saved.draft;
@@ -316,4 +310,5 @@ async function start() {
   }
 }
 
-start();
+if (window.location.hash === "#playtime") window.location.replace("/playtime");
+else start();

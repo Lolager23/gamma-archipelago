@@ -93,9 +93,10 @@ count and reduces spare slots. Separate text shows distinct eligible types and
 spare slots; those types describe variety, not the number of copies. Total reward
 slots always equal network checks. Pending or invalid previews clear these figures. Random supply types can repeat or be absent
 from a particular seed. Local progression events are excluded from check counts.
-The sidebar opens separate `/checks` and `/rewards` pages. Each has its own
-searchable table, rather than embedding either explorer in the generator. Search
-filters by name, category or region/classification. Return to the seed workbench
+The sidebar opens separate `/checks`, `/rewards` and `/playtime` pages. Check cards
+explain access and reward restrictions; the reward explorer has its own searchable
+table. The playtime page owns the assumption sliders and detailed estimates.
+Return to the seed workbench
 to edit settings; explorer pages never generate a seed or switch a session.
 
 The browser keeps this tab’s draft in session storage when you navigate: categories,
@@ -145,6 +146,20 @@ generates one GAMMA slot directly; it does not host a multiworld server or accep
 arbitrary uploaded player files. Follow the development guide to host and connect.
 
 ## Estimated playtime
+
+Open **Playtime calculator** in the sidebar, or **Tune estimate** in the workbench's
+headline time card. The calculator lives at `/playtime`; the old `/#playtime`
+bookmark redirects there. The workbench retains only the headline time/session
+summary. Assumption sliders, result ranges, session count, activity breakdown and
+methodology are on the dedicated page.
+
+The calculator reads this tab's generator draft and persists assumption edits
+without replacing its player, precise seed number, preset, options or exclusions.
+Return to the workbench to change checks, rewards or goal. Slider updates retain
+the existing 150 ms debounce; superseded results/errors cannot overwrite a newer
+estimate. Invalid or unavailable estimates clear the old numbers. Over-capacity
+reward drafts retain their diagnostic estimates. Storage errors remain visible.
+This move changes presentation only; the estimation model and AP rules are unchanged.
 
 The calculator provides a goal-route range, a full-check range and a session
 count. It exposes pace, travel, task, artefact, kill-rate, session-length and
