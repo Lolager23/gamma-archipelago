@@ -48,6 +48,11 @@ optional stamina restoration. It does not acknowledge items or delay receipt
 application. A user-requested MCM diagnostic can print while the menu is paused.
 
 The [PDA tracker](pda-tracker.md) reads a detached view from the game-state owner.
+Its Discoveries page derives remaining canonical types from saved observations
+and keeps generic server confirmations separate from known type identities.
+The discovery selector owns this read-only projection; the UI owns only cached
+rows and scroll positions. No per-player discovery telemetry or second ledger
+is added.
 Settlement diplomacy uses catalogue-backed solver requirements and a read-only
 AP receipt projection for tracker availability. Physical settlement entry is
 independent of reputation; safe placement assumptions never veto observed entry.
@@ -55,6 +60,9 @@ The engine registry still owns goodwill; the AP save
 owns applied receipt history. No additional persistent reputation owner exists.
 The optional [shared-goodwill conversion](shared-goodwill.md) keeps its absolute
 backfill targets in that same save owner, without changing server receipt IDs.
+The explicit [goodwill repair](goodwill-repair.md) also stores its bounded absolute
+three-faction plan there; it never rewrites checks or receipt history. New allied
+rewards preserve the dedicated hostile-faction placement and native floor rules.
 The projection groups progression facts by status, unlocked/locked permissions
 and exploration without parsing presentation strings; its legacy flat list is
 retained. The UI's Checks/Progression pages and native list selection own no
