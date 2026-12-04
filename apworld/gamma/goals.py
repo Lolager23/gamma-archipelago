@@ -18,6 +18,7 @@ def add_goal_events(
 ) -> None:
     if (
         world.configuration.goal not in {"pilot_tour", "talk_sidorovich"}
+        or "checks_story_milestones" in world.configuration.checks
         or world.configuration.option("quest_zone_logic")
         or world.configuration.option("regional_progression")
         or (
@@ -59,6 +60,10 @@ def add_goal_events(
     if (
         world.configuration.option("quest_zone_logic")
         or world.configuration.option("regional_progression")
+        or (
+            world.configuration.option("playability_logic")
+            and "checks_armour_tiers" in world.configuration.checks
+        )
         or world.configuration.goal
         in {
             "brain_scorcher",

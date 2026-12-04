@@ -14,6 +14,17 @@ def requirements(configuration: "SeedConfiguration", row: Mapping[str, Any]) -> 
     return dict(row.get("readiness", {})) if configuration.option("regional_progression") else {}
 
 
+def exoskeleton(row: Mapping[str, Any]) -> bool:
+    return row.get("category") == "checks_armour_tiers" and str(row.get("key")) == "4"
+
+
+def exoskeleton_allowed(count: Callable[[str], int], reachable: Callable[[str], bool]) -> bool:
+    return bool(
+        count("Brain Scorcher Disabled")
+        and sum(bool(reachable(region)) for region in POST_RED_FOREST_REGIONS) >= 2
+    )
+
+
 def allowed(
     configuration: "SeedConfiguration",
     row: Mapping[str, Any],
@@ -29,6 +40,8 @@ def allowed(
             return False
     if "rewards_progressive_tools" in configuration.rewards and tools < needed.get("tools", 0):
         return False
+    if exoskeleton(row):
+        return exoskeleton_allowed(count, reachable)
     if row.get("northern_readiness") and not (
         count("Brain Scorcher Disabled")
         and reachable("l10_red_forest")

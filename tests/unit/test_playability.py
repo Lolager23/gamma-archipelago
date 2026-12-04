@@ -91,6 +91,18 @@ def test_heavy_equipment_has_two_independent_access_routes():
     )
 
 
+def test_exoskeleton_practical_logic_requires_two_northern_regions_even_with_goodwill():
+    row = dict(category="checks_armour_tiers", key="4")
+    values = config(rewards_faction_reputation=1, regional_progression=0)
+    count = Counter({"Faction Goodwill: stalker": 12})
+    assert not allowed(values, row, count.__getitem__, lambda _: True)
+    count["Calibrated Psi Protection"] = 1
+    assert not allowed(values, row, count.__getitem__, lambda _: True)
+    count["Brain Scorcher Disabled"] = 1
+    assert not allowed(values, row, count.__getitem__, {"l10_red_forest", "jupiter"}.__contains__)
+    assert allowed(values, row, count.__getitem__, {"jupiter", "zaton"}.__contains__)
+
+
 @pytest.mark.parametrize(
     "row,expected",
     [

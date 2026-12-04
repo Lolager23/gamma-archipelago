@@ -33,16 +33,31 @@ def test_goodwill_proxy_and_northern_alternative_use_ap_history(lua):
     assert reason(lua, state, "checks_faction_standing", minimum=1000) is None
     assert "Heavy equipment" in reason(lua, state, "checks_armour_tiers", key="3")
     module = lua.globals().gamma_ap_playability
-    row = lua.table_from(dict(category="checks_armour_tiers", key="4"))
+    row = lua.table_from(dict(category="checks_armour_tiers", key="3"))
     assert (
         module.reason(state, row, lua.table_from(dict(l10_red_forest=True, jupiter=True)), True)
         is None
     )
     assert "Heavy equipment" in module.reason(state, row, lua.table_from(dict(jupiter=True)), True)
     state.applied_items[16] = 28051301
-    assert reason(lua, state, "checks_armour_tiers", key="4") is None
+    assert reason(lua, state, "checks_armour_tiers", key="3") is None
     state.applied_items = lua.table_from([28051301] * 12)
     assert reason(lua, state, "checks_rank_milestones", minimum=49999) is None
+
+
+def test_exoskeleton_forecast_has_no_goodwill_bypass_and_accepts_two_northern_maps(lua):
+    state = state_for(lua, rewards_faction_reputation=1, regional_progression=0)
+    state.applied_items = lua.table_from([28051301] * 12)
+    module = lua.globals().gamma_ap_playability
+    row = lua.table_from(dict(category="checks_armour_tiers", key="4"))
+    two = lua.table(jupiter=True, zaton=True)
+    assert "calibrated psi" in module.reason(state, row, two, False)
+    assert "Brain Scorcher" in module.reason(state, row, two, True)
+    lua.execute("has_alife_info=function() return true end")
+    assert "1 / 2" in module.reason(
+        state, row, lua.table(l10_radar=True, l10_red_forest=True, jupiter=True), True
+    )
+    assert module.reason(state, row, two, True) is None
 
 
 def test_tracker_explains_capability_and_rank_blocks(lua):
