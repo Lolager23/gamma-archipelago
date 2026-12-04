@@ -173,7 +173,7 @@ export function syncRewardControls(metadata, options, result, error = "") {
   const extras = Object.values(plan.guaranteed_useful).reduce((sum, count) => sum + count, 0);
   budget.textContent = `${plan.required_copies} required + ${extras} requested / convenience + ${plan.filler_slots} spare = ${plan.network_checks} checks. ` +
     (options.reward_quantities === 0 ? "Weighted optional mode: exact counts are inactive." :
-      options.varied_filler === 1 ? `${result.filler_choices.length} enabled spare-slot reward types.` : "Spare slots use legacy basic supplies.");
+      options.varied_filler === 1 ? `${result.filler_choices.length} enabled spare-slot reward types.` : "Spare slots use bandages and medkits.");
   const categories = new Map(result.rewards.map((row) => [row.name, row.category]));
   root.querySelectorAll("[data-required-category]").forEach((node) => {
     const key = node.dataset.requiredCategory;

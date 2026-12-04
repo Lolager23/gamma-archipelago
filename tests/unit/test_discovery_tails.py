@@ -3,7 +3,6 @@ import pytest
 from gamma_archipelago.configuration import build_configuration, defaults, encode_configuration
 from gamma_archipelago.discovery import QUOTAS, configured_location_ids, protected_tail_ids
 from gamma_archipelago.pool_budget import budget_pool
-from gamma_archipelago.starting_unlock import preview_budget, unlock_candidates
 from gamma_archipelago.web_planner import preview
 
 
@@ -66,7 +65,7 @@ def test_new_zero_defaults_preserve_legacy_wire_and_random_unlock_requires_a_loc
         build_configuration(values | {"random_starting_unlock": 1})
 
 
-def test_start_candidates_skip_unlocked_or_held_permissions_and_preview_does_not_roll():
+def test_retired_start_preview_keeps_every_locked_permission_in_the_pool_without_a_roll():
     values = defaults() | {
         "equipment_class_progression": 0,
         "starting_pda": 2,
@@ -76,23 +75,14 @@ def test_start_candidates_skip_unlocked_or_held_permissions_and_preview_does_not
         "random_starting_unlock": 1,
     }
     config = build_configuration(values)
-    names = unlock_candidates(config, {})
-    assert names == (
+    assert config.option("random_starting_unlock") == 1
+    result = preview(values, {})
+    report = result["pool_budget"]
+    assert result["configuration"]["random_starting_unlock"] == 0
+    assert report["starting_items"] == {}
+    assert "random_starting_unlock_choices" not in report
+    assert set(report["required_progression"]) == {
         "Equipment Unlock: PDA",
         "Equipment Unlock: Firearms",
         "Equipment Unlock: Detector",
-    )
-    assert unlock_candidates(config, dict.fromkeys(names, 1)) == ()
-    assert unlock_candidates(build_configuration(defaults()), {}) == ()
-    ids = configured_location_ids(config)
-    plan, report = preview_budget(config, ids)
-    assert len(plan.required) == 2 and plan.filler_slots == len(ids) - 2
-    assert set(report["random_starting_unlock_choices"]) == set(names)
-    assert all(
-        sum(row["starting_items"].values()) == 1
-        for row in report["random_starting_unlock_choices"].values()
-    )
-    assert "required_progression" not in report
-    assert preview(values, {})["configuration"]["random_starting_unlock"] == 0
-    normal = build_configuration(defaults())
-    assert preview_budget(normal, configured_location_ids(normal))[1]["starting_items"] == {}
+    }

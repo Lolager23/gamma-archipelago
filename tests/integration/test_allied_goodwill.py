@@ -10,6 +10,16 @@ from gamma_archipelago.goodwill import ALLIED_NAME
 from gamma_archipelago.presets import presets
 
 
+def test_descriptive_option_names_keep_published_yaml_alias_values():
+    from worlds.gamma.options import OpeningPolicy, SharedFactionGoodwill, SupplyAmmoCalibre
+
+    assert OpeningPolicy.from_any("unreserved").value == 0
+    assert OpeningPolicy.from_any("legacy_or_challenge").value == 0
+    assert SharedFactionGoodwill.from_any("all_eight_factions").value == 1
+    assert SharedFactionGoodwill.from_any("legacy_all_factions").value == 1
+    assert SupplyAmmoCalibre.visibility == 0
+
+
 @pytest.mark.parametrize("seed", [17, 118])
 def test_allied_rewards_never_satisfy_hostile_settlement_rules_and_pool_is_beatable(seed):
     multi = setup_multiworld(GammaWorld, options=presets()["living_legend"], seed=seed)

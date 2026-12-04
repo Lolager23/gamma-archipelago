@@ -5,13 +5,14 @@ from .reward_quantities import DEFAULT_COUNTS, GROUPS
 
 ADVANCED = {
     "shared_faction_goodwill": (
-        "Use shared rewards instead of named faction rewards. This source "
-        "version credits all eight supported factions, including Mercenaries, "
-        "Military and Bandits; the friendly-only correction is a separate change."
+        "Choose separate named-faction rewards or shared allied rewards. "
+        "Each allied reward gives +250 to Free Stalkers, Clear Sky, Duty, "
+        "Freedom and Ecologists. Mercenaries, Military and Bandits retain "
+        "their own rewards. Existing all-eight sessions remain readable."
     ),
     "varied_filler": (
         "Fill spare reward slots with enabled ammunition, supplies and stash "
-        "varieties instead of only legacy basic supplies."
+        "varieties instead of only bandages and medkits."
     ),
     "randomized_stash_loot": (
         "Vary an AP stash's quantities and contents within its tier and "
@@ -71,7 +72,7 @@ ADVANCED = {
     ),
     "reward_quantities": (
         "Reserve exact repeatable reward counts after required progression "
-        "is budgeted. Disable for legacy weighted optional rewards, where "
+        "is budgeted. Disable for weighted optional rewards, where "
         "exact counts are inactive."
     ),
     "artefact_extra_ceiling": (
@@ -86,7 +87,8 @@ ADVANCED = {
     ),
     "content_progression": (
         "Enable tiered artefact/tool contracts and separate story arcs. "
-        "Disabling uses compatibility rules for older seed formats."
+        "Disabling combines the story categories and removes the expanded "
+        "artefact/tool tier contract. Existing seed formats stay readable."
     ),
     "infinite_stamina": (
         "Restore player stamina through the game adapter while in a ready "
@@ -132,7 +134,7 @@ ADVANCED = {
     ),
     "opening_policy": (
         "Reserve a feasible opening around the configured starting region "
-        "before general AP fill. The legacy/challenge setting removes this "
+        "before general AP fill. The unreserved setting removes this "
         "extra opening protection."
     ),
     "access_pacing": (
@@ -141,7 +143,8 @@ ADVANCED = {
         "requirements."
     ),
     "combat_logic": (
-        "Select equipment assumptions for legacy combat/opening rules. "
+        "Select weapon-only, firearm-only or firearm-and-protection "
+        "requirements for combat checks and opening reservations. "
         "Regional practical logic adds its own stronger requirements for "
         "larger and rarer combat milestones."
     ),
@@ -274,8 +277,9 @@ CHECKS = {
         "determines Basic, Advanced or Expert toolkit requirements."
     ),
     "checks_armour_tiers": (
-        "Award checks for qualifying repaired armour tiers, with the "
-        "current outfit adapter and configured condition threshold."
+        "Award checks for qualifying worn outfits or helmets. Either route "
+        "can complete the matching tier at the configured condition "
+        "threshold; a higher tier also credits eligible lower tiers."
     ),
     "checks_weapon_tiers": (
         "Award supported firearm class and role checks when the equipped "
@@ -383,8 +387,9 @@ REWARDS = {
         "missions."
     ),
     "rewards_faction_reputation": (
-        "Include goodwill rewards under the selected shared-all-factions or "
-        "legacy named-faction contract. Native per-faction caps still apply."
+        "Include shared allied-faction rewards or separate named-faction "
+        "rewards. Hostile factions retain dedicated rewards in allied mode. "
+        "Native per-faction caps still apply."
     ),
     "rewards_stat_levels": (
         "Include configurable skill rewards. Fresh defaults are four "
@@ -397,7 +402,7 @@ REWARDS = {
     ),
     "rewards_starting_gear_unlocks": (
         "Include equipment permissions. Class progression uses cumulative "
-        "tiers; legacy mode uses group permissions. Inventory ownership "
+        "tiers; whole-category mode uses group permissions. Inventory ownership "
         "alone does not grant equip/use access."
     ),
 }

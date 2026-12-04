@@ -21,7 +21,6 @@ S.T.A.L.K.E.R. GAMMA:
   checks_side_task_milestones: 1
   checks_story_milestones: 1
   checks_rank_milestones: 1
-  checks_shops: 0
   checks_shop_purchases: 1
   checks_faction_standing: 1
   rewards_artefacts: 1
@@ -73,7 +72,6 @@ S.T.A.L.K.E.R. GAMMA:
   varied_filler: 1
   basic_toolkits: 0
   artefact_extra_ceiling: 60
-  artefact_overflow_count: 0
   medical_packages: 4
   maintenance_packages: 4
   ammunition_packages: 4
@@ -90,9 +88,7 @@ S.T.A.L.K.E.R. GAMMA:
   playability_logic: 1
   settlement_reputation_logic: 1
   ap_start: 1
-  starting_faction: 0
   starting_location: 0
-  random_starting_unlock: 0
   mutant_filler_tail: 0
   artefact_filler_tail: 0
   opening_policy: 0
@@ -100,7 +96,6 @@ S.T.A.L.K.E.R. GAMMA:
   combat_logic: 0
   grind_profile: 0
   generation_preview: 0
-  supply_ammo_calibre: 0
   permission_supplies: 0
   scouting_mode: 0
   reward_previews: 0

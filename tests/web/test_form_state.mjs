@@ -126,8 +126,12 @@ test("advanced controls have labels, bounded values and preserve editable quota 
     advancedOptions({advanced: [
       {key: "mutant_discovery_mode", label: "Mutant discovery mode", choices: ["Per type", "First N"]},
       {key: "mutant_discovery_count", label: "Mutant discovery count", maximum: 25},
+      {key: "shared_faction_goodwill", label: "Goodwill reward recipients",
+        choices: ["Separate factions", "Allied factions"], choice_values: [0, 2]},
     ], discovery_types: [{token: "mutant:dog"}]}, options, (...edit) => edits.push(edit));
-    const [mode, count] = document.querySelectorAll("[data-advanced]");
+    const [mode, count, goodwill] = document.querySelectorAll("[data-advanced]");
+    assert.deepEqual(goodwill.children.map(row => row.value), [0, 2]);
+    goodwill.value = "2"; goodwill.listeners.change();
     assert.equal(mode.attributes["aria-label"], "Mutant discovery mode");
     assert.equal(count.attributes["aria-label"], "Mutant discovery count");
     assert.equal(count.max, 25);
@@ -140,7 +144,7 @@ test("advanced controls have labels, bounded values and preserve editable quota 
     assert.equal(nodes.get("task-milestones").disabled, false);
     count.value = "12"; count.listeners.change();
     count.value = ""; count.listeners.change();
-    assert.deepEqual(edits, [["mutant_discovery_count", 12], ["mutant_discovery_count", null]]);
+    assert.deepEqual(edits, [["shared_faction_goodwill", 2], ["mutant_discovery_count", 12], ["mutant_discovery_count", null]]);
     assert.equal(nodes.get("discovery-exclusions").children[0].selected, true);
   } finally {
     globalThis.document = oldDocument;

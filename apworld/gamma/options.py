@@ -351,7 +351,8 @@ class ChecksRankMilestones(Toggle):
 class SupplyAmmoCalibre(Choice):
     """Legacy calibre for existing saved plans; new packages use equipped weapons or 9x18."""
 
-    display_name = "Legacy ammunition package calibre"
+    display_name = "Saved-plan ammunition calibre (compatibility only)"
+    visibility = 0
     option_9x18 = 0
     option_9x19 = 1
     option_545 = 2
@@ -391,10 +392,11 @@ class RewardsConvenience(Toggle):
 
 
 class OpeningPolicy(Choice):
-    """Protect local Cordon equipment permissions, or retain legacy/challenge placement."""
+    """Reserve reliable Cordon opening checks, or add no extra opening reservations."""
 
     display_name = "Opening protection"
-    option_legacy_or_challenge = 0
+    option_unreserved = 0
+    alias_legacy_or_challenge = 0
     option_protected = 1
     default = 0
 
@@ -529,6 +531,8 @@ class ArchipelagoStart(Choice):
     option_required = 1
     default = 1
 
+    visibility = 0
+
 
 class StartingFaction(Choice):
     """Supported starting faction. Other factions are unavailable for AP starts."""
@@ -536,6 +540,8 @@ class StartingFaction(Choice):
     display_name = "Starting faction"
     option_free_stalkers = 0
     default = 0
+
+    visibility = 0
 
 
 class StartingLocation(Choice):
@@ -550,14 +556,9 @@ class StartingLocation(Choice):
 
 
 class RandomStartingUnlock(Toggle):
-    """Precollect one seeded random locked PDA, firearm or detector permission.
+    """Read published seed settings; new generation never grants a random starting item."""
 
-    Already precollected permissions are skipped. If all eligible permissions are
-    already granted, nothing is duplicated. Firearms uses the existing baseline
-    weapon permission; this option does not add a progressive weapon system.
-    """
-
-    display_name = "Random starting equipment unlock"
+    display_name = "Retired random starting unlock (compatibility only)"
     visibility = 0  # Retained for old seed data; new generation forces this off.
 
 
@@ -665,7 +666,8 @@ class SharedFactionGoodwill(Choice):
 
     display_name = "Shared allied-faction goodwill"
     option_faction_specific = 0
-    option_legacy_all_factions = 1
+    option_all_eight_factions = 1
+    alias_legacy_all_factions = 1
     option_allied_factions = 2
     alias_true = 1
     alias_false = 0

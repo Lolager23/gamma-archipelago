@@ -54,7 +54,8 @@ def test_story_tiers_have_distinct_endings_and_optional_chains():
     for name in ("living_legend", "full_story"):
         values = presets()[name]
         assert metadata()["presets"][name] == values
-        assert player_document("StoryTier", values)[data["game"]] == values
+        exported = player_document("StoryTier", values)[data["game"]]
+        assert build_configuration(exported).to_values() == values
     values = presets()["living_legend"]
     values["checks_mortal_sin"] = 1
     values["checks_operation_afterglow"] = 1
