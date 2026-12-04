@@ -8,7 +8,8 @@ CHOICES = {
     "combined_skill_rewards": ["Named-skill rewards (legacy)", "All four skills per reward"],
     "shared_faction_goodwill": [
         "Legacy faction-specific goodwill",
-        "Twelve all-faction goodwill rewards",
+        "Legacy all-eight-faction goodwill",
+        "Twelve allied-faction goodwill rewards",
     ],
     "varied_filler": ["Legacy basic filler", "Varied enabled supplies and stashes"],
     "randomized_stash_loot": ["Fixed legacy stash contents", "Varied tier/calibre stash contents"],
