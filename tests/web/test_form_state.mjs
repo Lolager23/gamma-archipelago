@@ -91,6 +91,13 @@ test("old browser drafts inherit the old shared values while explicit independen
   assert.deepEqual(restoreOptions(defaults,{}),defaults);
 });
 
+test("excluding every quest type shows zero enabled checks instead of the full candidate count", () => {
+  const definition={key:"checks_quest_types",count:12};
+  const options={checks_quest_types:1,quest_type_exclusions:Array.from({length:12},(_,i)=>String(i))};
+  assert.equal(categoryCount(definition,{},options,null),0);
+  assert.equal(categoryCount(definition,{},options,{check_counts:{},reward_counts:{}}),0);
+});
+
 test("independent milestone profiles and editable rows add, sort, merge duplicates and remove checks", () => {
   assert.deepEqual(orderedMilestones([50,5,25,5]),[5,25,50]);
   const metadata={grind_profiles:[{value:0,kills:[],tasks:[]},{value:1,kills:[5,15,30],tasks:[1,3,6]}]};

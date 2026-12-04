@@ -85,7 +85,7 @@ export function skillRewardWarning(options) {
 export function categoryCount(definition, metadata, options, result) {
   const key = definition.key;
   if (result && options[key] === 1)
-    return result.check_counts[key] ?? result.reward_counts[key] ?? definition.count;
+    return result.check_counts?.[key] ?? result.reward_counts?.[key] ?? 0;
   const group = {checks_mutant_first_kills:"mutant", checks_faction_first_kills:"faction", checks_artefacts:"artefact"}[key];
   if (group) {
     const excluded = new Set(options.discovery_exclusions ?? []);
