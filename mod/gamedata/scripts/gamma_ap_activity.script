@@ -21,7 +21,8 @@ function available(state, row, regions, id)
         end
         return accessible >= math.min(row.minimum,known), row.minimum <= known
     end
-    local rule = gamma_ap_catalog.activity_rules[id]
+    local combined = state.configuration and state.configuration.options.combined_story_checks == 1
+    local rule = combined and gamma_ap_catalog.combined_activity_rules[id] or gamma_ap_catalog.activity_rules[id]
     if rule then
         for _,where in ipairs(rule.all_regions) do
             if not regions[where] then return false,rule.reliable end

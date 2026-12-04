@@ -15,6 +15,7 @@ function on_mcm_load()
             {id="preview_unlock_travel", type="button", functor={preview_travel}},
             {id="take_unlock_travel", type="button", functor={take_travel}},
             {id="connection_status",type="button",functor={connection_status}},
+            {id="reroll_lost_signal",type="button",functor={reroll_lost_signal}},
             {id="lab_roster", type="desc", text="ui_mcm_gamma_archipelago_lab_roster"},
         },
     }
@@ -31,4 +32,8 @@ end
 
 function connection_status()
     return gamma_ap_game.print_connection_status()
+end
+
+function reroll_lost_signal()
+    return gamma_ap_game.reroll_lost_signal()
 end

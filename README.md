@@ -8,7 +8,7 @@ belongs to Owen after each merge; this is not an accepted or publicly released v
 
 | Feature | Implemented scope |
 |---|---|
-| Checks | 20 selectable categories, including maps, settlements, distinct discoveries, equipment, story, weather and buyable AP contracts; ordinary trader-purchase checks are retired |
+| Checks | 22 selectable categories, including maps, settlements, distinct discoveries, equipment, story, weather and buyable AP contracts; ordinary trader-purchase checks are retired |
 | Rewards | 19 categories, including supplies, stashes, permissions, keys, goodwill and configurable combined skill rewards |
 | Starts | Normal, absent or AP-locked gear; supply percentages and No Starting Weapons |
 | Goals | Calibrated psi protection, Brain Scorcher, Meet Strelok, Living Legend, all five labs, and the development three-region tour |
@@ -18,7 +18,7 @@ belongs to Owen after each merge; this is not an accepted or publicly released v
 See the [implementation/PR index](docs/implementation-status.md),
 [presets](docs/configuration-and-balance.md), and
 [remaining engine acceptance](docs/multiworld-acceptance.md).
-The current Full Story preset has 250 network checks. Local progression events are separate.
+The current Full Story preset has 255 network checks. Local progression events are separate.
 
 ## Seed workbench
 

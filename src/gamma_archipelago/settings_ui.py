@@ -5,7 +5,12 @@ from .generator_help import descriptions
 from .reward_quantities import DEFAULT_COUNTS
 
 CHOICES = {
+<<<<<<< HEAD
     "combined_skill_rewards": ["One named skill per reward", "All four skills per reward"],
+=======
+    "combined_skill_rewards": ["Named-skill rewards (legacy)", "All four skills per reward"],
+    "combined_story_checks": ["Legacy two-check manifest", "One Barkeep-or-Aslan story check"],
+>>>>>>> codex/merge-review-pr-130
     "shared_faction_goodwill": [
         "Separate goodwill rewards for each faction",
         "Twelve allied-faction goodwill rewards",
@@ -115,6 +120,8 @@ def advanced_options() -> list[dict[str, object]]:
         if key
         not in {
             "ap_start",
+            "shop_contract_revision",
+            "quest_type_roster",
             "artefact_overflow_count",
             "supply_ammo_calibre",
             "skill_reward_levels",

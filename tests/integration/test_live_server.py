@@ -137,11 +137,16 @@ def test_real_generation_server_item_delivery_and_reconnect(tmp_path, mixed_game
                 hint_request = request.replace(
                     "request|1|loaded|", "request|2|say|" + b"!hint".hex()
                 )
+                hint_key = f"_read_hints_{client.team}_{client.slot}"
+                client.stored_data.pop(hint_key, None)
+                hint_points = client.hint_points
                 (bridge.directory / "game_requests.txt").write_text(hint_request, encoding="ascii")
                 await client.poll_game_once()
-                await wait_until(
-                    lambda: any("A hint costs" in message.text for message in client.room.messages)
-                )
+                await wait_until(lambda: hint_key in client.stored_data)
+                assert client.stored_data[hint_key] == []
+                await client.poll_game_once()
+                assert (bridge.directory / "known_hints.txt").read_text().endswith("end|0\n")
+                assert client.hint_points == hint_points
                 chat_request = request.replace(
                     "request|1|loaded|", "request|3|say|" + b"Hello everyone from the PDA".hex()
                 )

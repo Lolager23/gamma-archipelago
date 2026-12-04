@@ -44,8 +44,14 @@ def test_story_tiers_have_distinct_endings_and_optional_chains():
     )
     assert living.goal == "living_legend" and full.goal == "operation_afterglow"
     assert "checks_story_milestones" in living.checks & full.checks
+    legacy = {identity for group in data["story_check_groups"] for identity in group["legacy_ids"]}
+    assert legacy.isdisjoint(configured_location_ids(full))
     for arc in ("living_legend", "mortal_sin", "operation_afterglow"):
-        ids = {row["id"] for row in data["locations"] if row.get("story_arc") == arc}
+        ids = {
+            row["id"]
+            for row in data["locations"]
+            if row.get("story_arc") == arc and row["id"] not in legacy
+        }
         assert ids and ids <= configured_location_ids(full)
         if arc == "living_legend":
             assert ids <= configured_location_ids(living)

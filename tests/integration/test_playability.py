@@ -59,7 +59,7 @@ def test_paid_contracts_can_hold_progression_but_expensive_contracts_reject_gear
     shops = {
         loc.address: loc
         for loc in multi.get_locations()
-        if loc.address and 28052921 <= loc.address <= 28052929
+        if loc.address and 28052921 <= loc.address <= 28052932
     }
     assert all(loc.progress_type != LocationProgressType.EXCLUDED for loc in shops.values())
     gear = world.create_item("Equipment Unlock: PDA")
@@ -67,6 +67,10 @@ def test_paid_contracts_can_hold_progression_but_expensive_contracts_reject_gear
     assert shops[28052921].item_rule(gear)
     assert not shops[28052923].item_rule(gear)
     assert shops[28052923].item_rule(key)
+    assert len(shops) == 12
+    assert not shops[28052930].item_rule(gear)
+    assert not shops[28052932].item_rule(gear)
+    assert shops[28052932].item_rule(key)
     for name in (
         "Progressive Firearm Class",
         "Progressive Outfit Class",

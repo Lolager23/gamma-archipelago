@@ -4,11 +4,31 @@ from .configuration import CHECK_OPTIONS, GEAR_OPTIONS, QUANTITY_OPTIONS, REWARD
 from .reward_quantities import DEFAULT_COUNTS, GROUPS
 
 ADVANCED = {
+    "quest_type_roster": (
+        "Internal task roster contract. Fresh worlds omit Vehicle; archived "
+        "configurations without this field keep its original check and identity."
+    ),
+    "shop_contract_revision": (
+        "Internal catalogue revision. Fresh defaults include Beard's three Zaton "
+        "contracts; older configurations retain their nine-contract manifest."
+    ),
+    "combined_story_checks": (
+        "Use one Following the Trail check for Barkeep or Aslan by default. "
+        "The alternate contract retains the two published entries for older "
+        "seeds; completing either native route credits those legacy entries."
+    ),
     "shared_faction_goodwill": (
+<<<<<<< HEAD
         "Choose separate named-faction rewards or shared allied rewards. "
         "Each allied reward gives +250 to Free Stalkers, Clear Sky, Duty, "
         "Freedom and Ecologists. Mercenaries, Military and Bandits retain "
         "their own rewards. Existing all-eight sessions remain readable."
+=======
+        "Choose named faction rewards or twelve allied rewards. Each allied "
+        "reward grants +250 to Free Stalkers, Clear Sky, Duty, Freedom and "
+        "Ecologists; Mercenaries, Military and Bandits keep dedicated rewards. "
+        "Archived all-eight contracts retain their original meaning."
+>>>>>>> codex/merge-review-pr-130
     ),
     "varied_filler": (
         "Fill spare reward slots with enabled ammunition, supplies and stash "
@@ -229,6 +249,17 @@ ADVANCED = {
 }
 
 CHECKS = {
+    "checks_detector_tiers": (
+        "Equip Echo, Bear, Grizzly/Veles and Svarog detector tiers. Higher tiers "
+        "credit lower checks. Placement uses the declared crafting/tool route; "
+        "a permitted detector obtained early from trade or loot still counts."
+    ),
+    "checks_nvg_tiers": (
+        "Equip NVG generations one, two and three. Higher generations credit "
+        "lower checks. Placement uses crafting/tool requirements, while native "
+        "equip observations accept permitted early trade or loot devices. "
+        "Ordinary headlamps do not qualify as NVGs."
+    ),
     "checks_emissions": (
         "Award one check for experiencing an emission in a ready game world; "
         "loading-screen observations are ignored."
@@ -277,9 +308,15 @@ CHECKS = {
         "determines Basic, Advanced or Expert toolkit requirements."
     ),
     "checks_armour_tiers": (
+<<<<<<< HEAD
         "Award checks for qualifying worn outfits or helmets. Either route "
         "can complete the matching tier at the configured condition "
         "threshold; a higher tier also credits eligible lower tiers."
+=======
+        "Award armour-tier checks from a qualifying worn outfit or helmet "
+        "at the configured repaired-condition threshold. The matching equipment "
+        "permission is required; higher tiers credit eligible lower checks."
+>>>>>>> codex/merge-review-pr-130
     ),
     "checks_weapon_tiers": (
         "Award supported firearm class and role checks when the equipped "

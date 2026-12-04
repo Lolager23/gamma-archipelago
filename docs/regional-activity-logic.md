@@ -49,6 +49,38 @@ non-map opening opportunity retains the anti-cycle fallback. A distant story
 check cannot provide the initial slack needed by that pool; this failure is a
 regression case. Full Story uses general fill.
 
+## Alternative Living Legend story branches
+
+Fresh configurations default `combined_story_checks` to 1. The two alternative
+native tasks, `lttz_ll_visit_barkeep` and `lttz_ll_visit_blackjack`, now supply one
+location: **Following the Trail (Barkeep or Aslan)**, ID 28052680. The internal
+Blackjack task actually targets Aslan, the Mercenary barman in Dead City.
+Free Stalkers, Duty and Ecologists normally receive Barkeep's branch; Mercenaries,
+Freedom and Clear Sky receive Aslan's branch. Native faction changes can change
+that route. Either completed native task qualifies for the combined AP location.
+
+For Free Stalker generation, the combined check and subsequent Living Legend
+milestones require the Barkeep route through Rostok. They no longer additionally
+require Dead City merely because the other faction branch visits Aslan. The
+catalogue's `combined_logic` projection removes only that inherited Dead City
+requirement. Equipment, quest-zone gates and other cumulative destinations remain.
+APWorld, generator, analysis and PDA share this projection. This does not claim
+that reaching Aslan alone gives a Free Stalker his alternate native dialogue.
+
+Older slot configurations omit the setting and remain at 0. Their two published
+location IDs, 28052603 and 28052604, names, manifests, configuration digests and
+placements are preserved. With the updated add-on, either native branch completes
+both legacy entries. A previously saved native observation of either entry also
+backfills the other on a validated game update. Server confirmations alone are
+not treated as native observations. Failed or cancelled tasks do not qualify, and
+the adapter never grants story info portions or modifies native quest completion.
+Fresh worlds contain one fewer Living Legend check; the legacy IDs are not reused.
+
+Source evidence is the active Dev overrides in `tm_lostzone_ll.ltx`,
+`dialogs_lostzone_ll.xml` and `dialogs_lostzone.script`. Actual engine acceptance
+remains Owen's responsibility. This source change does not refill existing seeds
+or deploy to either player's installation.
+
 ## Distinct quotas and uncertain sources
 
 A generic Nth discovery requires N distinct supported types with reachable source
