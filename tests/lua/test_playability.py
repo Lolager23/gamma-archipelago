@@ -66,5 +66,5 @@ def test_paid_shop_manifest_is_independent_of_fragile_policy_only_in_new_logic(
     state = state_for(
         lua, checks_shop_purchases=1, optional_check_policy=policy, playability_logic=enabled
     )
-    actual = {id for id in state.enabled_checks if 28052921 <= id <= 28052929}
-    assert len(actual) == (9 if enabled or policy != 1 else 0)
+    actual = {id for id in state.enabled_checks if 28052921 <= id <= 28052932}
+    assert len(actual) == (12 if enabled or policy != 1 else 0)

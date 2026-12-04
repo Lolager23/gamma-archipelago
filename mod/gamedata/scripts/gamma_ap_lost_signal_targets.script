@@ -1,0 +1,58 @@
+-- Read native task parameters; AP permissions only narrow the native map roster.
+function managed(state)
+    if state and state.refused_save then return true end -- Never fall back to native mutation.
+    return state and state.configuration and state.configuration.expanded
+        and state.configuration.options.rewards_zone_keys == 1
+end
+
+function ready(state)
+    return state and state.session_key and state.expanded and not state.refused_save
+        and gamma_ap_readiness.ready(true) -- Explicit dialogue/MCM actions can pause.
+end
+
+function parameters(id)
+    local ini = task_manager.task_ini
+    if ini:r_string_ex(id,"status_functor") ~= "fate_task" then return nil end
+    local text = ini:r_string_ex(id,"on_job_descr") or ""
+    local body = #text <= 4096 and text:match("on_init_fate_task%(([^%)]+)%)")
+    local result = {}
+    if body then
+        for value in body:gmatch("[^:]+") do result[#result+1] = value end
+    end
+    if result[1] ~= id or #result < 4 or #result > 32 then return false end
+    return result
+end
+
+local function candidates(state,parameters)
+    local north = blacklist_helper.GetNorthernMaps()
+    local blocked = blacklist_helper.ShouldBlacklistNorth() and north
+        or north[level.name()] and blacklist_helper.GetSouthernMaps() or {}
+    local shutdowns = gamma_ap_quest_routes.facts()
+    -- Reuse the AP access graph; a remote key alone does not open its approach.
+    -- Native fate blacklists/shutdowns still decide northern emitter safety.
+    local reachable = gamma_ap_tracker.reachable(state,true)
+    local result,seen = {},{}
+    for index=4,#parameters do
+        local where = parameters[index]
+        if not seen[where] and not blocked[where] and reachable[where]
+            and gamma_ap_zone_keys.allowed(state,where)
+            and gamma_ap_quest_routes.allowed(state.configuration,where,shutdowns) then
+            seen[where] = true
+            result[#result+1] = where
+        end
+    end
+    return result
+end
+
+function available(state,parameters)
+    if not ready(state) then return nil,"gamma_ap_lost_signal_not_ready" end
+    local ok,result = pcall(candidates,state,parameters)
+    if not ok then return nil,"gamma_ap_lost_signal_unsupported" end
+    if #result == 0 then return nil,"gamma_ap_lost_signal_no_targets" end
+    return result
+end
+
+function contains(targets,where)
+    for _,candidate in ipairs(targets) do if candidate == where then return true end end
+    return false
+end

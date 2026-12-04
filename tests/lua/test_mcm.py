@@ -51,7 +51,7 @@ def test_menu_discovery_has_no_side_effect_and_localizes_its_controls(lua):
     menu, _, engine = load_menu(lua)
     definition = menu.on_mcm_load()
     assert definition.id == "gamma_archipelago" and definition.sh is True
-    assert len(definition.gr) == 7
+    assert len(definition.gr) == 8
     title, description, button = definition.gr[1], definition.gr[2], definition.gr[3]
     assert title.type == "title" and description.type == "desc"
     assert button.type == "button" and button.id == "spawn_basic_tools"
@@ -76,6 +76,21 @@ def test_connection_status_button_calls_the_game_state_owner(lua):
     button = menu.on_mcm_load().gr[6]
     assert button.id == "connection_status"
     assert button.functor[1]() is True
+
+
+def test_lost_signal_button_is_localized_and_delegates_without_menu_side_effects(lua):
+    menu, _, engine = load_menu(lua)
+    lua.execute("gamma_ap_game={reroll_lost_signal=function() return 'rerolled' end}")
+    button = menu.on_mcm_load().gr[7]
+    assert button.id == "reroll_lost_signal"
+    assert not list(engine.creates.values())
+    assert button.functor[1]() == "rerolled"
+    strings = ElementTree.parse(ROOT / "mod/gamedata/configs/text/eng/st_gamma_archipelago.xml")
+    ids = {entry.attrib["id"] for entry in strings.getroot()}
+    assert {
+        "ui_mcm_gamma_archipelago_reroll_lost_signal",
+        "ui_mcm_gamma_archipelago_reroll_lost_signal_desc",
+    } <= ids
 
 
 def test_button_click_creates_exactly_one_unowned_toolkit_at_the_players_feet(lua):
