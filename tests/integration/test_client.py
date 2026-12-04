@@ -36,6 +36,7 @@ def connected_context(slot_data=None):
         write_scouted=lambda *_: None,
         write_presence=lambda *_: None,
         write_room_feed=lambda *_: None,
+        write_known_hints=lambda *_: None,
         read_commands=lambda *_: None,
         write_connection_status=lambda *args, **kwargs: None,
     )

@@ -79,4 +79,7 @@
     <string id="gamma_ap_pda_discovery_none"><text>All eligible types recorded.</text></string>
     <string id="gamma_ap_pda_discovery_disabled"><text>Disabled by this seed.</text></string>
     <string id="gamma_ap_pda_discovery_waiting"><text>Waiting for discovery details.</text></string>
+    <string id="gamma_ap_pda_known_hints"><text>Known hints: %d (including found)</text></string>
+    <string id="gamma_ap_pda_known_hints_empty"><text>No known hints yet.</text></string>
+    <string id="gamma_ap_pda_recent_chat"><text>Recent room chat</text></string>
 </string_table>

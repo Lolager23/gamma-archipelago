@@ -2,19 +2,19 @@
 local key,epoch,heartbeat,changed_at,cursor,live = nil,nil,nil,nil,0,false
 local dirty=false
 
-function parse(content, session, configuration)
-    if type(content) ~= "string" or #content > 280000 or content:sub(-1) ~= "\n" then
+function parse(content, session, configuration, hints)
+    if type(content) ~= "string" or #content > (hints and 4200000 or 280000) or content:sub(-1) ~= "\n" then
         return nil,"Incomplete or oversized room feed"
     end
     local lines = {}
     for line in content:gmatch("([^\n]*)\n") do lines[#lines+1] = line end
-    if #lines < 5 or lines[1] ~= "GAMMA_AP_ROOM|1" or lines[2] ~= "session|"..session
+    if #lines < 5 or lines[1] ~= (hints and "GAMMA_AP_HINTS|1" or "GAMMA_AP_ROOM|1") or lines[2] ~= "session|"..session
         or lines[3] ~= "configuration|"..(configuration or "-") then return nil,"Room feed identity mismatch" end
     local token,count = lines[4]:match("^heartbeat|([0-9a-f]+)|(%d+)$")
     count = gamma_ap_protocol.canonical_number(count)
     local total = gamma_ap_protocol.canonical_number(lines[#lines]:match("^end|(%d+)$"))
     if not token or #token ~= 16 or not count or count < 1 or count > 999999999
-        or not total or total > 64 or total ~= #lines-5 then return nil,"Malformed room feed header" end
+        or not total or total > (hints and 4096 or 64) or total ~= #lines-5 then return nil,"Malformed room feed header" end
     local messages,previous = {},0
     for index=5,#lines-1 do
         local sequence,hex = lines[index]:match("^message|(%d+)|([0-9a-f]+)$")
@@ -28,14 +28,14 @@ function parse(content, session, configuration)
     return {epoch=token,heartbeat=count,messages=messages}
 end
 
-function snapshot(state)
+function snapshot(state, hints)
     local root = gamma_ap_paths.bridge_root(getFS():update_path("$app_data_root$",""),io.open)
     if not root then return nil,"Room feed requires isolated appdata" end
-    local file = io.open(root.."archipelago\\room_feed.txt","rb")
+    local file = io.open(root.."archipelago\\"..(hints and "known_hints.txt" or "room_feed.txt"),"rb")
     if not file then return nil end
-    local content,closed = file:read(280001),file:close()
+    local content,closed = file:read(hints and 4200001 or 280001),file:close()
     if not closed then return nil,"Room feed read close failed" end
-    local frame,reason = parse(content,state.session_key,state.configuration_key)
+    local frame,reason = parse(content,state.session_key,state.configuration_key,hints)
     return frame,reason
 end
 

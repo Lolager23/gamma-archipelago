@@ -191,13 +191,30 @@ game launch or installed developer-panel change is part of this increment.
 
 The Hints tab is separate from check scouting. Enter an item name and select
 Request item hint to submit the upstream `!hint <item name>` command. Show my
-hints submits `!hint`, listing existing hints and points. The AP server owns
+hints refreshes the slot's `_read_hints_<team>_<slot>` key through upstream `Get`,
+listing every known hint, including found hints, without payment. The AP server owns
 fuzzy matching, available hints, costs and payment; the UI never reveals a seed
 placement locally or deducts points itself. Its budget shows the latest received
 points and the pinned server's cost formula, with stale connection state explicit.
-The bounded reply view shows recent room replies including hints, newest first;
-it is a 32-message view of transient room news, not a persistent hint database.
+The chat starts with a separate server-known hint list, unresolved first, followed
+by the latest 32 room messages. Hint records remain visible when ordinary chat
+overflows. This is a read-only projection of CommonClient's server data, not a
+second hint database. Show my hints returns the chat viewport to the list's top.
+It uses the plain text parser so ANSI colour sequences do
+not leak into game text. Refreshing existing hints does not buy hints, scout checks,
+announce player entry or broadcast their contents to other players.
 Buttons only enqueue bounded data requests. No networking runs in native UI code.
+
+`known_hints.txt` is an optional companion-owned atomic presentation snapshot with
+the `GAMMA_AP_HINTS|1` header, existing session/configuration binding, increasing
+row sequences and sanitized UTF-8 hex labels. It accepts at most 4,096 rows and
+4,200,000 ASCII bytes; exceeding either limit fails visibly in companion logs,
+rather than silently truncating a hint list. The ordinary 64-message room feed's
+limits remain unchanged. An empty list replaces old known hints; wrong-session,
+partial and malformed snapshots are rejected. Offline data is shown alongside
+the existing cached-connection status. Older companions retain the recent-room
+fallback; upgrade companion and add-on together for the complete list. No save,
+check/receipt, APWorld configuration or published ID changes.
 
 Scouting remains disabled by default in every fresh preset and the APWorld.
 Disabled scouting now hides the Scout reward button, selected-check reveal text
