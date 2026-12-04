@@ -15,7 +15,10 @@ Each card separates:
   does not bypass intermediate regions. Local-event guides explain obtaining the
   psi device, Sakharov calibration, X16 and X19 requirements separately.
 - **What completes it in GAMMA:** the actual observation, distinct-type counting,
-  weapon-part condition or outfit/helmet condition. Settlement goodwill and
+  weapon-part condition, active knife condition, or outfit/helmet condition.
+  Condition descriptions inherit the archived shared threshold and reflect the
+  native zero threshold when the class-permission contract is disabled.
+  Settlement goodwill and
   firearm repair tools are planning-only. The current adapter still applies
   north/goodwill routes to some late equipment checks; observed exoskeleton wear
   explicitly bypasses its AP route assumptions. These distinctions are stated

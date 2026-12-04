@@ -39,3 +39,10 @@ prevent dependency cycles; static placement permission alone does not prove that
 The settings preview has no live game/server state. No generation, session switch
 or game mutation occurs. Existing preview fields and the reward explorer remain
 compatible. Tests compare explanation policies with actual APWorld item rules.
+
+Each check also includes a `display_category`. The additive `check_display_counts`
+maps every check toggle to its displayed count, including zero. The three story
+chains use their own display categories; canonical `category` and `check_counts`
+remain unchanged for compatibility and playtime estimation. Older clients can
+ignore these fields; UI consumers fall back to canonical categories/counts when
+reading an older preview.
