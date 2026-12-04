@@ -17,6 +17,16 @@ from Options import (
 from gamma_archipelago.discovery import DEFAULT_EXCLUSIONS
 
 
+class CombinedStoryChecks(DefaultOnToggle):
+    """One Following the Trail check; Barkeep or Aslan task completion qualifies.
+
+    Disable only to retain the two-location manifest used by older seeds.
+    New Free Stalker worlds use Barkeep's route without requiring Dead City.
+    """
+
+    display_name = "Combine alternative story branches"
+
+
 class RegionalProgression(DefaultOnToggle):
     """Five initial mutant types, two per supported new region and tiered story readiness."""
 
@@ -801,6 +811,7 @@ class GammaOptions(PerGameCommonOptions):
     playability_logic: PlayabilityLogic
     settlement_reputation_logic: SettlementReputationLogic
     shared_faction_goodwill: SharedFactionGoodwill
+    combined_story_checks: CombinedStoryChecks
     ap_start: ArchipelagoStart
     starting_faction: StartingFaction
     starting_location: StartingLocation

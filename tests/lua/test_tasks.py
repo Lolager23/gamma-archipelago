@@ -15,6 +15,7 @@ def task_game(lua, **options):
         task={completed=1,fail=2}
         task_manager={task_ini={r_string_ex=function(self,id,key) return task_parameters end}}
     """)
+    options = {"combined_story_checks": 0, **options}
     game, engine, configuration = configured_game(
         lua, checks_maps=0, checks_side_task_milestones=1, side_task_milestones=[1, 2, 4], **options
     )

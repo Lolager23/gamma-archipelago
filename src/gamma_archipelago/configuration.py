@@ -179,6 +179,7 @@ def defaults() -> dict[str, object]:
     values.update(dict.fromkeys(QUANTITY_OPTIONS, 100))
     values.update(
         checks_maps=1,
+        combined_story_checks=1,
         quest_type_roster=1,
         pda_tracker=1,
         kill_milestones=[10, 25, 50, 100],
@@ -431,6 +432,7 @@ def encode_configuration(
                 "artefact_filler_tail",
                 "settlement_reputation_logic",
                 "shared_faction_goodwill",
+                "combined_story_checks",
                 "playability_logic",
                 "content_progression",
                 "tool_use_permissions",

@@ -64,6 +64,32 @@ local function quest_type(id, entry)
         or gamma_ap_catalog.task_functors[entry.title_functor]
 end
 
+local function award_story(state, id)
+    local ids = {id}
+    local options = state.configuration and state.configuration.options or {}
+    for _,group in ipairs(gamma_ap_catalog.story_check_groups) do
+        local matching = id == group.combined_id
+        for _,legacy in ipairs(group.legacy_ids) do matching = matching or id == legacy end
+        if matching then
+            ids = options.combined_story_checks == 1 and {group.combined_id} or group.legacy_ids
+            break
+        end
+    end
+    for _,check in ipairs(ids) do
+        state.tasks.stories[check] = true
+        if state.enabled_checks[check] then state.checks[check] = true end
+    end
+end
+
+function reconcile(state)
+    if not state.session_key or not state.expanded or state.refused_save then return end
+    for _,group in ipairs(gamma_ap_catalog.story_check_groups) do
+        local known = state.tasks.stories[group.combined_id] == true
+        for _,id in ipairs(group.legacy_ids) do known = known or state.tasks.stories[id] == true end
+        if known then award_story(state,group.combined_id) end
+    end
+end
+
 function observe(state, object, status, manager, id)
     if not state.session_key or not state.expanded or not db.actor or not db.actor:alive()
         or status ~= task.completed then return true end
@@ -74,8 +100,7 @@ function observe(state, object, status, manager, id)
     if not entry or entry.cancelled_by_actor or entry.forced_status == "fail" then return true end
     local story_id = gamma_ap_catalog.story_task_locations[id]
     if story_id then
-        state.tasks.stories[story_id] = true
-        if state.enabled_checks[story_id] then state.checks[story_id] = true end
+        award_story(state,story_id)
     end
     if story_id then return true end
     local kind = quest_type(id, entry)

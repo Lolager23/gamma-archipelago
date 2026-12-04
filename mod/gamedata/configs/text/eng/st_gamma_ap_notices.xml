@@ -1047,6 +1047,9 @@
     <string id="gamma_ap_cause_value_story_4c6976696e67204c6567656e64202f2046696e697368">
         <text>Living Legend / Finish</text>
     </string>
+    <string id="gamma_ap_cause_value_story_4c6976696e67204c6567656e64202f20466f6c6c6f77696e672074686520547261696c20284261726b656570206f722041736c616e29">
+        <text>Living Legend / Following the Trail (Barkeep or Aslan)</text>
+    </string>
     <string id="gamma_ap_cause_value_story_4c6976696e67204c6567656e64202f204d65646963616c20537570706c696573">
         <text>Living Legend / Medical Supplies</text>
     </string>
