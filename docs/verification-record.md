@@ -1865,3 +1865,34 @@ CUIScriptWnd's child ownership, callbacks and refresh cache together. Discovery
 semantics stay in the small existing discovery module; the window adds no game
 state or networking owner. No installed files, current session, private developer
 panel, normal game, manifests, configuration digests or save schemas are changed.
+
+## Tracker reverse-filter input compatibility: 29 November 2026
+
+Owen reported that right-click did not reverse the region filter. The installed
+Dev log identifies Modded Exes MT-TEST 2026.05.15. Source preceding that date lacks
+the Lua `CUIScriptWnd.OnMouse` virtual/export assumed by the original tracker;
+newer pinned-source exports did not prove support in that installed binary.
+The former test called the Lua method directly and bypassed native dispatch.
+See [PDA tracker](pda-tracker.md) for the primary source references and limits.
+
+The tracker now uses the existing actor right-mouse key-press callback, before
+native UI routing, and only acts over a visible/enabled filter on the active,
+visible/enabled PDA AP Checks page. Left-click handling remains native. No
+release/hold registration or competing mouse override can cycle a second time.
+The regression model has no Lua mouse export and invokes the registered key
+callback; the original source fails that behavioral regression. Wrapping,
+selection reset, other pages, hidden/disabled UI and outside clicks are covered.
+
+Affected verification passed with `tools/verify.py --base origin/main --ap-root
+D:/GAMMAAPTools/tracker-right-click-verification-runtime`: lint, format,
+deterministic build and **1,519 Lua regressions**. Changed `gamma_ap_pda.script`
+measured **100% executable-line coverage**; Lua branch coverage is not measured.
+No Python runtime, APWorld/network or generation rules changed, so their unrelated
+suites and the full release sweep were not selected. Current-head Windows/Linux
+CI is checked separately on the PR. Native engine acceptance is **not run**,
+reserved for Owen.
+
+Source-only fix on `codex/tracker-right-click`; no installation, game launch,
+seed/session switch, server mutation, receipt/check reset, developer-panel edit or
+normal-game write. Current Owen/Mini progress is unchanged; no new seed or
+migration is required. The other open tracker PRs are not prerequisites.
