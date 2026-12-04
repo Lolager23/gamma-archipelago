@@ -12,6 +12,7 @@ S.T.A.L.K.E.R. GAMMA:
   checks_mutant_first_kills: 1
   checks_faction_first_kills: 1
   checks_artefacts: 1
+  quest_type_roster: 1
   checks_quest_types: 1
   checks_gear_upgrades: 1
   checks_armour_tiers: 1
@@ -124,4 +125,4 @@ S.T.A.L.K.E.R. GAMMA:
   zone_unlock_travel: 1
   pda_tracker: 1
   discovery_exclusions: []
-  shared_faction_goodwill: 1
+  shared_faction_goodwill: 2
