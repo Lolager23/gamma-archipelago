@@ -58,6 +58,8 @@ def lua():
         "zone_recovery",
         "transition_geometry",
         "zone_keys",
+        "lost_signal_targets",
+        "lost_signal",
         "travel",
         "goals",
         "goodwill_migration",

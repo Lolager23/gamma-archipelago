@@ -1,0 +1,181 @@
+-- Native task variables still own the job; no AP checks or receipts are changed.
+local get_state,notify = nil,nil
+local init_wrapper,prerequisite_wrapper,grant_wrapper = nil,nil,nil
+local ordinary_job = "simulation_task_52"
+
+local function report_native(message,where)
+    local quiet = not gamma_ap_readiness.ready(true)
+    if not quiet then
+        local ok,talking = pcall(function() return db.actor:is_talking() end)
+        quiet = not ok or not talking
+    end
+    notify(message,where,quiet)
+end
+
+local function active(id)
+    local entry = task_manager.get_task_manager().task_info[id]
+    return entry and entry.t ~= nil and entry.status == "normal" and entry or nil
+end
+
+local function spawned(id,var)
+    for _,suffix in ipairs({"_dead_spawned","_item_spawned","_target_found"}) do
+        if has_alife_info(id..suffix) then return true end
+    end
+    -- Selecting a smart can schedule body creation before its flags become visible.
+    return var and (var.smart_name ~= nil or var.target_id ~= nil or var.item_2_id ~= nil
+        or var.dead_npcs and next(var.dead_npcs) ~= nil) or false
+end
+
+local function prepare(state,p)
+    local targets,reason = gamma_ap_lost_signal_targets.available(state,p)
+    if not targets then return false,reason end
+    if not db.actor:is_talking() then return false,"gamma_ap_lost_signal_no_dialogue" end
+    if active(p[1]) then return false,"gamma_ap_lost_signal_active" end
+    local previous = load_var(db.actor,p[1])
+    if spawned(p[1],previous) then return false,"gamma_ap_lost_signal_spawned" end
+    local npc = mob_trade.GetTalkingNpc()
+    if not npc or not ini_sys:section_exist(p[2]) or not ini_sys:section_exist(p[3]) then
+        return false,"gamma_ap_lost_signal_unsupported"
+    end
+    if previous and previous.ap_giver_id == npc:id()
+        and gamma_ap_lost_signal_targets.contains(targets,previous.map) then
+        return true,"gamma_ap_lost_signal_assigned",previous.map
+    end
+    -- Bypass the native module-local per-NPC cache only for AP-managed fate jobs.
+    local where = targets[math.random(#targets)]
+    save_var(db.actor,p[1],{map=where,freq=item_radio.get_random_freq(),
+        task_giver_comm=character_community(npc),task_giver_name=npc:character_name(),
+        item_1_sec=p[2],item_2_sec=p[3],ap_giver_id=npc:id()})
+    return true,"gamma_ap_lost_signal_assigned",where
+end
+
+local function initialize(state,p)
+    if type(p) ~= "table" or type(p[1]) ~= "string" then
+        return false,"gamma_ap_lost_signal_unsupported"
+    end
+    local declared = gamma_ap_lost_signal_targets.parameters(p[1])
+    if not declared or #p < 4 or #p > 32 or p[2] ~= declared[2] or p[3] ~= declared[3] then
+        return false,"gamma_ap_lost_signal_unsupported"
+    end
+    return prepare(state,p)
+end
+
+local function eligible(state,id)
+    local p = gamma_ap_lost_signal_targets.parameters(id)
+    if p == nil then return true end -- Other task families retain native behavior.
+    if p == false then return false,"gamma_ap_lost_signal_unsupported" end
+    local targets,reason = gamma_ap_lost_signal_targets.available(state,p)
+    return targets ~= nil,reason,targets
+end
+
+local function grantable(state,id,giver)
+    local ok,reason,targets = eligible(state,id)
+    if not ok then return false,reason end
+    if not targets then return true end
+    if active(id) then return false,"gamma_ap_lost_signal_active" end
+    local var = load_var(db.actor,id)
+    if type(var) ~= "table" or var.ap_giver_id ~= giver
+        or not gamma_ap_lost_signal_targets.contains(targets,var.map) then
+        return false,"gamma_ap_lost_signal_stale_offer"
+    end
+    if spawned(id,var) then return false,"gamma_ap_lost_signal_spawned" end
+    return true
+end
+
+local function install_initializer()
+    if xr_effects.on_init_fate_task ~= init_wrapper then
+        local delegate = xr_effects.on_init_fate_task
+        init_wrapper = function(actor,npc,p)
+            if not gamma_ap_lost_signal_targets.managed(get_state()) then return delegate(actor,npc,p) end
+            local ran,ok,message,where = pcall(initialize,get_state(),p)
+            report_native(ran and message or "gamma_ap_lost_signal_uncertain",where)
+            return ran and ok or false
+        end
+        xr_effects.on_init_fate_task = init_wrapper
+    end
+end
+
+local function install_prerequisites()
+    if xr_conditions.has_completed_task_prerequisites ~= prerequisite_wrapper then
+        local delegate = xr_conditions.has_completed_task_prerequisites
+        prerequisite_wrapper = function(actor,npc,p,...)
+            if gamma_ap_lost_signal_targets.managed(get_state()) and p and p[1] then
+                local ran,ok = pcall(eligible,get_state(),p[1])
+                if not ran or not ok then return false end
+            end
+            return delegate(actor,npc,p,...)
+        end
+        xr_conditions.has_completed_task_prerequisites = prerequisite_wrapper
+    end
+end
+
+local function install_grant()
+    if task_manager.CRandomTask.give_task ~= grant_wrapper then
+        local delegate = task_manager.CRandomTask.give_task
+        grant_wrapper = function(self,id,giver,...)
+            if gamma_ap_lost_signal_targets.managed(get_state()) then
+                local ran,ok,message = pcall(grantable,get_state(),id,giver)
+                if not ran or not ok then
+                    report_native(ran and message or "gamma_ap_lost_signal_unsupported")
+                    return false
+                end
+            end
+            return delegate(self,id,giver,...)
+        end
+        task_manager.CRandomTask.give_task = grant_wrapper
+    end
+end
+
+function install(state_getter,report)
+    get_state,notify = state_getter,report
+    if not gamma_ap_lost_signal_targets.managed(get_state()) then return true end
+    if not xr_effects or type(xr_effects.on_init_fate_task) ~= "function"
+        or not xr_conditions or type(xr_conditions.has_completed_task_prerequisites) ~= "function"
+        or not task_manager or not task_manager.CRandomTask
+        or type(task_manager.CRandomTask.give_task) ~= "function" then
+        return false,"gamma_ap_lost_signal_unsupported"
+    end
+    install_initializer()
+    install_prerequisites()
+    install_grant()
+    return true
+end
+
+local function retarget(state)
+    local p = gamma_ap_lost_signal_targets.parameters(ordinary_job)
+    if not p then return false,"gamma_ap_lost_signal_unsupported" end
+    local targets,reason = gamma_ap_lost_signal_targets.available(state,p)
+    if not targets then return false,reason end
+    local entry,var = active(ordinary_job),load_var(db.actor,ordinary_job)
+    if not entry or entry.storyline ~= false or entry.cancelled_by_actor
+        or entry.forced_status ~= nil or entry.last_check_task ~= nil then
+        return false,"gamma_ap_lost_signal_no_job"
+    end
+    if type(var) ~= "table" or type(var.map) ~= "string"
+        or var.item_1_sec ~= p[2] or var.item_2_sec ~= p[3] then
+        return false,"gamma_ap_lost_signal_unsupported"
+    end
+    if spawned(ordinary_job,var) or type(entry.stage) ~= "number"
+        or entry.stage < 0 or entry.stage > 1 or entry.stage ~= math.floor(entry.stage) then
+        return false,"gamma_ap_lost_signal_spawned"
+    end
+    if gamma_ap_lost_signal_targets.contains(targets,var.map) then
+        return false,"gamma_ap_lost_signal_already_open"
+    end
+    local replacement = {}
+    for key,value in pairs(var) do replacement[key] = value end
+    replacement.map = targets[math.random(#targets)]
+    local stage = db.actor:object(p[2]) and (level.name() == replacement.map and 2 or 1) or 0
+    save_var(db.actor,ordinary_job,replacement)
+    entry.stage = stage
+    return true,"gamma_ap_lost_signal_rerolled",replacement.map
+end
+
+function reroll(state)
+    if not gamma_ap_lost_signal_targets.managed(state) then
+        return false,"gamma_ap_lost_signal_not_ready"
+    end
+    local ran,ok,message,where = pcall(retarget,state)
+    if not ran then return false,"gamma_ap_lost_signal_uncertain" end
+    return ok,message,where
+end

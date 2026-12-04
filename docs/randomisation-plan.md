@@ -165,3 +165,13 @@ versioned compatibility, checksums and licence notices. Verify clean installatio
 upgrade, disable and removal. Complete independent playtesting and a supported
 multiworld run, performance checks and recovery documentation. Maintain a known
 issues list and ownership for subsequent compatibility updates.
+
+
+### Detector and NVG equipment tiers
+
+Implemented source adds independent `checks_detector_tiers` (Echo through Svarog)
+and `checks_nvg_tiers` (generations 1–3), enabled in the expanded story presets.
+They observe equipped tiers with skipped lower-tier credit and use the existing
+Detector/Utilities permission gates in AP logic and the tracker. The device reward
+baseline is a headlamp. See [equipment classes](equipment-classes.md) for trigger,
+compatibility and remaining native acceptance details; this is not deployed evidence.

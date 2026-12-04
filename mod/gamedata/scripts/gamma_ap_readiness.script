@@ -10,15 +10,15 @@ function dismissed()
     dismissed_frame = ok and type(frame) == "number" and frame or nil
 end
 
-function ready()
+function ready(allow_paused)
     if dismissed_frame == nil then return false end
     -- The callback can precede the renderer hiding its screen in that frame.
-    -- Wait for a later unpaused world frame; never replace this with a timer.
+    -- Wait for a later world frame; only explicit menu actions may allow pause.
     local ok, visible = pcall(function()
         local current = device()
         return level.present() and db.actor ~= nil and db.actor:alive()
             and current.precache_frame == 0 and current.frame > dismissed_frame
-            and not current:is_paused()
+            and (allow_paused == true or not current:is_paused())
     end)
     return ok and visible == true
 end

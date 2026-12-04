@@ -77,7 +77,7 @@ def test_actor_kills_deduplicate_hit_death_callbacks_and_survive_reload(lua):
 
 
 def test_every_species_kind_class_and_section_variant_has_a_first_kill_check(lua):
-    game, engine, _ = combat_game(lua, checks_mutant_first_kills=1)
+    game, engine, _ = combat_game(lua, checks_mutant_first_kills=1, discovery_exclusions=[])
     actor = lua.globals().db.actor
     catalogue = lua.globals().gamma_ap_catalog
     for index, (class_, name) in enumerate(catalogue.mutant_classes.items(), 1):
@@ -113,12 +113,59 @@ def test_factions_are_separate_and_story_aliases_are_canonical(lua):
     )
 
 
-def test_story_identified_npc_cannot_supply_a_faction_check_or_kill_total(lua):
-    game, engine, _ = combat_game(lua, checks_faction_first_kills=1)
+@pytest.mark.parametrize("community", ["ecolog", "isg", "stalker", "army_npc", "greh_npc"])
+@pytest.mark.parametrize("generic", [0, 1])
+def test_story_identified_kills_record_faction_without_changing_kill_totals(
+    lua, community, generic
+):
+    game, engine, _ = combat_game(lua, checks_faction_first_kills=1, faction_discovery_mode=generic)
     engine.story_ids[1] = "story_critical_npc"
-    game.npc_on_death_callback(victim(lua), lua.globals().db.actor)
+    actor = lua.globals().db.actor
+    dead = victim(lua, community=community)
+    game.npc_on_death_callback(dead, actor)
     state = state_of(lua, game)
-    assert state.combat.kills == 0 and not list(state.checks.keys())
+    canonical = {"army_npc": "army", "greh_npc": "greh"}.get(community, community)
+    source = lua.globals().gamma_ap_catalog.faction_locations[canonical]
+    expected = 28140101 if generic else source
+    assert state.discoveries[source] is True
+    assert set(state.checks) == {expected}
+    assert state.combat.kills == 0 and not list(state.combat.seen)
+
+    game.load_state(lua.table(gamma_archipelago_v1=state))
+    game.npc_on_death_callback(dead, actor)
+    restored = state_of(lua, game)
+    assert set(restored.discoveries) == {source}
+    assert set(restored.checks) == {expected}
+    assert restored.combat.kills == 0
+
+
+@pytest.mark.parametrize("community", ["ecolog", "isg"])
+def test_story_faction_discovery_keeps_actor_attribution_and_category_filters(lua, community):
+    game, engine, _ = combat_game(lua, checks_faction_first_kills=1)
+    engine.story_ids[1] = "scripted_npc"
+    actor = lua.globals().db.actor
+    game.npc_on_death_callback(victim(lua, community=community), victim(lua, 9))
+    game.npc_on_death_callback(victim(lua, community=community, alive=True), actor)
+    assert not list(state_of(lua, game).discoveries)
+
+    game, engine, _ = combat_game(lua, checks_faction_first_kills=0)
+    engine.story_ids[1] = "scripted_npc"
+    game.npc_on_death_callback(victim(lua, community=community), lua.globals().db.actor)
+    assert not list(state_of(lua, game).discoveries)
+
+
+@pytest.mark.parametrize("community", ["ecolog", "isg"])
+def test_story_faction_discovery_honours_seed_exclusions(lua, community):
+    game, engine, _ = combat_game(
+        lua,
+        checks_faction_first_kills=1,
+        faction_discovery_mode=1,
+        discovery_exclusions=["faction:" + community],
+    )
+    engine.story_ids[1] = "scripted_npc"
+    game.npc_on_death_callback(victim(lua, community=community), lua.globals().db.actor)
+    assert not list(state_of(lua, game).discoveries)
+    assert not list(state_of(lua, game).checks)
 
 
 @pytest.mark.parametrize("class_", ["SM_DOG_F", "AI_PHANT", "AI_CROW"])
