@@ -1,4 +1,5 @@
 const collate = new Intl.Collator("en", {numeric:true, sensitivity:"base"});
+export const checkCategory = row => row.display_category ?? row.category;
 
 export function unlockLabel(name,metadata) {
   const faction=name.startsWith("Faction Goodwill: ") ? name.slice("Faction Goodwill: ".length) : "";
@@ -38,11 +39,11 @@ export function matchingChecks(result, metadata, filters = {}) {
   return result.checks.filter(row => {
     const {regions,items,travel} = checkReferences(row,result.logic_context);
     const detail = row.logic_details, policy = detail.placement;
-    if (filters.category && row.category !== filters.category) return false;
+    if (filters.category && checkCategory(row) !== filters.category) return false;
     if (filters.region && !regions.includes(filters.region)) return false;
     if (filters.unlock && !items.includes(filters.unlock)) return false;
     if (filters.policy && policy.filler_only !== (filters.policy === "filler")) return false;
-    const text = [row.name,labels[row.category],detail.detection,...items,
+    const text = [row.name,labels[checkCategory(row)],detail.detection,...items,
       ...regions.map(id=>result.logic_context.regions[id].name),
       ...[...detail.requirements,...travel].map(part=>part.text),
       ...policy.reasons,...policy.restrictions,...policy.blocked_items].join(" ").toLowerCase();
@@ -54,7 +55,7 @@ export function checkFacets(result, metadata) {
   const refs = result.checks.map(row=>checkReferences(row,result.logic_context));
   const unique = values => [...new Set(values)].sort(collate.compare);
   return {
-    categories:metadata.checks.filter(group=>result.checks.some(row=>row.category===group.key)),
+    categories:metadata.checks.filter(group=>result.checks.some(row=>checkCategory(row)===group.key)),
     regions:unique(refs.flatMap(row=>row.regions)).map(id=>({key:id,label:result.logic_context.regions[id].name}))
       .sort((a,b)=>collate.compare(a.label,b.label)),
     unlocks:unique(refs.flatMap(row=>row.items)),

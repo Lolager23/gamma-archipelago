@@ -1019,3 +1019,19 @@ test("category setting placement is singular and discovery pickers preserve othe
     assert.equal(input.value,"5, 15");input.listeners.input();assert.equal(calls,1);
   } finally {globalThis.document=previous;globalThis.Option=oldOption;}
 });
+
+test('story category badges prefer display counts while canonical counts stay compatible',()=>{
+  const metadata={checks:[],rewards:[]};
+  const result={check_counts:{checks_story_milestones:52},check_display_counts:{checks_story_milestones:20,checks_mortal_sin:22,checks_operation_afterglow:10}};
+  for (const [key,count] of Object.entries(result.check_display_counts))
+    assert.equal(categoryCount({key,count:99},metadata,{[key]:1},result),count);
+});
+
+test('story explorer filters separate all chains despite the shared native category',()=>{
+  const row=logicCheck('Story: Mortal Sin');row.category='checks_story_milestones';row.display_category='checks_mortal_sin';
+  const metadata={checks:[{key:'checks_story_milestones',label:'Living Legend'},{key:'checks_mortal_sin',label:'Mortal Sin'}]};
+  const result={checks:[row],logic_context:logicContext};
+  assert.equal(matchingChecks(result,metadata,{category:'checks_mortal_sin'}).length,1);
+  assert.equal(matchingChecks(result,metadata,{category:'checks_story_milestones'}).length,0);
+  assert.deepEqual(checkFacets(result,metadata).categories,[metadata.checks[1]]);
+});

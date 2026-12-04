@@ -1,4 +1,4 @@
-import { checkReferences, checkSummary, unlockLabel } from "./check_model.js";
+import { checkCategory, checkReferences, checkSummary, unlockLabel } from "./check_model.js";
 
 function node(tag,text,className="") {
   const element=document.createElement(tag);
@@ -75,7 +75,7 @@ export function checkCard(row,metadata,context) {
   const detail=row.logic_details, policy=detail.placement;
   const card=node("details","","logic-card");
   const summary=node("summary",""), heading=node("div","","logic-card-heading");
-  const category=metadata.checks.find(group=>group.key===row.category)?.label ?? row.category;
+  const category=metadata.checks.find(group=>group.key===checkCategory(row))?.label ?? row.category;
   heading.append(node("span",category,"eyebrow"),node("h3",row.name));
   const badge=node("span",policy.filler_only ? "Filler only" : "Progression permitted",
     `logic-policy ${policy.filler_only ? "filler" : "progression"}`);

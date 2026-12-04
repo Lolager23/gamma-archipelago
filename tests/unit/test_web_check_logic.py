@@ -25,6 +25,23 @@ def text(parts):
     return " ".join(part["text"] for part in parts)
 
 
+def test_full_story_display_separates_all_three_chains_without_changing_native_categories():
+    result = preview(presets()["full_story"], {})
+    expected = {"living_legend": 20, "mortal_sin": 22, "operation_afterglow": 10}
+    for arc, count in expected.items():
+        key = "checks_story_milestones" if arc == "living_legend" else "checks_" + arc
+        assert result["check_display_counts"][key] == count
+        rows = [row for row in result["checks"] if row.get("story_arc") == arc]
+        assert len(rows) == count
+        assert all(row["category"] == "checks_story_milestones" for row in rows)
+        assert all(row["display_category"] == key for row in rows)
+    assert result["check_counts"]["checks_story_milestones"] == sum(expected.values())
+    assert sum(result["check_display_counts"].values()) == result["network_checks"]
+    living = preview(presets()["living_legend"], {})
+    assert living["check_display_counts"]["checks_mortal_sin"] == 0
+    assert living["check_display_counts"]["checks_operation_afterglow"] == 0
+
+
 def test_knife_completion_explains_active_item_and_weapon_condition_threshold():
     row = next(row for row in DATA["locations"] if row["category"] == "checks_knife_tiers")
     explanation = detection(
