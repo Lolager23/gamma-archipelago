@@ -36,6 +36,7 @@ def connected_context(slot_data=None):
         write_scouted=lambda *_: None,
         write_presence=lambda *_: None,
         write_room_feed=lambda *_: None,
+        write_known_hints=lambda *_: None,
         read_commands=lambda *_: None,
         write_connection_status=lambda *args, **kwargs: None,
     )
@@ -144,7 +145,7 @@ async def test_configured_stash_item_manifests_and_history_are_validated():
             - {
                 *range(28051801, 28052000),
                 *range(28051201, 28051205),
-                *range(28051301, 28051310),
+                *range(28051301, 28051311),
                 *range(28051401, 28051406),
                 *range(28051501, 28051504),
                 *range(28051601, 28051610),
@@ -162,7 +163,7 @@ async def test_configured_stash_item_manifests_and_history_are_validated():
             - {
                 *range(28051801, 28052000),
                 *range(28051201, 28051205),
-                *range(28051301, 28051310),
+                *range(28051301, 28051311),
                 *range(28051401, 28051406),
                 *range(28051501, 28051504),
                 *range(28051601, 28051610),
@@ -449,11 +450,11 @@ async def test_selected_alternate_goal_configures_the_bridge_goal_protocol():
 @run_async
 async def test_legacy_equipment_manifest_keeps_only_selected_permissions_enabled():
     from gamma_archipelago.catalog import MAP_LOCATION_IDS, enabled_item_ids
-    from gamma_archipelago.configuration import build_configuration, defaults
+    from gamma_archipelago.configuration import build_configuration, legacy_defaults
 
     configuration = build_configuration(
         {
-            **defaults(),
+            **legacy_defaults(),
             "equipment_class_progression": 0,
             "starting_pda": 2,
             "rewards_starting_gear_unlocks": 1,
@@ -556,3 +557,112 @@ async def test_connection_clears_old_notices_before_publishing_new_settings(tmp_
         },
     )
     assert acknowledgements.read_text() == "old incomplete acknowledgements"
+
+
+@run_async
+async def test_current_and_pre_retirement_task_rosters_keep_exact_manifests_and_offline_checks():
+    from gamma_archipelago.configuration import build_configuration, defaults
+    from gamma_archipelago.discovery import configured_location_ids
+
+    for roster in (0, 1):
+        values = {**defaults(), "checks_maps": 0, "checks_quest_types": 1}
+        if roster == 0:
+            values.pop("quest_type_roster")
+        configuration = build_configuration(values)
+        slot_values = configuration.to_values()
+        if roster == 0:
+            slot_values.pop("quest_type_roster")
+        allowed = configured_location_ids(configuration)
+        context = connected_context(
+            {
+                "schema_version": 3,
+                "pilot": False,
+                "configuration": slot_values,
+                "configuration_key": configuration.digest,
+                "location_ids": sorted(allowed),
+            }
+        )
+        assert (28052513 in context.session.allowed_locations) == (roster == 0)
+        context.send_msgs = AsyncMock()
+        completed = frozenset({28052513 if roster == 0 else 28052503})
+        context.bridge.read_game = lambda key, completed=completed: GameSnapshot(
+            key, 0, completed, False
+        )
+        await context.poll_game_once()
+        assert completed <= context.session.checked_locations
+        with pytest.raises(ProtocolError, match="manifest"):
+            connected_context(
+                {
+                    **{
+                        "schema_version": 3,
+                        "pilot": False,
+                        "configuration": slot_values,
+                        "configuration_key": configuration.digest,
+                        "location_ids": sorted(allowed),
+                    },
+                    "location_ids": sorted(allowed ^ {28052513}),
+                }
+            )
+
+
+@run_async
+@pytest.mark.parametrize("shared", [0, 1])
+async def test_archived_binary_gear_manifest_ignores_later_reward_contracts(shared):
+    from gamma_archipelago.catalog import enabled_item_ids
+    from gamma_archipelago.configuration import legacy_defaults
+    from gamma_archipelago.content_progression import configured_item_ids
+    from gamma_archipelago.discovery import configured_location_ids
+
+    values = legacy_defaults() | {
+        "checks_maps": 1,
+        "rewards_faction_reputation": 1,
+        "rewards_stat_levels": 1,
+        "rewards_progression_stashes": 1,
+        "rewards_starting_gear_unlocks": 1,
+        "starting_pda": 2,
+        "shared_faction_goodwill": shared,
+    }
+    configuration = adapter.build_configuration(values)
+    # The published raw manifest predates allied, combined-skill and bad-psi IDs.
+    historical = enabled_item_ids(configuration.rewards) - {28051310, 28051405, 28051205}
+    slot = {
+        "schema_version": 3,
+        "pilot": False,
+        "configuration": configuration.to_values(),
+        "configuration_key": configuration.digest,
+        "location_ids": sorted(configured_location_ids(configuration)),
+        "item_ids": sorted(historical),
+    }
+    context = connected_context(slot)
+    assert context.session.allowed_items == configured_item_ids(configuration)
+    assert not context.session.allowed_items & {28051310, 28051405, 28051205}
+
+
+@run_async
+@pytest.mark.parametrize(
+    "option,value", [("combined_skill_rewards", 1), ("shared_faction_goodwill", 2)]
+)
+async def test_new_reward_contracts_cannot_downgrade_to_an_archived_raw_manifest(option, value):
+    from gamma_archipelago.catalog import enabled_item_ids
+    from gamma_archipelago.configuration import legacy_defaults
+    from gamma_archipelago.discovery import configured_location_ids
+
+    values = legacy_defaults() | {
+        "checks_maps": 1,
+        "rewards_faction_reputation": 1,
+        "rewards_stat_levels": 1,
+        option: value,
+    }
+    configuration = adapter.build_configuration(values)
+    historical = enabled_item_ids(configuration.rewards) - {28051310, 28051405, 28051205}
+    with pytest.raises(ProtocolError, match="item manifest"):
+        connected_context(
+            {
+                "schema_version": 3,
+                "pilot": False,
+                "configuration": configuration.to_values(),
+                "configuration_key": configuration.digest,
+                "location_ids": sorted(configured_location_ids(configuration)),
+                "item_ids": sorted(historical),
+            }
+        )

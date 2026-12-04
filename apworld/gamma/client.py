@@ -17,7 +17,6 @@ from gamma_archipelago.catalog import (
     GAME,
     ITEM_SECTIONS,
     LOCATION_IDS,
-    enabled_item_ids,
 )
 from gamma_archipelago.configuration import (
     ConfigurationError,
@@ -25,7 +24,7 @@ from gamma_archipelago.configuration import (
     build_configuration,
     legacy_defaults,
 )
-from gamma_archipelago.content_progression import configured_item_ids
+from gamma_archipelago.content_progression import archived_item_ids, configured_item_ids
 from gamma_archipelago.discovery import configured_location_ids
 from gamma_archipelago.notice_text import clean_label
 from gamma_archipelago.paths import DEFAULT_GAME_ROOT
@@ -134,9 +133,11 @@ class GammaContext(CommonContext):
             )
             if "item_ids" in slot_data:
                 legacy = (
-                    enabled_item_ids(self.configuration.rewards)
+                    archived_item_ids(self.configuration)
                     if self.expanded
                     and not self.configuration.option("equipment_class_progression")
+                    and not self.configuration.option("combined_skill_rewards")
+                    and self.configuration.option("shared_faction_goodwill") != 2
                     else item_ids
                 )
                 manifest = slot_data["item_ids"]

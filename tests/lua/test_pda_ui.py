@@ -49,7 +49,7 @@ def load_ui(lua, *, xml_filename="gamma_ap_pda.xml", strings_filename="st_gamma_
         end
         methods.IsEnabled=function(self) return self.enabled~=false end
         methods.SetTextColor=function(self,value) self.color=value end
-        methods.OnMouse=function(self,x,y,event) self.delegated_mouse=event; return false end
+        -- The installed May 2026 engine does not export CUIScriptWnd.OnMouse.
         methods.GetAbsoluteRect=function(self,rect)
             local x,y=self.x,self.y
             local parent=self.parent
@@ -123,6 +123,12 @@ def load_ui(lua, *, xml_filename="gamma_ap_pda.xml", strings_filename="st_gamma_
         CUIScriptWnd=methods
         vector2=function() return {set=function(self,x,y) self.x,self.y=x,y; return self end} end
         cursor={x=0,y=0}; GetCursorPosition=function() return cursor end
+        DIK_keys={MOUSE_1=256,MOUSE_2=257}
+        native_pda={shown=true,enabled=true,section="eptArchipelago"}
+        native_pda.IsShown=function(self) return self.shown end
+        native_pda.IsEnabled=function(self) return self.enabled end
+        native_pda.GetActiveSection=function(self) return self.section end
+        ActorMenu={get_pda_menu=function() return native_pda end}
         Frect=function() return {set=function(self,x1,y1,x2,y2)
             self.x1,self.y1,self.x2,self.y2=x1,y1,x2,y2; return self end} end
         class=function(name) return function(base)

@@ -1,5 +1,18 @@
 # Step 33: configurable distinct discoveries
 
+New seeds exclude Borya, Bibliotekar and Rat by default through
+`discovery_exclusions`. A zero (all eligible) mutant quota therefore selects
+22 milestone checks; named mode omits the same three types. APWorld defaults,
+generator presets, previews and exported YAML share this list. An explicit
+custom-modpack exclusion list can replace these defaults. Counts above the
+remaining roster are rejected, rather than leaving required rewards at 23–25.
+
+These are generation defaults, not a rewrite of active archives. Missing or
+explicitly empty exclusions in older configurations retain their original
+25-type roster, digest, observations and published IDs. Existing Rat kills stay
+credited. The Owen/Mini session's milestones 23–25 were released separately on
+29 November 2026 at the user's request; the active settings were not changed.
+
 Regional generic mutant checks 1–10 retain the ordinary regional/source and combat
 requirements. Checks 11–15 additionally require Advanced Tools, Medium armour and
 Class B firearms. Checks 16–25 require Expert Tools, Heavy armour and Class C

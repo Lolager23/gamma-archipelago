@@ -69,7 +69,13 @@ class GameInteraction:
                     if command.kind == "loaded":
                         player = clean_label(context.player_names.get(context.slot, "Player"))
                         text = player + " loaded GAMMA and entered the Zone."
-                    await context.send_msgs([{"cmd": "Say", "text": text}])
+                    messages = [{"cmd": "Say", "text": text}]
+                    if text.strip() == "!hint":
+                        # Get rechecks all known hints, including found ones, without payment.
+                        messages = [
+                            {"cmd": "Get", "keys": [f"_read_hints_{context.team}_{context.slot}"]}
+                        ]
+                    await context.send_msgs(messages)
                     previous = command.sequence
                     self.acknowledged[epoch] = previous
                 # A process lifetime cache only; no server/save ownership changes.

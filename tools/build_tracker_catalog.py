@@ -25,11 +25,14 @@ def tracker_lines(catalogue: dict[str, Any]) -> list[str]:
                 ("weapon_grade", "weapon_grade", ""),
             )
         )
+        if "device_craft_tier" in row:
+            fields += f",device_craft_tier={row['device_craft_tier']}"
         quota = quoted(row.get("quota_group", ""))
         minimum = row.get("minimum", 0)
+        psi = ",requires_calibrated_psi=true" if row.get("requires_calibrated_psi") else ""
         lines.append(
             f"    [{row['id']}]={{{fields}, quota={quota}, minimum={minimum},"
-            f" price={row.get('price', 0)}, quests={{{permissions}}}}},"
+            f" price={row.get('price', 0)}, quests={{{permissions}}}{psi}}},"
         )
     lines.extend(["}", "tracker_regions = {"])
     lines.extend(f"    [{quoted(row['id'])}]={quoted(row['name'])}," for row in catalogue["levels"])
@@ -57,7 +60,8 @@ def tracker_lines(catalogue: dict[str, Any]) -> list[str]:
         if row["category"] == "checks_shop_purchases":
             lines.append(
                 f"    [{row['id']}]={{shop={quoted(row['shop'])},level={quoted(row['level'])},"
-                f"price={row['price']},name={quoted(row['name'])},"
+                f"price={row['price']},revision={row.get('shop_revision', 0)},"
+                f"name={quoted(row['name'])},"
                 f"description={quoted(row['description'])}}},"
             )
     lines.extend(["}", "faction_standing_locations = {"])
@@ -78,7 +82,8 @@ def tracker_lines(catalogue: dict[str, Any]) -> list[str]:
         group = groups.get(row["category"])
         if group and "quota_group" not in row:
             token = quoted(group + ":" + row["key"])
-            lines.append(f"    [{row['id']}]={{group={quoted(group)},token={token}}},")
+            name = quoted(row["name"].partition(": ")[2] or row["name"])
+            lines.append(f"    [{row['id']}]={{group={quoted(group)},token={token},name={name}}},")
     lines.extend(["}", "discovery_quotas = {"])
     for group in groups.values():
         values = ",".join(

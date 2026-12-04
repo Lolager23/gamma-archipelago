@@ -42,7 +42,7 @@ def test_scorcher_and_path_pripyat_need_their_equipment_classes_and_tools():
     assert requirements(configuration(regional_progression=0), path) == {}
 
 
-def test_machinegun_and_exoskeleton_checks_require_shutdown_and_red_forest_plus_another_region():
+def test_machinegun_check_requires_shutdown_and_red_forest_plus_another_region():
     row = {"northern_readiness": True}
     config = configuration()
     count = Counter()
@@ -54,6 +54,29 @@ def test_machinegun_and_exoskeleton_checks_require_shutdown_and_red_forest_plus_
     assert allowed(
         config, row, count.__getitem__, {"l10_red_forest", "l10_limansk"}.__contains__, 0
     )
+
+
+@pytest.mark.parametrize(
+    "regions,expected",
+    [
+        (set(), False),
+        ({"l10_radar", "l10_red_forest"}, False),
+        ({"l10_red_forest", "jupiter"}, False),
+        ({"jupiter"}, False),
+        ({"jupiter", "zaton"}, True),
+        ({"l11_pripyat", "l12_stancia"}, True),
+        ({"l10_limansk", "l11_hospital"}, True),
+        ({"jupiter", "jupiter_underground"}, True),
+    ],
+)
+def test_exoskeleton_logic_needs_two_distinct_regions_beyond_radar_and_red_forest(
+    regions, expected
+):
+    row = {"category": "checks_armour_tiers", "key": "4", "northern_readiness": True}
+    count = Counter({"Brain Scorcher Disabled": 1})
+    assert allowed(configuration(), row, count.__getitem__, regions.__contains__, 0) is expected
+    count.clear()
+    assert not allowed(configuration(), row, count.__getitem__, regions.__contains__, 0)
 
 
 def test_artefact_recipe_permission_applies_from_twenty_one_including_overflow():

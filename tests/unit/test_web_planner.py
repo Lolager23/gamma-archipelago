@@ -55,7 +55,7 @@ def test_skill_metadata_exposes_separate_reward_count_and_levels_controls():
 
 def test_metadata_and_all_presets_match_authoritative_catalogues():
     data = metadata()
-    assert len(data["checks"]) == 20 and len(data["rewards"]) == 19
+    assert len(data["checks"]) == 22 and len(data["rewards"]) == 19
     assert len(data["gear"]) == 9 and len(data["quantities"]) == 4
     assert len(data["goals"]) == 9 and len(data["levels"]) == 33
     for values in presets().values():
@@ -67,7 +67,7 @@ def test_metadata_and_all_presets_match_authoritative_catalogues():
         assert result["digest"] == configuration.digest
     full = preview(presets()["full_story"], {})
     # One combined skill type replaces the four named types in fresh worlds.
-    assert (full["network_checks"], full["reward_types"]) == (250, 176)
+    assert (full["network_checks"], full["reward_types"]) == (255, 176)
 
 
 def test_quick_pilot_estimates_goal_separately_from_optional_map_completion():
