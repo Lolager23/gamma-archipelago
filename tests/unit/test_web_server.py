@@ -27,6 +27,11 @@ def web(tmp_path):
         "milestone_controls.js",
         "explorer.html",
         "explorer.js",
+        "checks.html",
+        "explorer_data.js",
+        "check_explorer.js",
+        "check_model.js",
+        "check_cards.js",
         "draft_storage.js",
     ):
         (tmp_path / filename).write_text("asset")
@@ -81,6 +86,10 @@ def test_metadata_assets_preview_and_exports(web):
         "/checks",
         "/rewards",
         "/explorer.js",
+        "/check_explorer.js",
+        "/check_model.js",
+        "/check_cards.js",
+        "/explorer_data.js",
         "/draft_storage.js",
     ):
         assert request("GET", path)[2] == b"asset"
@@ -91,6 +100,21 @@ def test_metadata_assets_preview_and_exports(web):
     assert "gamma-player.yaml" in headers["Content-Disposition"]
     status, _, content = request("POST", "/api/generate", body)
     assert status == 200 and content == b"seed archive"
+
+
+def test_check_explorer_contract_uses_real_handler_and_preserves_native_catalogue_logic(web):
+    from gamma_archipelago.presets import presets
+
+    request, _ = web
+    status, _, body = request("POST", "/api/preview", {"options": presets()["living_legend"]})
+    assert status == 200
+    result = json.loads(body)
+    row = next(row for row in result["checks"] if row["name"] == "Use Firearm Repair Class: D")
+    assert "Expert Tools" in str(row["logic_details"]["requirements"])
+    assert "Calibrated Psi Protection" in result["logic_context"]["events"]
+    assert len(result["logic_context"]["regions"]) == 33
+    assert all("logic_details" in check for check in result["checks"])
+    assert result["preview_kind"] == "settings_only"
 
 
 @pytest.mark.parametrize(

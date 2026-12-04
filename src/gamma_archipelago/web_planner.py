@@ -31,6 +31,7 @@ from .reward_quantities import GROUPS as REWARD_GROUPS
 from .settings_ui import advanced_options
 from .settlement_access import NEUTRALITY_ITEMS
 from .starting import STARTS
+from .web_check_logic import explain_checks
 from .web_discoveries import discovery_metadata
 from .web_estimates import ASSUMPTIONS, estimate_playtime
 
@@ -234,6 +235,7 @@ def preview(
                     name=definition["name"].format(count=count),
                     category=category,
                     level="Menu",
+                    minimum=count,
                 )
                 for count in thresholds
             )
@@ -269,6 +271,7 @@ def preview(
     required = len(budget.required)
     counts = Counter(row["category"] for row in checks)
     shop_cost = sum(row.get("price", 0) for row in checks)
+    logic_context = explain_checks(configuration, checks, data)
     return {
         "configuration": configuration.to_values(),
         "preview_kind": "settings_only",
@@ -291,6 +294,7 @@ def preview(
         },
         "digest": configuration.digest,
         "checks": checks,
+        "logic_context": logic_context,
         "rewards": rewards,
         "check_counts": dict(counts),
         "reward_counts": dict(Counter(row.get("category", "base_supplies") for row in rewards)),

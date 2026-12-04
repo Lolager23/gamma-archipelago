@@ -12,3 +12,30 @@ successful preview fields retain their meaning. No server/session is started.
 
 Saved regression requests exercise the real local handler and the same strict
 Python budgeting boundary; no external API or hosted workspace is involved.
+
+## Check logic explanations
+
+The preview adds `logic_details` to each enabled network check, preserving the
+existing catalogue `logic` field. It contains `requirements`
+(a conjunction of explanatory clauses, each with `text`, canonical reward `items`
+and region `regions` references), `placement` (`filler_only`, `reasons`,
+`blocked_items` and `restrictions`), and the native `detection` explanation.
+Clauses explicitly describe alternatives and counts; they are presentation data,
+not executable rules or a second inventory/state owner. Starting class permissions
+are reflected in the required additional receipt counts.
+
+The additive `logic_context` contains shared region travel requirements, local
+`events` acquisition clauses, and the
+reliable, non-excluded discovery source rosters. Source regions are opportunities
+used by the world, not spawn probabilities. The generic mutant explanation also
+states the regional diversity cap. Local calibration and shutdown events are
+identified as game events, not network reward slots.
+
+The check explorer filters by category, referenced region/unlock/event and filler policy.
+It distinguishes AP planning requirements from native completion. It does not
+claim a check is currently reachable, reveal item placements or promise that a
+particular item can be filled there. The upstream reachability fill must still
+prevent dependency cycles; static placement permission alone does not prove that.
+The settings preview has no live game/server state. No generation, session switch
+or game mutation occurs. Existing preview fields and the reward explorer remain
+compatible. Tests compare explanation policies with actual APWorld item rules.

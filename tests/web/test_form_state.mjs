@@ -5,6 +5,9 @@ import { categoryCard, syncCategoryPanels } from "../../web/generator/category_c
 import { parkCategorySettings, mountCategorySettings } from "../../web/generator/category_settings.js";
 import { loadDraft, saveDraft } from "../../web/generator/draft_storage.js";
 import { explorerKind, startExplorer } from "../../web/generator/explorer.js";
+import { checkFacets, checkPage, matchingChecks, checkReferences, checkSummary, unlockLabel } from "../../web/generator/check_model.js";
+import { checkCard } from "../../web/generator/check_cards.js";
+import { startCheckExplorer } from "../../web/generator/check_explorer.js";
 import { advancedOptions, syncAdvanced, showSummary, showStepReport, loadoutOptions, bindDiscoverySelection, explainStaticControls } from "../../web/generator/ui.js";
 import { configurationOwner, configurationVisible, discoveryEnabled, mergeDiscoveryExclusions, syncControlVisibility } from "../../web/generator/control_visibility.js";
 import { rewardControls, syncRewardControls } from "../../web/generator/reward_controls.js";
@@ -19,6 +22,95 @@ import {
 } from "../../web/generator/form_state.js";
 import { orderedMilestones, profileMilestones, milestoneControls } from "../../web/generator/milestone_controls.js";
 import { sortedDiscoveries, artefactTier, discoverySelector, questSelector } from "../../web/generator/discovery_controls.js";
+
+const logicContext={regions:{cordon:{name:"Cordon",requirements:[],adjacent:["rostok"]},
+  rostok:{name:"Rostok",requirements:[{text:"Requires Zone Key: Rostok.",items:["Zone Key: Rostok"],regions:[]}],adjacent:["cordon"]}},
+  sources:{mutant:[{name:"Boar",regions:["cordon"]}]},events:{"Zone Key: Rostok":[{text:"Event guide fixture.",items:[],regions:[]}]}};
+const logicCheck=(name="Kill 10",filler=false)=>({name,category:"checks_kill_milestones",logic_details:{
+  requirements:[{text:"Expert Tools and ANY source region.",items:["Progressive Tools"],regions:["rostok"]}],
+  placement:{filler_only:filler,reasons:filler?["Rare tail reserved for filler."]:[],blocked_items:["Workshop Access: Crafting"],restrictions:["Opening rewards excluded."]},
+  detection:"Receive native kill credit.",source_group:""}});
+const logicMetadata={checks:[{key:"checks_kill_milestones",label:"Kill totals"}],presets:{standard:{goal:0}},goals:[]};
+
+test("check explorer searches requirements and travel keys, combines facets and sorts numeric thresholds",()=>{
+  const result={checks:[logicCheck("Kill 100",true),logicCheck("Kill 25"),logicCheck()],logic_context:logicContext};
+  assert.deepEqual(matchingChecks(result,logicMetadata).map(row=>row.name),["Kill 10","Kill 25","Kill 100"]);
+  assert.equal(matchingChecks(result,logicMetadata,{search:"zone KEY: ROSTOK"}).length,3);
+  assert.equal(matchingChecks(result,logicMetadata,{unlock:"Zone Key: Rostok",region:"rostok",policy:"filler"}).length,1);
+  assert.equal(matchingChecks(result,logicMetadata,{policy:"progression"}).length,2);
+  for (const filters of [{region:"cordon"},{category:"checks_maps"},{unlock:"PDA"},{search:"no match"}])
+    assert.equal(matchingChecks(result,logicMetadata,filters).length,0);
+  const facets=checkFacets(result,logicMetadata);
+  assert.deepEqual(facets.unlocks,["Progressive Tools","Zone Key: Rostok"]);
+  assert.deepEqual(facets.regions,[{key:"rostok",label:"Rostok"}]);
+  assert.deepEqual(checkReferences(result.checks[0],logicContext).items,facets.unlocks);
+  assert.deepEqual(checkPage(result.checks,999,2),{rows:[result.checks[2]],current:1,pages:2});
+  assert.deepEqual(checkPage([],9),{rows:[],current:0,pages:1});
+  assert.equal(checkPage(result.checks,-1).current,0);
+});
+
+test("summaries expose local key gates and reference traversal follows bounded story dependencies",()=>{
+  const row=logicCheck();row.level="rostok";
+  assert.match(checkSummary(row,logicContext),/^Requires Zone Key: Rostok/);
+  row.logic_details.requirements=[];row.level="Menu";
+  assert.match(checkSummary(row,logicContext),/No additional activity permission/);
+  const context=structuredClone(logicContext);
+  context.events["Zone Key: Rostok"]=[{text:"Calibrate.",items:["Psi helmet"],regions:["cordon"]}];
+  context.events["Psi helmet"]=[{text:"Cycle fixture.",items:["Zone Key: Rostok"],regions:["rostok"]}];
+  const refs=checkReferences(logicCheck(),context);
+  assert.deepEqual(refs.items,["Progressive Tools","Zone Key: Rostok","Psi helmet"]);
+  assert.deepEqual(refs.regions,["rostok","cordon"]);
+  assert.equal(refs.travel.length,3);
+  assert.equal(unlockLabel("Faction Goodwill: army",{discovery_types:[{token:"faction:army",name:"Military"}]}),"Faction Goodwill: Military");
+  assert.equal(unlockLabel("Progressive Tools",{}),"Progressive Tools");
+});
+
+test("check cards render logic and native completion separately and treat all catalogue strings as text",()=>{
+  const oldDocument=globalThis.document;const doc=rewardDocument();globalThis.document=doc;
+  const content=node=>[node.textContent??"",...node.children.map(content)].join(" ");
+  try {
+    const row=logicCheck("<img src=x onerror=bad()>",true);row.logic_details.source_group="mutant";
+    const card=checkCard(row,logicMetadata,logicContext),text=content(card);
+    assert.equal(card.tag,"details");assert.match(text,/AP placement access/);
+    assert.match(text,/What completes it in GAMMA/);assert.match(text,/Rare tail/);
+    assert.match(text,/Zone Key: Rostok/);assert.match(text,/Boar/);
+    assert.equal(card.children[0].children[0].children[1].textContent,row.name);
+    assert.match(content(checkCard(logicCheck(),logicMetadata,logicContext)),/Progression and useful rewards are permitted/);
+    const unrestricted=logicCheck();unrestricted.logic_details.requirements=[];
+    unrestricted.logic_details.placement={filler_only:false,reasons:[],restrictions:[],blocked_items:[]};
+    assert.match(content(checkCard(unrestricted,logicMetadata,logicContext)),/No extra activity prerequisite/);
+  } finally {globalThis.document=oldDocument;}
+});
+
+test("check page uses saved draft, filters and pagination without mutating settings or generating a seed",async()=>{
+  const oldDocument=globalThis.document,oldWindow=globalThis.window,oldOption=globalThis.Option;
+  const doc=rewardDocument();globalThis.document=doc;
+  const storage=draftStorage();saveDraft(navigationDraft,storage);globalThis.window={sessionStorage:storage};
+  const html=readFileSync(new URL("../../web/generator/checks.html",import.meta.url),"utf8");
+  for (const match of html.matchAll(/\bid="([^"]+)"/g)) {
+    const element=doc.createElement("div");element.id=match[1];element.value="";
+    element.scrollIntoView=()=>{};doc.root.append(element);
+  }
+  globalThis.Option=class {constructor(text,value){const row=doc.createElement("option");row.textContent=text;row.value=value;return row;}};
+  const result={checks:Array.from({length:21},(_,i)=>logicCheck(`Kill ${i+1}`,i===20)),logic_context:logicContext,validation_error:"Over capacity"};
+  const calls=[];
+  try {
+    await startCheckExplorer(async(url,request)=>{calls.push([url,request]);return {ok:true,json:async()=>url==="/api/metadata"?logicMetadata:result};});
+    const get=id=>doc.getElementById(id);
+    assert.equal(get("check-list").children.length,20);assert.equal(get("filler-total").textContent,1);
+    assert.equal(get("next-page").disabled,false);
+    get("next-page").listeners.click();assert.equal(get("check-list").children.length,1);
+    get("previous-page").listeners.click();assert.equal(get("check-list").children.length,20);
+    get("filter-policy").value="filler";get("filter-policy").listeners.change();
+    assert.equal(get("check-list").children.length,1);assert.equal(get("next-page").disabled,true);
+    get("search").value="nonsense";get("search").listeners.input();assert.equal(get("empty-results").hidden,false);
+    get("reset-filters").listeners.click();assert.equal(get("check-list").children.length,20);
+    assert.equal(get("empty-results").hidden,true);assert.match(get("connection").textContent,/Budget warning/);
+    assert.deepEqual(JSON.parse(calls[1][1].body).options,navigationDraft.options);
+    assert.deepEqual(calls.map(row=>row[0]),["/api/metadata","/api/preview"]);
+    assert.deepEqual(loadDraft(storage).draft,{version:1,...navigationDraft});
+  } finally {globalThis.document=oldDocument;globalThis.window=oldWindow;globalThis.Option=oldOption;}
+});
 
 test("canonical no-weapons previews never make temporary omissions permanent", () => {
   const form = new DraftConfiguration();

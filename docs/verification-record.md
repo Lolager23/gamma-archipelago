@@ -1,5 +1,35 @@
 # Verification record
 
+## 4 December 2026 — check logic explorer (stacked on discovery settings)
+
+The check explorer now explains equipment and additional receipt requirements,
+regional source/diversity limits, story/calibration/travel dependencies, goodwill
+assumptions, native completion and reward-placement restrictions. It preserves
+the raw catalogue `logic` field and adds read-only explanation data. No generation
+rule, published ID, configuration digest or game script changed.
+
+Affected verification against `origin/codex/generator-discovery-settings` **passed**:
+lint, format, strict typing, catalogue build, **106 Python regressions** and
+**42 Node tests**. Changed Python modules independently reached at least
+**98.72% line / 97.50% branch coverage**; six of the seven reached 100% of both.
+The real local HTTP handler checks the additive preview contract. Actual APWorld
+tests compare every enabled check/reward pair's static policy in four representative
+configurations and exercise the Class D tool and two-northern-region exoskeleton
+access predicates. These are source/runtime regressions, not engine acceptance.
+
+Browser inspection **passed** for saved-draft navigation, Class D explanations,
+local story-event guides, generic mutant diversity, filler filtering, map key and
+shutdown summaries, disclosure layout and absence of captured browser errors.
+The browser draft is preserved. Native source inspection corrected completion
+wording: firearm tools are planning-only, whereas some late-gear routes remain
+native observation gates; the exoskeleton observation explicitly bypasses its AP
+route assumptions. See [the explorer guide](check-logic-explorer.md).
+
+Native gameplay acceptance and full release sweeps are **not run**. No game launch,
+deployment, active-session/server switch, save mutation, developer-panel change or
+protected normal-game write occurred. The local planner alone was refreshed.
+Exact-head Windows/Linux CI results are recorded on the PR.
+
 ## Known hints in tracker chat - 29 November 2026
 
 The chat view now keeps the complete server-known hint list separate from its
