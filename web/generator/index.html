@@ -22,7 +22,7 @@
       <a class="nav-active" href="/" aria-current="page">Seed workbench</a
       ><a href="/checks">Check explorer</a
       ><a href="/rewards">Reward explorer</a
-      ><a href="#playtime">Playtime calculator</a>
+      ><a href="/playtime">Playtime calculator</a>
       <div class="rail-bottom">
         <span class="version">1.0.0rc1</span>
         <p>Private development candidate<br />Archipelago 0.6.8</p>
@@ -94,7 +94,7 @@
         </div>
         <div class="stat">
           <span data-help="playtime">ESTIMATED GOAL ROUTE</span><strong id="time-total">—</strong
-          ><small>Adjustable, uncalibrated estimate</small>
+          ><small>Adjustable, uncalibrated estimate · <a href="/playtime">Tune estimate →</a></small>
         </div>
       </section>
       <div class="workspace">
@@ -245,39 +245,6 @@
           </section>
         </aside>
       </div>
-      <section id="playtime" class="panel calculator">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">PLAN YOUR EVENINGS</span>
-            <h2 data-help="playtime">How long in the Zone?</h2>
-          </div>
-          <span class="estimate-tag">HEURISTIC · NOT TELEMETRY</span>
-        </div>
-        <p class="section-note">
-          Tune these assumptions to your playstyle. Estimates are scenarios, not
-          measured completion times.
-        </p>
-        <div class="calculator-layout">
-          <div id="assumption-options" class="assumption-grid"></div>
-          <div class="time-results">
-            <span data-help="playtime">GOAL-ORIENTED RUN</span><strong id="goal-range">—</strong
-            ><span data-help="playtime">ALL ENABLED CHECKS</span
-            ><strong id="completion-range">—</strong
-            ><small id="session-copy"></small>
-            <div id="breakdown"></div>
-          </div>
-        </div>
-        <details>
-          <summary data-help="playtime">How the estimate is calculated</summary>
-          <p id="estimate-method"></p>
-          <p>
-            No measured playtime data is available yet. Encounter luck, faction
-            access, task availability, deaths and other players can extend a run
-            beyond this range. Checking every location is optional for most
-            goals.
-          </p>
-        </details>
-      </section>
       <footer>
         <span>GAMMA ARCHIPELAGO · SEED WORKBENCH</span
         ><span>Local planning. Deliberate progression.</span>

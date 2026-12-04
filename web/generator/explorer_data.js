@@ -15,5 +15,5 @@ export async function explorerData(fetchPage = fetch) {
   const context = saved.draft ?
     `Current generator draft · ${saved.draft.name} · ${metadata.goals.find(row => row.value === Number(options.goal))?.label ?? "Custom goal"}` :
     "Standard preset · Open the seed workbench to configure your world.";
-  return {metadata, result, context, draftError: saved.error};
+  return {metadata, result, context, draftError: saved.error, draft: saved.draft, options};
 }

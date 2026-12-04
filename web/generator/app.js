@@ -2,7 +2,6 @@ import {
   $,
   categoryOptions,
   loadoutOptions,
-  assumptionOptions,
   showSummary,
   advancedOptions,
   syncAdvanced,
@@ -13,6 +12,7 @@ import { syncCategoryPanels } from "./category_cards.js";
 import { parkCategorySettings, mountCategorySettings } from "./category_settings.js";
 import { syncControlVisibility } from "./control_visibility.js";
 import { loadDraft, saveDraft } from "./draft_storage.js";
+import { redirectLegacyCalculator } from "./legacy_navigation.js";
 import { rewardControls, syncRewardControls } from "./reward_controls.js";
 import { milestoneControls, milestoneGroups, profileMilestones } from "./milestone_controls.js";
 import {
@@ -291,11 +291,6 @@ async function start() {
         value.default,
       ]),
     ), ...saved.draft?.assumptions};
-    assumptionOptions(metadata.assumptions, assumptions, (key, value) => {
-      assumptions[key] = value;
-      form.invalidate();
-      schedule();
-    });
     bindControls();
     if (saved.draft) {
       const draft = saved.draft;
@@ -316,4 +311,4 @@ async function start() {
   }
 }
 
-start();
+if (!redirectLegacyCalculator(window)) start();

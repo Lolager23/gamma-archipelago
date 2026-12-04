@@ -1,5 +1,31 @@
 # Verification record
 
+## 4 December 2026 — separate playtime calculator page
+
+The calculator's assumption sliders, goal/full-check estimates, sessions, breakdown
+and methodology moved from the seed workbench to `/playtime`. All sidebar links
+point there; legacy `/#playtime` bookmarks redirect without overwriting the draft.
+The workbench retains its compact headline time/session summary and a calculator
+link. The underlying estimation model, AP rules and saved-session contracts are
+unchanged.
+
+Affected verification against `origin/codex/check-logic-explorer` **passed**:
+lint, format, strict typing, catalogue build, **106 Python regressions** and
+**47 Node tests**. The changed HTTP module reached **100% line and branch coverage**.
+Tests cover route/assets, standalone-page navigation, full-precision seed and
+option preservation, assumption persistence, default browser timer invocation,
+debouncing, out-of-order responses/errors, failed storage and capacity diagnostics.
+
+Browser acceptance **passed** for the legacy bookmark redirect, retained Living
+Legend draft, standalone layout, live session-length recalculation, round-trip
+workbench summaries and restoration of the original assumption. Browser testing
+caught and corrected an illegal native timer receiver before publication; its
+reproducing regression is included. No native game acceptance was required or run.
+
+No game launch, deployment, active AP server/session change, save mutation,
+developer-panel change or protected normal-game write occurred. Only the private
+local planner was refreshed. Exact-head Windows/Linux CI is recorded on the PR.
+
 ## 4 December 2026 — check logic explorer (stacked on discovery settings)
 
 The check explorer now explains equipment and additional receipt requirements,

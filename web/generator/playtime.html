@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GAMMA · Playtime calculator</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/playtime.js"></script>
+  </head>
+  <body>
+    <aside class="rail">
+      <a class="brand" href="/" aria-label="GAMMA workbench home"><span class="brand-mark">A</span><span>GAMMA<span class="brand-sub">ARCHIPELAGO</span></span></a>
+      <div class="rail-rule"></div><div class="rail-label">PLANNING TOOLS</div>
+      <a href="/">Seed workbench</a><a href="/checks">Check explorer</a><a href="/rewards">Reward explorer</a><a href="/playtime" class="nav-active" aria-current="page">Playtime calculator</a>
+      <div class="rail-bottom"><span class="version">1.0.0rc1</span><p>Local settings preview<br />Archipelago 0.6.8</p><p>In-game acceptance is pending.</p></div>
+    </aside>
+    <main class="explorer-page playtime-page">
+      <header><span class="eyebrow">GAMMA ARCHIPELAGO</span><span class="local-badge">LOCAL PLANNER</span></header>
+      <section class="intro"><div>
+        <h1 data-help="playtime">Playtime calculator</h1>
+        <p id="draft-context">Loading generator settings…</p>
+        <p><a class="back-to-workbench" href="/">← Edit settings in the seed workbench</a></p>
+      </div></section>
+      <p id="connection" role="status">Loading estimates…</p>
+      <p id="draft-status" class="validation error" role="status" hidden></p>
+      <section id="playtime" class="panel calculator">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">PLAN YOUR EVENINGS</span>
+            <h2 data-help="playtime">How long in the Zone?</h2>
+          </div>
+          <span class="estimate-tag">HEURISTIC · NOT TELEMETRY</span>
+        </div>
+        <p class="section-note">
+          Tune these assumptions to your playstyle. Estimates are scenarios, not
+          measured completion times.
+        </p>
+        <div class="calculator-layout">
+          <div id="assumption-options" class="assumption-grid"></div>
+          <div class="time-results">
+            <span data-help="playtime">GOAL-ORIENTED RUN</span><strong id="goal-range">—</strong
+            ><span data-help="playtime">ALL ENABLED CHECKS</span
+            ><strong id="completion-range">—</strong
+            ><small id="session-copy"></small>
+            <span data-help="session_hours">GOAL-ROUTE SESSIONS</span><strong id="sessions-summary">—</strong>
+            <div id="breakdown"></div>
+          </div>
+        </div>
+        <details>
+          <summary data-help="playtime">How the estimate is calculated</summary>
+          <p id="estimate-method"></p>
+          <p>
+            No measured playtime data is available yet. Encounter luck, faction
+            access, task availability, deaths and other players can extend a run
+            beyond this range. Checking every location is optional for most
+            goals.
+          </p>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>
