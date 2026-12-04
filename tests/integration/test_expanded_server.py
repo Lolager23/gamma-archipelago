@@ -16,6 +16,7 @@ from Utils import restricted_loads
 from worlds.gamma.client import GammaContext
 
 from gamma_archipelago.bridge import FileBridge
+from gamma_archipelago.game_commands import GameRequest
 from gamma_archipelago.presets import presets
 
 pytestmark = [pytest.mark.integration, pytest.mark.server]
@@ -25,6 +26,32 @@ async def until(predicate):
     async with asyncio.timeout(20):
         while not predicate():
             await asyncio.sleep(0.01)
+
+
+async def show_known_hints(client, server, sequence, *, found):
+    key = f"_read_hints_{client.team}_{client.slot}"
+    client.stored_data.pop(key, None)
+    points = MultiServer.get_slot_points(server, client.team, client.slot)
+    history = client.session.item_ids
+    checks = set(server.location_checks[client.team, client.slot])
+    original = client.bridge.read_commands
+    client.bridge.read_commands = lambda *_: ("c" * 16, (GameRequest(sequence, "say", "!hint"),))
+    try:
+        await client.poll_game_once()
+        await until(lambda: key in client.stored_data)
+        assert len(client.stored_data[key]) == 1
+        assert client.stored_data[key][0]["found"] is found
+        await client.poll_game_once()
+        text = (client.bridge.directory / "known_hints.txt").read_text()
+        assert text.startswith("GAMMA_AP_HINTS|1") and text.endswith("end|1\n")
+        message = bytes.fromhex(text.split("message|1|", 1)[1].splitlines()[0]).decode()
+        assert "Hint" in message and "35m" not in message
+        assert ("(found)" in message) is found
+        assert MultiServer.get_slot_points(server, client.team, client.slot) == points
+        assert client.session.item_ids == history
+        assert server.location_checks[client.team, client.slot] == checks
+    finally:
+        client.bridge.read_commands = original
 
 
 def write_snapshot(client, *, received=0):
@@ -181,6 +208,7 @@ def test_two_gamma_slots_and_foreign_game_transfer_restart_and_each_goal(
                 await until(lambda: quest.slot is not None)
                 if scout_case:
                     first = clients[0]
+                    assert set(range(28052930, 28052933)) <= first.session.allowed_locations
                     requests = first.bridge.directory / "scout_requests.txt"
                     requests.write_text(
                         "\n".join(
@@ -216,6 +244,7 @@ def test_two_gamma_slots_and_foreign_game_transfer_restart_and_each_goal(
                     assert not server.location_checks[(first.team, first.slot)]
                     assert not first.session.item_ids
                     assert not first.session.notices
+                    await show_known_hints(first, server, 1, found=False)
                 await quest.send_msgs(
                     [{"cmd": "LocationChecks", "locations": list(server.locations[quest.slot])}]
                 )
@@ -251,6 +280,8 @@ def test_two_gamma_slots_and_foreign_game_transfer_restart_and_each_goal(
                         )
                         assert client.session.item_ids.count(28051911) == 3
                 assert any(item.player != clients[0].slot for item in clients[0].items_received)
+                if scout_case:
+                    await show_known_hints(clients[0], server, 2, found=True)
                 await until(lambda: any(key.startswith("s:") for key in clients[0].session.notices))
                 original = clients[0]
                 key, history = original.session.session_key, original.session.item_ids

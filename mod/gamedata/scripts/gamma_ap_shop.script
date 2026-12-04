@@ -20,7 +20,8 @@ function validate(state)
         if not offer or type(payment) ~= "table" or payment.price ~= offer.price
             or not integer(payment.balance_before,offer.price,2147483647)
             or not state.session_key or not state.configuration
-            or state.configuration.options.checks_shop_purchases ~= 1 then return false end
+            or state.configuration.options.checks_shop_purchases ~= 1
+            or (offer.revision or 0) > (state.configuration.options.shop_contract_revision or 0) then return false end
     end
     return true
 end

@@ -69,25 +69,64 @@ def test_named_offer_debits_exact_price_and_queues_one_check_without_a_world_upd
     assert not buy(game)[0] and engine.debits == 1
 
 
-def test_each_merchant_has_three_distinct_finite_offers_and_all_nine_can_be_bought(lua):
+def test_each_merchant_has_three_distinct_finite_offers_and_all_twelve_can_be_bought(lua):
     game, engine = shop_game(lua)
-    engine.money = 75000
+    engine.money = 100000
     for shop, first in (
         ("esc_m_trader", OFFER),
         ("bar_visitors_barman_stalker_trader", OFFER + 3),
         ("yan_stalker_sakharov", OFFER + 6),
+        ("zat_a2_stalker_barmen", OFFER + 9),
     ):
         engine.story = shop
         engine.level = {
             "esc_m_trader": "l01_escape",
             "bar_visitors_barman_stalker_trader": "l05_bar",
             "yan_stalker_sakharov": "l08_yantar",
+            "zat_a2_stalker_barmen": "zaton",
         }[shop]
         assert [row.id for row in game.shop_view().rows.values()] == list(range(first, first + 3))
         for identity in range(first, first + 3):
             assert buy(game, identity)[0]
-    assert engine.money == 0 and engine.debits == 9
-    assert set(progress(lua, game).checks.keys()) >= set(range(OFFER, OFFER + 9))
+    assert engine.money == 0 and engine.debits == 12
+    assert set(progress(lua, game).checks.keys()) >= set(range(OFFER, OFFER + 12))
+
+
+def test_beard_contracts_cannot_be_bought_at_sidorovich_and_survive_save_load(lua):
+    game, engine = shop_game(lua)
+    beard_offer = OFFER + 9
+    assert not buy(game, beard_offer)[0] and engine.debits == 0
+    engine.story, engine.level = "zat_a2_stalker_barmen", "zaton"
+    assert not buy(game)[0] and engine.debits == 0
+    assert buy(game, beard_offer)[0]
+    assert engine.money == 22500 and engine.debits == 1
+    game.load_state(saved_state(lua, game))
+    assert game.shop_view().rows[1].completed
+    assert not buy(game, beard_offer)[0] and engine.debits == 1
+
+
+def test_old_shop_seed_keeps_nine_checks_and_cannot_charge_for_a_beard_contract(lua):
+    game, engine = shop_game(lua, shop_contract_revision=0)
+    assert not set(progress(lua, game).enabled_checks.keys()) & set(range(OFFER + 9, OFFER + 12))
+    assert buy(game)[0] and engine.debits == 1
+    before = saved_state(lua, game)
+    before.gamma_archipelago_v1.configuration.options.shop_contract_revision = None
+    game.load_state(before)
+    assert not progress(lua, game).refused_save
+    engine.story, engine.level = "zat_a2_stalker_barmen", "zaton"
+    assert len(game.shop_view().rows) == 0
+    assert not buy(game, OFFER + 9)[0] and engine.debits == 1
+    assert OFFER in progress(lua, game).checks
+
+
+def test_old_shop_save_refuses_a_payment_intent_from_the_new_beard_revision(lua):
+    game, _ = shop_game(lua, shop_contract_revision=0)
+    saved = saved_state(lua, game)
+    saved.gamma_archipelago_v1.shop_payments = lua.table_from(
+        {OFFER + 9: lua.table(price=2500, balance_before=5000)}
+    )
+    game.load_state(saved)
+    assert progress(lua, game).refused_save
 
 
 @pytest.mark.parametrize(
@@ -302,21 +341,28 @@ def test_shop_reward_details_respect_the_seed_scouting_option(lua, mode, new_log
         assert row.reward.item == "Foreign Key" and row.reward.player == "Friend"
 
 
-def test_trader_region_and_zone_permissions_match_ap_world_access(lua):
+@pytest.mark.parametrize(
+    "story,region,identity",
+    [
+        ("bar_visitors_barman_stalker_trader", "l05_bar", OFFER + 3),
+        ("zat_a2_stalker_barmen", "zaton", OFFER + 9),
+    ],
+)
+def test_trader_region_and_zone_permissions_match_ap_world_access(lua, story, region, identity):
     from .test_tracker import state_for
 
     _, engine = shop_game(lua)
     state = state_for(lua, checks_shop_purchases=1, rewards_zone_keys=1)
     module = lua.globals().gamma_ap_shop
-    engine.story = "bar_visitors_barman_stalker_trader"
+    engine.story = story
     assert len(module.snapshot(state).rows) == 0
-    assert not module.purchase(state, OFFER + 3, KEY, 1)[0] and engine.debits == 0
-    engine.level = "l05_bar"
+    assert not module.purchase(state, identity, KEY, 1)[0] and engine.debits == 0
+    engine.level = region
     assert len(module.snapshot(state).rows) == 0
-    assert "zone access" in module.purchase(state, OFFER + 3, KEY, 1)[1]
-    state.unlocks.zone_l05_bar = True
+    assert "zone access" in module.purchase(state, identity, KEY, 1)[1]
+    state.unlocks["zone_" + region] = True
     assert len(module.snapshot(state).rows) == 3
-    assert module.purchase(state, OFFER + 3, KEY, 1)[0]
+    assert module.purchase(state, identity, KEY, 1)[0]
 
 
 def test_new_paid_shop_contracts_remain_buyable_when_fragile_checks_are_omitted(lua):
