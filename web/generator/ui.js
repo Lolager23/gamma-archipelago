@@ -96,7 +96,7 @@ export function advancedOptions(metadata, options, change) {
   $("advanced-options").replaceChildren(
     ...metadata.advanced.filter(({key}) =>
       !["reward_quantities", "varied_filler", "randomized_stash_loot"].includes(key) &&
-      (!options.equipment_class_progression || !/^initial_.*_class$/.test(key))).map(({ key, label, maximum, choices, choice_values }) => {
+      !/^initial_.*_class$/.test(key)).map(({ key, label, maximum, choices, choice_values }) => {
       const row = element("label", label, "", metadata.help?.[key]);
       const input = document.createElement(choices ? "select" : "input");
       input.setAttribute("aria-label", label);
