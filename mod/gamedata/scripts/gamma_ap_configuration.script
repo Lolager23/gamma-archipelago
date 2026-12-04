@@ -24,7 +24,12 @@ function parse(content, key, digest)
         return nil, "Configuration protocol, session or digest mismatch"
     end
     local count = gamma_ap_protocol.canonical_number(lines[#lines]:match("^end|(.*)$"))
-    if not count or count ~= #lines - 4 or count > 256 then
+    -- Every valid combination fits: scalar options, two 20-row lists and finite exclusions.
+    local maximum_records = 40
+    for _ in pairs(gamma_ap_catalog.config_limits) do maximum_records = maximum_records + 1 end
+    for _ in pairs(gamma_ap_catalog.discovery_sources) do maximum_records = maximum_records + 1 end
+    for _ in pairs(gamma_ap_catalog.quest_type_checks) do maximum_records = maximum_records + 1 end
+    if not count or count ~= #lines - 4 or count > maximum_records then
         return nil, "Configuration record count mismatch"
     end
     local result = {digest=digest, options={}, exclusions={}, thresholds={kill_milestones={}, side_task_milestones={}}}
@@ -41,7 +46,8 @@ function parse(content, key, digest)
             result.options[name] = value
         elseif lines[index]:sub(1,8) == "exclude|" then
             local token = lines[index]:sub(9)
-            local known = false
+            local quest = token:match("^quest:(.+)$")
+            local known = quest and gamma_ap_catalog.quest_type_checks[quest] ~= nil
             for _,source in pairs(gamma_ap_catalog.discovery_sources) do if source.token == token then known = true end end
             if not known or result.exclusions[token] then return nil,"Unknown or duplicate discovery exclusion" end
             result.exclusions[token] = true

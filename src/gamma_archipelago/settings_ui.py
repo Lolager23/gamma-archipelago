@@ -5,6 +5,8 @@ from .generator_help import descriptions
 from .reward_quantities import DEFAULT_COUNTS
 
 CHOICES = {
+    "kill_grind_profile": ["Custom", "Short", "Standard", "Extended"],
+    "side_task_grind_profile": ["Custom", "Short", "Standard", "Extended"],
     "combined_skill_rewards": ["One named skill per reward", "All four skills per reward"],
     "combined_story_checks": ["Two Barkeep/Aslan story checks", "One Barkeep-or-Aslan story check"],
     "shared_faction_goodwill": [
@@ -90,6 +92,8 @@ CHOICES = {
 
 
 LABELS = {
+    "weapon_check_condition": "Weapon condition (%)",
+    "armour_check_condition": "Armour / helmet condition (%)",
     "pda_tracker": "PDA tracker",
     "equipment_check_condition": "Equipment check condition (%)",
     "equipment_class_progression": "Equipment permission system",
@@ -108,7 +112,11 @@ def advanced_options() -> list[dict[str, object]]:
             "key": key,
             "description": help_text[key],
             "label": LABELS.get(key, key.replace("_", " ").capitalize()),
-            "maximum": maximum,
+            "maximum": 100
+            if key in {"weapon_check_condition", "armour_check_condition"}
+            else 3
+            if key in {"kill_grind_profile", "side_task_grind_profile"}
+            else maximum,
             "choices": CHOICES.get(key),
             "choice_values": [0, 2] if key == "shared_faction_goodwill" else None,
         }
@@ -116,6 +124,8 @@ def advanced_options() -> list[dict[str, object]]:
         if key
         not in {
             "ap_start",
+            "grind_profile",
+            "equipment_check_condition",
             "shop_contract_revision",
             "psi_helmet_revision",
             "quest_type_roster",

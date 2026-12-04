@@ -35,6 +35,11 @@ def activity_lines(catalog: dict[str, Any]) -> list[str]:
     lines.append("northern_equipment_regions = " + encoded(list(NORTH)))
     projections = {
         "story_check_groups": catalog["story_check_groups"],
+        "quest_type_checks": {
+            row["key"]: row["id"]
+            for row in catalog["locations"]
+            if row["category"] == "checks_quest_types" and not row.get("retired")
+        },
         "combined_activity_rules": {
             row["id"]: row["combined_logic"]
             for row in catalog["locations"]

@@ -147,6 +147,6 @@ def test_settings_metadata_covers_every_bounded_option_and_roster():
     ],
 )
 def test_grind_profiles_resolve_both_threshold_lists_deterministically(profile, kills, tasks):
-    config = configuration(grind_profile=profile)
+    config = configuration(grind_profile=profile, kill_grind_profile=4, side_task_grind_profile=4)
     assert config.kill_milestones == kills and config.side_task_milestones == tasks
     assert build_configuration(config.to_values()).digest == config.digest

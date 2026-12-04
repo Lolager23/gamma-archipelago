@@ -18,7 +18,7 @@ def test_new_defaults_use_generic_checks_and_named_types_remain_opt_in(group):
     values = {**defaults(), "checks_maps": 0, GROUPS[group]: 1}
     assert values[f"{group}_discovery_mode"] == 1
     generic = build_configuration(values)
-    count = 40 if group == "artefact" else 22 if group == "mutant" else 13
+    count = 40 if group == "artefact" else 18 if group == "mutant" else 13
     assert configured_location_ids(generic) == frozenset(QUOTAS[group][:count])
     named = build_configuration({**values, f"{group}_discovery_mode": 0})
     assert configured_location_ids(named) == frozenset(
@@ -80,14 +80,14 @@ def test_retired_mutants_are_excluded_for_new_seeds_without_redefining_old_saves
     )
     settings = defaults() | {"checks_maps": 0, "checks_mutant_first_kills": 1}
     fresh = build_configuration(settings)
-    assert configured_location_ids(fresh) == frozenset(QUOTAS["mutant"][:22])
+    assert configured_location_ids(fresh) == frozenset(QUOTAS["mutant"][:18])
     for count in (23, 24, 25):
         with pytest.raises(ConfigurationError, match="roster"):
             build_configuration(settings | {"mutant_discovery_count": count})
     # Compatibility defaults and explicit saved [] retain all 25 sources and IDs.
     assert legacy_defaults()["discovery_exclusions"] == []
-    old = build_configuration(settings | {"discovery_exclusions": []})
-    omitted = dict(settings)
+    old = build_configuration(settings | {"discovery_exclusions": [], "mutant_discovery_count": 0})
+    omitted = dict(old.to_values())
     omitted.pop("discovery_exclusions")
     assert build_configuration(omitted).digest == old.digest
     assert configured_location_ids(old) == frozenset(QUOTAS["mutant"])
@@ -149,7 +149,7 @@ def test_vehicle_retirement_preserves_legacy_identity_and_published_id():
     legacy_values = {key: value for key, value in values.items() if key != "quest_type_roster"}
     legacy = build_configuration(legacy_values)
     explicit_legacy = build_configuration({**values, "quest_type_roster": 0})
-    assert len(configured_location_ids(current)) == 12
+    assert len(configured_location_ids(current)) == 11
     assert configured_location_ids(legacy) == configured_location_ids(current) | {28052513}
     assert legacy.digest == explicit_legacy.digest != current.digest
     assert "option|quest_type_roster|" not in encode_configuration("a" * 64, legacy)

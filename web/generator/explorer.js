@@ -1,5 +1,6 @@
 import { $, showRoster, explainStaticControls } from "./ui.js";
 import { loadDraft } from "./draft_storage.js";
+import { restoreOptions } from "./form_state.js";
 
 export function explorerKind(path) {
   if (path === "/checks") return "checks";
@@ -27,7 +28,7 @@ export async function startExplorer(path, fetchPage = fetch) {
   const saved = loadDraft();
   $("draft-status").textContent = saved.error;
   $("draft-status").hidden = !saved.error;
-  const options = {...metadata.presets.standard, ...saved.draft?.options};
+  const options = restoreOptions(metadata.presets.standard, saved.draft?.options ?? {});
   $("draft-context").textContent = saved.draft ?
     `Current generator draft · ${saved.draft.name} · ${metadata.goals.find(row => row.value === Number(options.goal))?.label ?? "Custom goal"}` :
     "Standard preset · Open the seed workbench to configure your world.";
@@ -39,7 +40,9 @@ export async function startExplorer(path, fetchPage = fetch) {
   const render = () => showRoster(result, metadata, kind);
   $("search").addEventListener("input", render);
   render();
-  $("connection").textContent = "Showing this draft’s catalogue. Edit settings in the seed workbench.";
+  $("connection").textContent = result.validation_error
+    ? `Catalogue shown for an over-capacity draft: ${result.validation_error}`
+    : "Showing this draft’s catalogue. Edit settings in the seed workbench.";
 }
 
 if (typeof window !== "undefined") startExplorer(window.location.pathname).catch(error => {

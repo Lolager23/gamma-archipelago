@@ -25,6 +25,14 @@ _items = {row["name"]: row for row in _catalog["items"]}
 CARRY = "Carry Capacity +5 kg"
 
 
+class PoolCapacityError(ValueError):
+    """A calculable budget that cannot be filled without violating check safety."""
+
+    def __init__(self, message: str, budget: "PoolBudget") -> None:
+        super().__init__(message)
+        self.budget = budget
+
+
 @dataclass(frozen=True)
 class PoolBudget:
     required: tuple[str, ...]
@@ -47,6 +55,18 @@ class PoolBudget:
             "eligible_checks": self.eligible_checks,
             "starting_items": dict(self.starting),
             "starting_from_pool": dict(self.from_pool),
+            "filler_only_checks": self.network_checks - self.eligible_checks,
+            "useful_requested": useful_count(
+                Counter(self.required + self.convenience) - Counter(dict(self.from_pool))
+            ),
+            "useful_shortfall": max(
+                0,
+                useful_count(
+                    Counter(self.required + self.convenience) - Counter(dict(self.from_pool))
+                )
+                - self.eligible_checks,
+            ),
+            "total_shortfall": max(0, -self.filler_slots),
         }
 
 
@@ -160,10 +180,26 @@ def budget_pool(
         raise ValueError("Starting-from-pool requests must fit guaranteed permission/carry copies")
     extra_slots = extras.total()
     total_useful = useful_count(required + extras + Counter({CARRY: convenience}) - depleted)
+    budget = PoolBudget(
+        tuple(required.elements()),
+        (CARRY,) * convenience + tuple(extras.elements()),
+        slots - required.total() - convenience - extra_slots,
+        slots,
+        eligible,
+        tuple(sorted(collected.items())),
+        tuple(sorted(depleted.items())),
+    )
     if required.total() + convenience + extra_slots > slots or total_useful > eligible:
-        raise ValueError(
-            "Requested reward quantities exceed available reliable checks; "
-            "enable more checks or reduce reward counts"
+        excess = max(total_useful - eligible, -budget.filler_slots)
+        noun = "copy" if excess == 1 else "copies"
+        raise PoolCapacityError(
+            f"Guaranteed rewards need {slots - budget.filler_slots} of {slots} slots. "
+            f"Progression/useful rewards need {total_useful} reliable checks; "
+            f"only {eligible} are available "
+            f"({slots - eligible} of {slots} checks accept filler only). "
+            f"Remove at least {excess} guaranteed {noun} "
+            "or enable more reliable checks.",
+            budget,
         )
     zone_remaining = any(
         row.get("category") == "rewards_zone_keys" and required[name] > depleted[name]
@@ -177,12 +213,4 @@ def budget_pool(
             "Protected opening needs more reliable Cordon checks: enable settlements, "
             "relax locked starting gear, or select the legacy/challenge opening"
         )
-    return PoolBudget(
-        tuple(required.elements()),
-        (CARRY,) * convenience + tuple(extras.elements()),
-        slots - required.total() - convenience - extra_slots,
-        slots,
-        eligible,
-        tuple(sorted(collected.items())),
-        tuple(sorted(depleted.items())),
-    )
+    return budget

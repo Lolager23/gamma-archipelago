@@ -116,6 +116,7 @@ def test_default_mutant_roster_omits_the_three_retired_types_in_the_tracker(lua,
     for identity in retired:
         state.discoveries[identity] = True
     data = lua.globals().gamma_ap_discovery.remaining(state).mutant
-    assert data.total_types == data.total_checks == 22
+    assert data.total_types == 22
+    assert data.total_checks == (18 if mode else 22)
     assert data.recorded_types == 0
     assert not retired & {row.id for row in data.remaining.values()}

@@ -21,7 +21,7 @@ def progress(lua, game):
     return saved_state(lua, game).gamma_archipelago_v1
 
 
-def test_fresh_native_roster_ignores_retired_types_and_caps_at_22(lua):
+def test_fresh_native_roster_ignores_retired_types_and_caps_at_18(lua):
     from gamma_archipelago.discovery import DEFAULT_EXCLUSIONS
 
     game, _, configuration = discovery_game(lua, checks_mutant_first_kills=1)
@@ -30,8 +30,8 @@ def test_fresh_native_roster_ignores_retired_types_and_caps_at_22(lua):
     for token, id_ in SOURCES["mutant"].items():
         assert bool(module.record(state, id_)) is (token not in DEFAULT_EXCLUSIONS)
     assert len(list(state.discoveries)) == 22
-    assert all(state.checks[id_] for id_ in QUOTAS["mutant"][:22])
-    assert not any(state.enabled_checks[id_] for id_ in QUOTAS["mutant"][22:])
+    assert all(state.checks[id_] for id_ in QUOTAS["mutant"][:18])
+    assert not any(state.enabled_checks[id_] for id_ in QUOTAS["mutant"][18:])
     assert configuration.discovery_exclusions == DEFAULT_EXCLUSIONS
 
 

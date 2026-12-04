@@ -76,14 +76,8 @@
         ><label data-help="goal">Completion goal<select id="goal"></select></label>
       </section>
       <div id="category-settings-staging" hidden>
-        <label data-config="kill_milestones" data-persistent-config>Kill totals
-          <input data-help="kill-milestones" id="kill-milestones" value="10, 25, 50, 100" aria-describedby="kill-milestone-help" />
-          <small id="kill-milestone-help">Comma-separated, increasing totals. 1–20 milestones, each from 1 to 10,000. Select Custom in the shared grind profile to edit.</small>
-        </label>
-        <label data-config="side_task_milestones" data-persistent-config>Side-task totals
-          <input data-help="task-milestones" id="task-milestones" value="5, 10, 20, 40" aria-describedby="task-milestone-help" />
-          <small id="task-milestone-help">Comma-separated, increasing totals. 1–20 milestones, each from 1 to 10,000. Select Custom in the shared grind profile to edit.</small>
-        </label>
+        <div data-config="kill_milestones" data-persistent-config><h4>Kill totals</h4><div id="kill-milestones"></div></div>
+        <div data-config="side_task_milestones" data-persistent-config><h4>Side-task totals</h4><div id="task-milestones"></div></div>
         <label class="toggle-extra" data-config="zone_unlock_travel" data-persistent-config>
           <input data-option="zone_unlock_travel" data-help="unlock-travel" id="unlock-travel" type="checkbox" /> Offer one optional settlement trip when a zone key is received
         </label>
@@ -114,6 +108,7 @@
               <span id="preset-status" class="subtle"
                 >Preset configuration</span
               >
+              <button id="undo-settings" class="secondary" type="button" title="Restore all check, reward and loadout settings from immediately before this preset or profile change. Later edits will also be replaced." hidden>Undo</button>
             </div>
             <div class="tabs" role="tablist" aria-label="Configuration">
               <button

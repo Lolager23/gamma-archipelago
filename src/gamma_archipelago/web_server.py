@@ -23,6 +23,8 @@ ASSETS = {
     "/control_visibility.js": "control_visibility.js",
     "/category_cards.js": "category_cards.js",
     "/category_settings.js": "category_settings.js",
+    "/discovery_controls.js": "discovery_controls.js",
+    "/milestone_controls.js": "milestone_controls.js",
 }
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript"}
 
@@ -127,7 +129,11 @@ def make_handler(assets: Path, generator: SeedGenerator) -> type[BaseHTTPRequest
                 return
             try:
                 request = self._body()
-                result = preview(request["options"], request.get("assumptions", {}))
+                result = preview(
+                    request["options"],
+                    request.get("assumptions", {}),
+                    allow_invalid_budget=self.path == "/api/preview",
+                )
                 if self.path == "/api/preview":
                     self._json(200, result)
                 else:

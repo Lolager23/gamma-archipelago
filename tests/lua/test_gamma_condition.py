@@ -43,7 +43,7 @@ def parts_api(lua, values):
 def test_firearm_threshold_uses_mean_of_native_parts_not_forced_engine_condition(
     lua, values, minimum, expected
 ):
-    state = fresh(lua, equipment_check_condition=minimum)
+    state = fresh(lua, weapon_check_condition=minimum)
     module = native(lua)
     lua.globals().metadata.smg = lua.table(
         kind="w_smg", repair_type="pistol", parent_section="smg_base"

@@ -10838,5 +10838,482 @@
         "nightvision_3": 3
       }
     }
+  },
+  "discovery_display": {
+    "artefact:af_atom": {
+      "name": "Atom",
+      "tier": null,
+      "upgrade_from": [],
+      "spawn_weight": 0
+    },
+    "artefact:af_ball": {
+      "name": "Ball",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_baloon": {
+      "name": "Bubble",
+      "tier": 3,
+      "upgrade_from": [
+        "af_bracelet",
+        "af_cristall"
+      ],
+      "spawn_weight": 7
+    },
+    "artefact:af_bat": {
+      "name": "Bat",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 15
+    },
+    "artefact:af_black_angel": {
+      "name": "Black Angel",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_black_spray": {
+      "name": "Black Spray",
+      "tier": 3,
+      "upgrade_from": [
+        "af_dummy_dummy",
+        "af_sponge"
+      ],
+      "spawn_weight": 7
+    },
+    "artefact:af_blood": {
+      "name": "Stone Blood",
+      "tier": 1,
+      "upgrade_from": [
+        "af_sandstone"
+      ],
+      "spawn_weight": 27
+    },
+    "artefact:af_bracelet": {
+      "name": "Bracelet",
+      "tier": 2,
+      "upgrade_from": [
+        "af_blood"
+      ],
+      "spawn_weight": 22
+    },
+    "artefact:af_cell": {
+      "name": "Cell",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_chelust": {
+      "name": "Chain",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 35
+    },
+    "artefact:af_cocoon": {
+      "name": "Cocoon",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_compass": {
+      "name": "Compass",
+      "tier": 4,
+      "upgrade_from": [
+        "af_full_empty",
+        "af_black_spray"
+      ],
+      "spawn_weight": 0
+    },
+    "artefact:af_cristall": {
+      "name": "Crystal",
+      "tier": 2,
+      "upgrade_from": [
+        "af_dummy_glassbeads"
+      ],
+      "spawn_weight": 22
+    },
+    "artefact:af_cristall_flower": {
+      "name": "Stone Flower",
+      "tier": 1,
+      "upgrade_from": [
+        "af_black_angel"
+      ],
+      "spawn_weight": 27
+    },
+    "artefact:af_death_lamp": {
+      "name": "Death Lamp",
+      "tier": null,
+      "upgrade_from": [],
+      "spawn_weight": 6
+    },
+    "artefact:af_dragon_eye": {
+      "name": "Dragon's eye",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_dummy_battery": {
+      "name": "Battery",
+      "tier": 1,
+      "upgrade_from": [
+        "af_generator"
+      ],
+      "spawn_weight": 27
+    },
+    "artefact:af_dummy_dummy": {
+      "name": "Shell",
+      "tier": 2,
+      "upgrade_from": [
+        "af_dummy_battery"
+      ],
+      "spawn_weight": 22
+    },
+    "artefact:af_dummy_glassbeads": {
+      "name": "Mama's Beads",
+      "tier": 1,
+      "upgrade_from": [
+        "af_sun"
+      ],
+      "spawn_weight": 27
+    },
+    "artefact:af_ear": {
+      "name": "Heart",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_electra_flash": {
+      "name": "Flash",
+      "tier": 3,
+      "upgrade_from": [
+        "af_ring",
+        "af_electra_moonlight"
+      ],
+      "spawn_weight": 7
+    },
+    "artefact:af_electra_moonlight": {
+      "name": "Moonlight",
+      "tier": 2,
+      "upgrade_from": [
+        "af_dummy_battery"
+      ],
+      "spawn_weight": 22
+    },
+    "artefact:af_electra_sparkler": {
+      "name": "Sparkler",
+      "tier": 1,
+      "upgrade_from": [
+        "af_fonar"
+      ],
+      "spawn_weight": 27
+    },
+    "artefact:af_elektron": {
+      "name": "Electron",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_empty": {
+      "name": "Empty",
+      "tier": 2,
+      "upgrade_from": [
+        "af_medusa"
+      ],
+      "spawn_weight": 22
+    },
+    "artefact:af_eye": {
+      "name": "Eye",
+      "tier": 2,
+      "upgrade_from": [
+        "af_blood"
+      ],
+      "spawn_weight": 22
+    },
+    "artefact:af_fire": {
+      "name": "Flame",
+      "tier": 3,
+      "upgrade_from": [
+        "af_pin",
+        "af_eye"
+      ],
+      "spawn_weight": 7
+    },
+    "artefact:af_fireball": {
+      "name": "Fireball",
+      "tier": 3,
+      "upgrade_from": [
+        "af_cristall",
+        "af_lobster_eyes"
+      ],
+      "spawn_weight": 7
+    },
+    "artefact:af_fonar": {
+      "name": "Lamp",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 35
+    },
+    "artefact:af_fountain": {
+      "name": "Fountain",
+      "tier": null,
+      "upgrade_from": [],
+      "spawn_weight": 0
+    },
+    "artefact:af_full_empty": {
+      "name": "Full Empty",
+      "tier": 3,
+      "upgrade_from": [
+        "af_empty",
+        "af_vyvert"
+      ],
+      "spawn_weight": 0
+    },
+    "artefact:af_fuzz_kolobok": {
+      "name": "Kolobok",
+      "tier": 2,
+      "upgrade_from": [
+        "af_soul"
+      ],
+      "spawn_weight": 22
+    },
+    "artefact:af_generator": {
+      "name": "Generator",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_glass": {
+      "name": "Firefly",
+      "tier": 3,
+      "upgrade_from": [
+        "af_fuzz_kolobok"
+      ],
+      "spawn_weight": 7
+    },
+    "artefact:af_gold_fish": {
+      "name": "Goldfish",
+      "tier": 3,
+      "upgrade_from": [
+        "af_gravi"
+      ],
+      "spawn_weight": 1
+    },
+    "artefact:af_grapes": {
+      "name": "Grapes",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_gravi": {
+      "name": "Gravi",
+      "tier": 2,
+      "upgrade_from": [
+        "af_night_star"
+      ],
+      "spawn_weight": 22
+    },
+    "artefact:af_ice": {
+      "name": "Snowflake",
+      "tier": 3,
+      "upgrade_from": [
+        "af_ring"
+      ],
+      "spawn_weight": 7
+    },
+    "artefact:af_itcher": {
+      "name": "Itcher",
+      "tier": 1,
+      "upgrade_from": [
+        "af_zhelch"
+      ],
+      "spawn_weight": 27
+    },
+    "artefact:af_kislushka": {
+      "name": "Sourpuss",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 68
+    },
+    "artefact:af_kogot": {
+      "name": "Claw",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_lighthouse": {
+      "name": "Beacon",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 35
+    },
+    "artefact:af_lobster_eyes": {
+      "name": "Lobster Eyes",
+      "tier": 2,
+      "upgrade_from": [
+        "af_cristall_flower"
+      ],
+      "spawn_weight": 22
+    },
+    "artefact:af_medallion": {
+      "name": "Medal",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 35
+    },
+    "artefact:af_medusa": {
+      "name": "Jellyfish",
+      "tier": 1,
+      "upgrade_from": [
+        "af_spaika"
+      ],
+      "spawn_weight": 27
+    },
+    "artefact:af_mincer_meat": {
+      "name": "Meat Chunk",
+      "tier": 1,
+      "upgrade_from": [
+        "af_skull_miser"
+      ],
+      "spawn_weight": 27
+    },
+    "artefact:af_moh": {
+      "name": "Moss",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_monolith": {
+      "name": "Volat Emerald",
+      "tier": 4,
+      "upgrade_from": [
+        "af_electra_flash",
+        "af_baloon"
+      ],
+      "spawn_weight": 0
+    },
+    "artefact:af_night_star": {
+      "name": "Nightstar",
+      "tier": 1,
+      "upgrade_from": [
+        "af_signet"
+      ],
+      "spawn_weight": 27
+    },
+    "artefact:af_oasis_heart": {
+      "name": "Heart of the Oasis",
+      "tier": 4,
+      "upgrade_from": [
+        "af_ice",
+        "af_glass"
+      ],
+      "spawn_weight": 0
+    },
+    "artefact:af_peas": {
+      "name": "Moon",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 35
+    },
+    "artefact:af_pin": {
+      "name": "Pin",
+      "tier": 2,
+      "upgrade_from": [
+        "af_itcher"
+      ],
+      "spawn_weight": 22
+    },
+    "artefact:af_repei": {
+      "name": "Thistle",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_ring": {
+      "name": "Ring",
+      "tier": 2,
+      "upgrade_from": [
+        "af_electra_sparkler"
+      ],
+      "spawn_weight": 22
+    },
+    "artefact:af_sandstone": {
+      "name": "Sandstone",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_serofim": {
+      "name": "Seraphim",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 15
+    },
+    "artefact:af_signet": {
+      "name": "Signet",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_skull_miser": {
+      "name": "Miser's skull",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_soul": {
+      "name": "Soul",
+      "tier": 1,
+      "upgrade_from": [
+        "af_ear"
+      ],
+      "spawn_weight": 27
+    },
+    "artefact:af_spaika": {
+      "name": "Spike",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_sponge": {
+      "name": "Sponge",
+      "tier": 2,
+      "upgrade_from": [
+        "af_itcher"
+      ],
+      "spawn_weight": 22
+    },
+    "artefact:af_star_phantom": {
+      "name": "Phantom star",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 9
+    },
+    "artefact:af_sun": {
+      "name": "Sun",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_tapeworm": {
+      "name": "Tapeworm",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    },
+    "artefact:af_vyvert": {
+      "name": "Wrenched",
+      "tier": 2,
+      "upgrade_from": [
+        "af_mincer_meat"
+      ],
+      "spawn_weight": 22
+    },
+    "artefact:af_zhelch": {
+      "name": "Scar",
+      "tier": 0,
+      "upgrade_from": [],
+      "spawn_weight": 34
+    }
   }
 }

@@ -14,10 +14,12 @@ import { parkCategorySettings, mountCategorySettings } from "./category_settings
 import { syncControlVisibility } from "./control_visibility.js";
 import { loadDraft, saveDraft } from "./draft_storage.js";
 import { rewardControls, syncRewardControls } from "./reward_controls.js";
+import { milestoneControls, milestoneGroups, profileMilestones } from "./milestone_controls.js";
 import {
   DraftConfiguration,
   playerNameError,
   validSeed,
+  restoreOptions,
 } from "./form_state.js";
 
 let metadata,
@@ -51,16 +53,16 @@ function body() {
 function enableActions() {
   const nameError = playerNameError($("player").value);
   const seedValid = validSeed($("seed").value);
-  $("export").disabled = !form.result || nameError || generating;
+  $("export").disabled = !form.canGenerate || nameError || generating;
   $("generate").disabled =
-    !form.result || nameError || !seedValid || generating;
+    !form.canGenerate || nameError || !seedValid || generating;
   if (form.result) {
-    $("validation").className = "validation";
-    $("validation").textContent = nameError
+    $("validation").className = form.result.validation_error ? "validation error" : "validation";
+    $("validation").textContent = form.result.validation_error || (nameError
       ? nameError
       : !seedValid
         ? "Enter a seed from 0 to 18446744073709551615."
-        : "Configuration valid. Ready to generate.";
+        : "Configuration valid. Ready to generate.");
   }
 }
 
@@ -100,13 +102,27 @@ function schedule() {
   enableActions();
   $("validation").textContent = "Checking settings…";
   $("preset-status").textContent = "Custom configuration";
+  const previous = form.history.at(-1);
+  $("undo-settings").hidden = !previous;
+  $("undo-settings").textContent = previous ? `Undo ${previous.label}` : "Undo";
   showSummary(null, metadata, form.options);
   const current = form.revision;
   timer = setTimeout(() => refresh(current), 150);
 }
 
 function changeOption(key, value) {
+  if (milestoneGroups[key]) {
+    const values = profileMilestones(metadata, key, value);
+    if (values) {
+      form.checkpoint(`${key === "kill_grind_profile" ? "kill" : "side-task"} profile`);
+      form.edit(milestoneGroups[key][0], values);
+    }
+  }
   form.edit(key, value);
+  for (const [profile, [list]] of Object.entries(milestoneGroups))
+    if (key === list) form.edit(profile, 0);
+  if (milestoneGroups[key] || ["kill_milestones", "side_task_milestones"].includes(key))
+    milestoneControls(form.options, changeOption);
   if (["equipment_class_progression", "rewards_starting_gear_unlocks"].includes(key)) {
     loadoutOptions(metadata, form.options, changeOption);
   }
@@ -135,6 +151,7 @@ function renderGear() {
 }
 
 function loadPreset() {
+  if (Object.keys(form.options).length) form.checkpoint("preset change");
   form.selectPreset(metadata.presets[$("preset").value]);
   renderConfiguration();
   $("preset-status").textContent = "Preset configuration";
@@ -150,8 +167,7 @@ function renderConfiguration() {
   mountCategorySettings(metadata, options, changeOption);
   renderGear();
   $("goal").value = options.goal;
-  $("kill-milestones").value = options.kill_milestones.join(", ");
-  $("task-milestones").value = options.side_task_milestones.join(", ");
+  milestoneControls(options, changeOption);
   $("no-weapons").checked = options.no_starting_weapons === 1;
   $("unlock-travel").checked = options.zone_unlock_travel === 1;
   schedule();
@@ -190,6 +206,9 @@ async function download(path) {
 }
 
 function bindControls() {
+  $("undo-settings").addEventListener("click", () => {
+    if (form.undo()) renderConfiguration();
+  });
   $("preset").addEventListener("change", loadPreset);
   $("goal").addEventListener("change", () =>
     changeOption("goal", Number($("goal").value)),
@@ -200,20 +219,6 @@ function bindControls() {
   $("unlock-travel").addEventListener("change", () =>
     changeOption("zone_unlock_travel", Number($("unlock-travel").checked)),
   );
-  for (const [id, key] of [
-    ["kill-milestones", "kill_milestones"],
-    ["task-milestones", "side_task_milestones"],
-  ]) {
-    $(id).addEventListener("input", () => {
-      const parts = $(id)
-        .value.split(",")
-        .map((value) => value.trim());
-      changeOption(
-        key,
-        parts.every((value) => /^\d+$/.test(value)) ? parts.map(Number) : [],
-      );
-    });
-  }
   ["player", "seed"].forEach((id) =>
     $(id).addEventListener("input", () => {persistDraft(); enableActions();}),
   );
@@ -297,7 +302,7 @@ async function start() {
       $("preset").value = metadata.presets[draft.preset] ? draft.preset : "standard";
       $("player").value = draft.name;
       $("seed").value = draft.seed;
-      form.selectPreset({...metadata.presets.standard, ...draft.options});
+      form.selectPreset(restoreOptions(metadata.presets.standard, draft.options));
       renderConfiguration();
       $("preset-status").textContent = "Restored configuration";
     } else loadPreset();

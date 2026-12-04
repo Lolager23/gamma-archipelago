@@ -17,6 +17,10 @@ const dependencies = {
   grind_profile: ["checks_kill_milestones", "checks_side_task_milestones"],
   kill_milestones: ["checks_kill_milestones"],
   side_task_milestones: ["checks_side_task_milestones"],
+  kill_grind_profile: ["checks_kill_milestones"],
+  side_task_grind_profile: ["checks_side_task_milestones"],
+  weapon_check_condition: ["checks_weapon_tiers", "checks_knife_tiers"],
+  armour_check_condition: ["checks_armour_tiers"],
   zone_unlock_travel: ["rewards_zone_keys"],
   access_pacing: ["rewards_zone_keys"],
   randomized_stash_loot: ["rewards_loot_stashes", "rewards_progression_stashes"],
@@ -26,6 +30,7 @@ const dependencies = {
 };
 
 export function configurationOwner(key) {
+  if (key === "weapon_check_condition") return "checks_weapon_tiers";
   const group = key.match(/^(mutant|faction|artefact)_(discovery_(mode|count)|filler_tail|extra_ceiling)$/);
   if (group) return discoveryCategories[group[1]];
   if (/^initial_.*_class$/.test(key)) return "rewards_starting_gear_unlocks";
@@ -72,6 +77,9 @@ export function mergeDiscoveryExclusions(values, options, group) {
 }
 
 export function syncControlVisibility(options) {
+  const weaponCondition = document.querySelector?.('[data-config="weapon_check_condition"]');
+  const weaponOwner = document.getElementById?.(`settings-${options.checks_weapon_tiers === 1 ? "checks_weapon_tiers" : "checks_knife_tiers"}`);
+  if (weaponCondition && weaponOwner) weaponOwner.append(weaponCondition);
   document.querySelectorAll("[data-config]").forEach(node => {
     node.hidden = !configurationVisible(node.dataset.config, options);
   });

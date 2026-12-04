@@ -204,6 +204,7 @@ def test_investigation_tracker_requires_eligible_map_and_rf_utilities(lua):
     state = state_for(
         lua,
         checks_quest_types=1,
+        quest_type_exclusions=[],
         rewards_zone_keys=1,
         starting_utilities=2,
         rewards_starting_gear_unlocks=1,

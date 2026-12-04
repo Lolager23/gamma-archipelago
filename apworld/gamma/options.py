@@ -15,6 +15,7 @@ from Options import (
 )
 
 from gamma_archipelago.discovery import DEFAULT_EXCLUSIONS
+from gamma_archipelago.quest_types import QUEST_TYPES
 
 
 class CombinedStoryChecks(DefaultOnToggle):
@@ -101,10 +102,33 @@ class InitialBackpackClass(InitialOutfitClass):
 class EquipmentCheckCondition(Range):
     """Minimum repaired item condition for equipment/knife checks, in percent."""
 
-    display_name = "Equipment check minimum condition"
+    display_name = "Shared equipment condition (legacy compatibility)"
+    visibility = 0
     range_start = 0
     range_end = 100
     default = 65
+
+
+class WeaponCheckCondition(EquipmentCheckCondition):
+    """Minimum average firearm-part condition, or knife condition, for an observed check."""
+
+    display_name = "Weapon check minimum condition (%)"
+    visibility = Range.visibility
+
+
+class ArmourCheckCondition(EquipmentCheckCondition):
+    """Minimum condition of the worn outfit or helmet for an observed armour check."""
+
+    display_name = "Armour check minimum condition (%)"
+    visibility = Range.visibility
+
+
+class QuestTypeExclusions(OptionSet):
+    """Side-task types omitted from new seeds. Investigation is excluded by default."""
+
+    display_name = "Excluded quest types"
+    valid_keys = frozenset(QUEST_TYPES)
+    default = frozenset({"investigation"})
 
 
 class QuestZoneLogic(DefaultOnToggle):
@@ -455,12 +479,27 @@ class CombatLogic(Choice):
 class GrindProfile(Choice):
     """Resolve kill/side-task thresholds from a profile, or retain custom lists."""
 
-    display_name = "Grind thresholds"
+    display_name = "Shared grind profile (legacy compatibility)"
+    visibility = 0
     option_custom = 0
     option_short = 1
     option_standard = 2
     option_extended = 3
     default = 0
+
+
+class KillGrindProfile(GrindProfile):
+    """Preset kill totals; editing individual totals selects Custom."""
+
+    display_name = "Kill-total profile"
+    visibility = Choice.visibility
+
+
+class SideTaskGrindProfile(GrindProfile):
+    """Preset side-task totals independent of kill totals."""
+
+    display_name = "Side-task-total profile"
+    visibility = Choice.visibility
 
 
 class GenerationPreview(Choice):
@@ -753,7 +792,7 @@ class MutantDiscoveryCount(Range):
     display_name = "Distinct mutant quota"
     range_start = 0
     range_end = 25
-    default = 0
+    default = 18
 
 
 class FactionDiscoveryCount(MutantDiscoveryCount):
@@ -761,6 +800,7 @@ class FactionDiscoveryCount(MutantDiscoveryCount):
 
     display_name = "Distinct faction quota"
     range_end = 13
+    default = 0
 
 
 class ArtefactDiscoveryCount(MutantDiscoveryCount):
@@ -821,6 +861,11 @@ class GammaOptions(PerGameCommonOptions):
     initial_helmet_class: InitialHelmetClass
     initial_backpack_class: InitialBackpackClass
     equipment_check_condition: EquipmentCheckCondition
+    weapon_check_condition: WeaponCheckCondition
+    armour_check_condition: ArmourCheckCondition
+    kill_grind_profile: KillGrindProfile
+    side_task_grind_profile: SideTaskGrindProfile
+    quest_type_exclusions: QuestTypeExclusions
     quest_zone_logic: QuestZoneLogic
     basic_toolkits: BasicToolkits
     reward_quantities: RewardQuantities

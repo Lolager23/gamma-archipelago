@@ -32,7 +32,9 @@ def test_firearm_repair_class_a_is_available_without_basic_tools(classes):
 
 @pytest.mark.parametrize("minimum,tier", [(10, 0), (11, 2), (15, 2), (16, 3), (22, 3)])
 def test_mutant_milestones_require_their_tool_tier_in_actual_world_rules(minimum, tier):
-    multi = setup_multiworld(GammaWorld, options=presets()["full_story"])
+    multi = setup_multiworld(
+        GammaWorld, options=presets()["full_story"] | {"mutant_discovery_count": 22}
+    )
     world = multi.worlds[1]
     state = maximum_without_tools(world)
     # Gear/routes/events are otherwise at maximum; only tool capability is withheld.

@@ -12,6 +12,7 @@ from .configuration import (
     CHECK_OPTIONS,
     GEAR_OPTIONS,
     GOALS,
+    GRIND_PROFILES,
     QUANTITY_OPTIONS,
     REWARD_OPTIONS,
     build_generation_configuration,
@@ -22,13 +23,15 @@ from .expansion_settings import EXPANSION_LIMITS
 from .filler_rewards import candidates as filler_candidates
 from .generator_help import descriptions
 from .opening import opening_permissions
-from .pool_budget import budget_pool
+from .pool_budget import PoolCapacityError, budget_pool
 from .presets import presets
+from .quest_types import QUEST_TYPES
 from .reward_quantities import DEFAULT_COUNTS
 from .reward_quantities import GROUPS as REWARD_GROUPS
 from .settings_ui import advanced_options
 from .settlement_access import NEUTRALITY_ITEMS
 from .starting import STARTS
+from .web_discoveries import discovery_metadata
 from .web_estimates import ASSUMPTIONS, estimate_playtime
 
 LABELS = {
@@ -65,7 +68,7 @@ LABELS = {
     "checks_nvg_tiers": "Night vision generations",
     "checks_kill_milestones": "Kill totals",
     "checks_side_task_milestones": "Side-task totals",
-    "checks_story_milestones": "Story milestones",
+    "checks_story_milestones": "Living Legend story checks",
     "checks_rank_milestones": "Stalker rank",
     "rewards_loot_stashes": "Loot stashes",
     "rewards_progression_stashes": "Psi helmet (uncalibrated)",
@@ -120,11 +123,7 @@ def metadata() -> dict[str, object]:
         "game": GAME,
         "help": help_text,
         "advanced": advanced_options(),
-        "discovery_types": [
-            {"token": token, "group": group}
-            for group, roster in SOURCES.items()
-            for token in roster
-        ],
+        "discovery_types": discovery_metadata(data),
         "presets": presets(),
         "checks": [
             dict(key=key, label=LABELS[key], count=check_counts[key], description=help_text[key])
@@ -170,6 +169,16 @@ def metadata() -> dict[str, object]:
             for key, (default, minimum, maximum) in ASSUMPTIONS.items()
         },
         "levels": {row["id"]: row["name"] for row in data["levels"]},
+        "quest_types": [
+            dict(key=key, label=row["name"].split(": ", 1)[1]) for key, row in QUEST_TYPES.items()
+        ],
+        "grind_profiles": [dict(value=0, label="Custom", kills=[], tasks=[])]
+        + [
+            dict(value=i + 1, label=label, kills=list(values[0]), tasks=list(values[1]))
+            for i, (label, values) in enumerate(
+                zip(("Short", "Standard", "Extended"), GRIND_PROFILES, strict=True)
+            )
+        ],
     }
 
 
@@ -201,7 +210,12 @@ def player_document(name: object, values: Mapping[str, object]) -> dict[str, obj
     }
 
 
-def preview(values: Mapping[str, object], assumptions: Mapping[str, object]) -> dict[str, object]:
+def preview(
+    values: Mapping[str, object],
+    assumptions: Mapping[str, object],
+    *,
+    allow_invalid_budget: bool = False,
+) -> dict[str, object]:
     from .artefact_capacity import resolve_capacity
 
     configuration = resolve_capacity(build_generation_configuration({**values, "ap_start": 1}))
@@ -225,7 +239,13 @@ def preview(values: Mapping[str, object], assumptions: Mapping[str, object]) -> 
             )
     item_ids = configured_item_ids(configuration)
     rewards = [dict(row) for row in data["items"] if row["id"] in item_ids]
-    budget = budget_pool(configuration, ids)
+    validation_error = ""
+    try:
+        budget = budget_pool(configuration, ids)
+    except PoolCapacityError as error:
+        if not allow_invalid_budget:
+            raise
+        budget, validation_error = error.budget, str(error)
     budget_report = budget.report()
     for reward in rewards:
         if (
@@ -252,6 +272,7 @@ def preview(values: Mapping[str, object], assumptions: Mapping[str, object]) -> 
     return {
         "configuration": configuration.to_values(),
         "preview_kind": "settings_only",
+        "validation_error": validation_error,
         "pool_budget": budget_report,
         "filler_choices": [
             dict(name=name, weight=weight) for name, weight in filler_candidates(configuration)

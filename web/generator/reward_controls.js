@@ -3,15 +3,15 @@ import { $, element } from "./ui.js";
 import { rewardQuantityState, skillRewardWarning } from "./form_state.js";
 
 const groups = [
-  ["Supplies for the journey", ["rewards_supply_medical", "rewards_supply_maintenance", "rewards_supply_ammunition", "rewards_supply_expedition"]],
-  ["Stashes & artefacts", ["rewards_loot_stashes", "rewards_progression_stashes", "rewards_artefacts"]],
-  ["Progression & access", ["rewards_starting_gear_unlocks", "rewards_zone_keys", "rewards_quest_keys", "rewards_progressive_tools", "rewards_workshop_access", "rewards_recipe_access", "rewards_drug_making_tools", "rewards_gunsmithing_tools", "rewards_artefact_melter"]],
+  ["Progression & access", ["rewards_starting_gear_unlocks", "rewards_zone_keys", "rewards_quest_keys", "rewards_progression_stashes", "rewards_progressive_tools", "rewards_workshop_access", "rewards_recipe_access", "rewards_drug_making_tools", "rewards_gunsmithing_tools", "rewards_artefact_melter"]],
   ["Faction, skills & carry", ["rewards_faction_reputation", "rewards_stat_levels", "rewards_convenience"]],
+  ["Supplies for the journey", ["rewards_supply_medical", "rewards_supply_maintenance", "rewards_supply_ammunition", "rewards_supply_expedition"]],
+  ["Stashes & artefacts", ["rewards_loot_stashes", "rewards_artefacts"]],
 ];
 const policies = [
-  ["reward_quantities", "Reserve repeatable copies", "Set guaranteed quantities below. Progression minima are calculated first."],
-  ["varied_filler", "Varied spare-slot rewards", "Fill the remaining slots with enabled supplies and stashes."],
-  ["randomized_stash_loot", "Varied stash contents", "Mix quantities and loot within each tier and calibre. Reloading keeps the assigned contents."],
+  ["reward_quantities", "Guarantee the quantities I choose", "On: reserve the exact extra package counts below, after required progression. Off: use weighted optional rewards; quantity fields do not reserve copies."],
+  ["varied_filler", "Fill spare slots with a mix of enabled rewards", "On: allow enabled filler supply and stash variants. With guaranteed quantities on, off fills spare slots with bandages and medkits. With quantities off, weighted optional rewards still apply."],
+  ["randomized_stash_loot", "Randomise loot inside stash rewards", "On: vary loot and quantities within each stash tier and calibre. Off: use fixed stash layouts. This changes contents, not how many stash rewards exist; assigned contents survive reloads."],
 ];
 
 function toggle(key, text, options, change) {
@@ -170,8 +170,11 @@ export function syncRewardControls(metadata, options, result, error = "") {
     return;
   }
   const plan = result.pool_budget;
+  budget.classList.toggle("error", Boolean(result.validation_error));
   const extras = Object.values(plan.guaranteed_useful).reduce((sum, count) => sum + count, 0);
   budget.textContent = `${plan.required_copies} required + ${extras} requested / convenience + ${plan.filler_slots} spare = ${plan.network_checks} checks. ` +
+    `${plan.filler_only_checks ?? 0} checks accept filler only. ` +
+    (result.validation_error ? `${result.validation_error} ` : "") +
     (options.reward_quantities === 0 ? "Weighted optional mode: exact counts are inactive." :
       options.varied_filler === 1 ? `${result.filler_choices.length} enabled spare-slot reward types.` : "Spare slots use bandages and medkits.");
   const categories = new Map(result.rewards.map((row) => [row.name, row.category]));

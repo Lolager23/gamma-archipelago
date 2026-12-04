@@ -3,6 +3,22 @@ export class DraftConfiguration {
   options = {};
   result = null;
   revision = 0;
+  history = [];
+
+  checkpoint(label) {
+    this.history.push({label, options: structuredClone(this.options)});
+    if (this.history.length > 20) this.history.shift();
+  }
+
+  undo() {
+    const previous = this.history.pop();
+    if (!previous) return false;
+    this.options = previous.options;
+    this.invalidate();
+    return true;
+  }
+
+  get canGenerate() { return Boolean(this.result && !this.result.validation_error); }
 
   invalidate() {
     this.result = null;
@@ -69,7 +85,7 @@ export function skillRewardWarning(options) {
 export function categoryCount(definition, metadata, options, result) {
   const key = definition.key;
   if (result && options[key] === 1)
-    return result.check_counts[key] ?? result.reward_counts[key] ?? definition.count;
+    return result.check_counts?.[key] ?? result.reward_counts?.[key] ?? 0;
   const group = {checks_mutant_first_kills:"mutant", checks_faction_first_kills:"faction", checks_artefacts:"artefact"}[key];
   if (group) {
     const excluded = new Set(options.discovery_exclusions ?? []);
@@ -79,5 +95,15 @@ export function categoryCount(definition, metadata, options, result) {
     return group === "artefact" && options.content_progression === 1 ? Math.min(40, count) : count;
   }
   const thresholds = {checks_kill_milestones:"kill_milestones", checks_side_task_milestones:"side_task_milestones"}[key];
+  if (key === "checks_quest_types") return definition.count - (options.quest_type_exclusions?.length ?? 0);
   return thresholds ? options[thresholds].length : definition.count;
+}
+
+export function restoreOptions(defaults, saved) {
+  const options = {...defaults, ...saved};
+  for (const key of ["weapon_check_condition", "armour_check_condition"])
+    if (!(key in saved)) options[key] = saved.equipment_check_condition ?? defaults[key];
+  for (const key of ["kill_grind_profile", "side_task_grind_profile"])
+    if (!(key in saved)) options[key] = saved.grind_profile ?? defaults[key];
+  return options;
 }

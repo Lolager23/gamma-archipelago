@@ -47,6 +47,6 @@ def test_category_and_quantities_control_artefact_rewards_without_changing_old_m
         ]
         == 2
     )
-    with pytest.raises(ValueError, match="quantities"):
+    with pytest.raises(ValueError, match="Guaranteed rewards"):
         budget_pool(sixty, configured_location_ids(sixty))
     assert Counter(budget_pool(config, configured_location_ids(config)).convenience) == counts

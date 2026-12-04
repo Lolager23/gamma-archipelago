@@ -27,9 +27,19 @@ Category-specific configuration hides when its category is disabled. Shared cont
 discovery controls, exact reward counts and starting class tiers also follow their
 active modes. Hidden values and exclusions are preserved, not removed from the
 draft. The [workbench guide](generator-web-app.md) describes these presentation
-rules; the Python configuration and generation contracts are unchanged.
+rules. Existing seed contracts remain readable; fresh independent settings are described below.
 
 ## All serialized settings
+
+The [discovery settings increment](generator-discovery-settings.md) adds the
+active `quest_type_exclusions`, `weapon_check_condition`,
+`armour_check_condition`, `kill_grind_profile` and `side_task_grind_profile`
+settings. Their generation/native owners are configuration, discovery and
+equipment classes; the shared `grind_profile` and `equipment_check_condition`
+remain hidden compatibility readers. Fresh defaults use eighteen mutants and
+exclude Investigation. Artefact names/tiers/spawn weights are presentation
+metadata, not new placement rules. The preview's capacity error is diagnostic;
+generation still rejects invalid pools.
 
 Evidence references identify the owning code or inspected generic dispatcher. Generic dispatch matters: tier names, discovery modes/counts, supply percentages and repeatable quantities do not necessarily have a literal reference at every consumer. Descriptions explain activation conditions and practical limits; source presence alone is not an engine acceptance result.
 

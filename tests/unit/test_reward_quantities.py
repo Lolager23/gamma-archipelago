@@ -34,7 +34,7 @@ def test_quantities_preserve_permissions_and_count_starting_gifts_once():
     plan = budget_pool(c, ids, starting={"Medical Supply Package": 3})
     assert Counter(plan.convenience)["Medical Supply Package"] == 17
     assert plan.filler_slots == 16
-    with pytest.raises(ValueError, match="quantities"):
+    with pytest.raises(ValueError, match="Guaranteed rewards"):
         budget_pool(config(rewards_supply_medical=1, medical_packages=40), ids)
     with pytest.raises(ValueError):
         config(medical_packages=4001)
@@ -69,11 +69,11 @@ def test_conditional_artefacts_add_only_the_required_nonfiller_capacity():
     assert resolve_capacity(c, excluded).option("artefact_overflow_count") in (5, 6)
     capped = resolve_capacity(build_configuration({**c.to_values(), "artefact_extra_ceiling": 42}))
     assert capped.option("artefact_overflow_count") == 2
-    with pytest.raises(ValueError, match="quantities"):
+    with pytest.raises(ValueError, match="Guaranteed rewards"):
         budget_pool(capped, configured_location_ids(capped))
     filler = resolve_capacity(build_configuration({**base, "basic_loot_stashes": 300}))
     assert filler.option("artefact_overflow_count") == 0
-    with pytest.raises(ValueError, match="quantities"):
+    with pytest.raises(ValueError, match="Guaranteed rewards"):
         budget_pool(filler, configured_location_ids(filler))
     assert resolve_capacity(config()).option("artefact_overflow_count") == 0
     assert preview(c.to_values(), {})["configuration"]["artefact_overflow_count"] == 5
