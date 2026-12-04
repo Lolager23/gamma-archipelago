@@ -37,6 +37,17 @@ function ap_tracker_window:__init() super()
     self.checks_page = self.xml:InitStatic("checks_page",self)
     self.progress_page = self.xml:InitStatic("progress_page",self)
     self.hints_page = self.xml:InitStatic("hints_page",self)
+    self.discovery_page = self.xml:InitStatic("discovery_page",self)
+    self.pages = {checks=self.checks_page,progression=self.progress_page,
+        discoveries=self.discovery_page,hints=self.hints_page}
+    self.xml:InitTextWnd("discovery_page:instructions",self.discovery_page)
+    for _,group in ipairs({"artefact","faction","mutant"}) do
+        self.xml:InitTextWnd("discovery_page:"..group.."_heading",self.discovery_page)
+        for _,suffix in ipairs({"","_summary"}) do
+            self["discovery_"..group..suffix] = self.xml:InitScrollView(
+                "discovery_page:"..group..suffix,self.discovery_page)
+        end
+    end
     self.xml:InitTextWnd("hints_page:instructions",self.hints_page)
     self.hint_input = self.xml:InitEditBox("hints_page:input",self.hints_page)
     self.hint_budget = self.xml:InitScrollView("hints_page:budget",self.hints_page)
@@ -57,8 +68,8 @@ function ap_tracker_window:__init() super()
     self:Register(self.details,"check_list")
     self:AddCallback("check_list",ui_events.LIST_ITEM_CLICKED,function() self:select_check() end,self)
     self.buttons = {}
-    for _,name in ipairs({"refresh","checks","progression","region","status","previous","next","scout","hints","request_hint","refresh_hints","send_chat"}) do
-        local top = name == "refresh" or name == "checks" or name == "progression" or name == "hints"
+    for _,name in ipairs({"refresh","checks","progression","discoveries","region","status","previous","next","scout","hints","request_hint","refresh_hints","send_chat"}) do
+        local top = name == "refresh" or self.pages[name] ~= nil
         local hint_action = name == "request_hint" or name == "refresh_hints" or name == "send_chat"
         local parent = top and self or hint_action and self.hints_page or self.checks_page
         local path = top and name or (hint_action and "hints_page:" or "checks_page:")..name
@@ -110,10 +121,11 @@ function ap_tracker_window:change(action,direction)
     elseif action == "status" then self.status_index = (self.status_index-1+direction)%#statuses+1
     elseif action == "next" then self.offset = self.offset+gamma_ap_tracker.PAGE_SIZE
     elseif action == "previous" then self.offset = math.max(1,self.offset-gamma_ap_tracker.PAGE_SIZE)
-    elseif action == "checks" or action == "progression" or action == "hints" then self.page_name = action
+    elseif self.pages[action] then self.page_name = action
     elseif action == "request_hint" or action == "refresh_hints" then
         local _,reason = gamma_ap_game.request_hint(action == "request_hint" and self.hint_input:GetText() or "")
         self.feedback = reason
+        if action == "refresh_hints" then self.hints:SetScrollPos(0) end
     elseif action == "send_chat" then self:send_chat(); return
     elseif action == "scout" and self.selected_id and self.scouting_enabled then
         local _,reason = gamma_ap_game.request_scout(self.selected_id)
@@ -148,13 +160,13 @@ function ap_tracker_window:Update()
     end
 end
 
-function ap_tracker_window:render_text(name, lines)
+function ap_tracker_window:render_text(name, lines, template)
     local key = cache_key(lines)
     if self.drawn[name] == key then return end
     local list,position = self[name],self[name]:GetCurrentScrollPos()
     list:Clear()
     for _,value in ipairs(lines) do
-        local control = self.xml:InitTextWnd(name.."_row",nil)
+        local control = self.xml:InitTextWnd(template or name.."_row",nil)
         set_text(control,value); resize(control,control:GetHeight()+6)
         list:AddWindow(control,true)
     end
@@ -240,24 +252,44 @@ function ap_tracker_window:refresh_progress(view)
     self:render_text("progress",lines)
 end
 
+function ap_tracker_window:refresh_discoveries(view)
+    for _,group in ipairs({"artefact","faction","mutant"}) do
+        local data = view.discoveries and view.discoveries[group]
+        local summary,remaining = {},{}
+        if not data then summary[1] = label("discovery_waiting","Waiting for discovery details.")
+        elseif not data.enabled then summary[1] = label("discovery_disabled","Disabled by this seed.")
+        else
+            summary[1] = string.format(label("discovery_recorded","Recorded types: %d / %d"),data.recorded_types,data.total_types)
+            summary[2] = string.format(label("discovery_checks","AP checks: %d / %d"),data.completed_checks,data.total_checks)
+            summary[3] = data.completed_checks >= data.total_checks
+                and label("discovery_complete","Check target complete; remaining types are optional.")
+                or string.format(label("discovery_checks_left","Checks left: %d"),data.total_checks-data.completed_checks)
+            for _,entry in ipairs(data.remaining) do remaining[#remaining+1] = entry.name end
+            if #remaining == 0 then remaining[1] = label("discovery_none","All eligible types recorded.") end
+        end
+        self:render_text("discovery_"..group.."_summary",summary,"discovery_row")
+        self:render_text("discovery_"..group,remaining,"discovery_row")
+    end
+end
+
 function ap_tracker_window:refresh()
     local view = gamma_ap_game.tracker_view()
     local ready = view.enabled and view.bound
     self.scouting_enabled = view.scouting_enabled == true
     self.buttons.scout:Show(self.scouting_enabled)
-    self.checks_page:Show(ready and self.page_name == "checks")
-    self.progress_page:Show(ready and self.page_name == "progression")
-    self.hints_page:Show(ready and self.page_name == "hints")
-    self:render_text("hint_budget",{view.hints and view.hints.budget or label("hints_unavailable","Waiting for companion hint information")})
-    self:render_text("hints",view.hints and view.hints.lines or {label("hints_empty","No server hint replies yet. Select Show my hints.")})
-    for _,name in ipairs({"checks","progression","refresh","region","status","hints","request_hint","refresh_hints","send_chat"}) do self.buttons[name]:Enable(ready) end
-    self.chat_input:Enable(ready)
-    for _,name in ipairs({"checks","progression","hints"}) do
+    for name,page in pairs(self.pages) do
+        page:Show(ready and self.page_name == name)
         self.buttons[name]:TextControl():SetTextColor(self.page_name==name and 0xffecd39a or 0xffb5b5b5)
     end
+    self:render_text("hint_budget",{view.hints and view.hints.budget or label("hints_unavailable","Waiting for companion hint information")})
+    self:render_text("hints",view.hints and view.hints.lines or {label("hints_empty","No server hint replies yet. Select Show my hints.")})
+    for _,name in ipairs({"checks","progression","discoveries","refresh","region","status","hints","request_hint","refresh_hints","send_chat"}) do self.buttons[name]:Enable(ready) end
+    self.chat_input:Enable(ready)
     if not ready then
         self:render_text("summary",{view.enabled and label("unbound","Start a matching AP session") or label("disabled","Tracker disabled by this seed")})
-        for _,name in ipairs({"details","selection","progress","notice","hints","hint_budget"}) do self[name]:Clear(); self.drawn[name]=nil end
+        for _,name in ipairs({"details","selection","progress","notice","hints","hint_budget",
+            "discovery_artefact","discovery_faction","discovery_mutant",
+            "discovery_artefact_summary","discovery_faction_summary","discovery_mutant_summary"}) do self[name]:Clear(); self.drawn[name]=nil end
         self.visible_rows,self.selected_id,self.selected_index,self.feedback = {},nil,1,""
         self.buttons.scout:Enable(false); self.page:SetText("")
         return
@@ -274,7 +306,7 @@ function ap_tracker_window:refresh()
     self.offset = offset
     self.buttons.region:TextControl():SetText(regions[self.region_index])
     self.buttons.status:TextControl():SetText(label(statuses[self.status_index],statuses[self.status_index]))
-    self:render_checks(rows); self:refresh_selection(view); self:refresh_summary(view); self:refresh_progress(view)
+    self:render_checks(rows); self:refresh_selection(view); self:refresh_summary(view); self:refresh_progress(view); self:refresh_discoveries(view)
     self.page:SetText(string.format("%d-%d / %d",total==0 and 0 or offset,math.min(offset+#rows-1,total),total))
     self.buttons.previous:Enable(offset>1)
     self.buttons.next:Enable(offset+#rows<=total)

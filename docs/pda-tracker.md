@@ -2,7 +2,8 @@
 
 ## Tracker redesign: 20 November 2026
 
-The page now separates **Checks** and **Progression**. A persistent header shows
+The tracker now separates **Checks**, **Progression**, **Discoveries** and
+**Chat & hints**. A persistent header shows
 the goal, completion/availability totals and reward application counts. Connection,
 delivery and scouting feedback have their own footer, so they do not displace the
 goal or checklist. The selected tab has a brighter text colour. Both page bodies
@@ -208,13 +209,30 @@ game launch or installed developer-panel change is part of this increment.
 
 The Hints tab is separate from check scouting. Enter an item name and select
 Request item hint to submit the upstream `!hint <item name>` command. Show my
-hints submits `!hint`, listing existing hints and points. The AP server owns
+hints refreshes the slot's `_read_hints_<team>_<slot>` key through upstream `Get`,
+listing every known hint, including found hints, without payment. The AP server owns
 fuzzy matching, available hints, costs and payment; the UI never reveals a seed
 placement locally or deducts points itself. Its budget shows the latest received
 points and the pinned server's cost formula, with stale connection state explicit.
-The bounded reply view shows recent room replies including hints, newest first;
-it is a 32-message view of transient room news, not a persistent hint database.
+The chat starts with a separate server-known hint list, unresolved first, followed
+by the latest 32 room messages. Hint records remain visible when ordinary chat
+overflows. This is a read-only projection of CommonClient's server data, not a
+second hint database. Show my hints returns the chat viewport to the list's top.
+It uses the plain text parser so ANSI colour sequences do
+not leak into game text. Refreshing existing hints does not buy hints, scout checks,
+announce player entry or broadcast their contents to other players.
 Buttons only enqueue bounded data requests. No networking runs in native UI code.
+
+`known_hints.txt` is an optional companion-owned atomic presentation snapshot with
+the `GAMMA_AP_HINTS|1` header, existing session/configuration binding, increasing
+row sequences and sanitized UTF-8 hex labels. It accepts at most 4,096 rows and
+4,200,000 ASCII bytes; exceeding either limit fails visibly in companion logs,
+rather than silently truncating a hint list. The ordinary 64-message room feed's
+limits remain unchanged. An empty list replaces old known hints; wrong-session,
+partial and malformed snapshots are rejected. Offline data is shown alongside
+the existing cached-connection status. Older companions retain the recent-room
+fallback; upgrade companion and add-on together for the complete list. No save,
+check/receipt, APWorld configuration or published ID changes.
 
 Scouting remains disabled by default in every fresh preset and the APWorld.
 Disabled scouting now hides the Scout reward button, selected-check reveal text
@@ -288,3 +306,30 @@ signals; this clock correction does not release loading-screen announcements.
 Primary baseline: [device timers and pause](https://github.com/themrdemonized/xray-monolith/blob/7289a03f19a3cc712d9fc4cf6122345984c8c094/src/xrEngine/device.cpp#L642)
 and [pausable TimerGlobal definition](https://github.com/themrdemonized/xray-monolith/blob/7289a03f19a3cc712d9fc4cf6122345984c8c094/src/xrEngine/device.h#L107).
 Native PDA interaction remains not run, reserved for Owen.
+
+## Remaining discoveries - 28 November 2026
+
+Discoveries has three independently scrollable columns: Artefacts, Factions and
+Mutants. Each shows alphabetically sorted, unrecorded canonical type names from
+the selected character's AP save. Display labels are generated from the source
+catalogue; container/variant aliases remain one type. Disabled categories say so,
+and excluded types are omitted. Named mode lists only selected source checks and
+can recover older named completions when the optional discovery set is absent.
+
+Each column separates **recorded types / eligible types** from **completed AP
+checks / configured AP checks**. Generic confirmation packets cannot recover
+which individual types supplied a check, so manually confirmed checks or an older
+save can leave the two counts different. Do not invent names from quota totals.
+After the check target is met, remaining types remain visible as optional rather
+than looking like mandatory late discoveries. All three columns are read-only
+projections of the existing save owner; no telemetry or new persistent ledger is
+added. A host cannot infer another player's generic discovery names from server
+check totals alone. Each player sees their own exact saved names on this page.
+
+The four internal tab buttons share the existing row. The new page stays inside
+the existing PDA content rectangle; wrapped text uses native XML-owned rows and
+independent cached scrolling. Disconnect/unbound views clear all six new panels,
+and opening Discoveries never sends chat, scouting or hint requests. Labels and
+counter templates live in the English string-table resources. Actual native font
+rendering, aspect ratios and mouse/scroll behaviour remain Owen's acceptance.
+No APWorld option, check ID, configuration digest, save or bridge format changes.

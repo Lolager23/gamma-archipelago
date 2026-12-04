@@ -27,6 +27,47 @@ def maximum(world, missing=(), counts=None):
     return state
 
 
+@pytest.mark.parametrize("name", ["Call North", "Breakthrough"])
+def test_call_north_chain_requires_the_real_psi_capability_not_just_yantar(name):
+    multi = setup_multiworld(GammaWorld, options=presets()["living_legend"])
+    world = multi.worlds[1]
+    reward = "Progression Stash: Calibrated Psi Helmet"
+    state = maximum(world, {reward})
+    check = multi.get_location("Story: Living Legend / " + name, 1)
+    assert state.can_reach_region("l08_yantar", 1)
+    assert not state.has("Calibrated Psi Protection", 1)
+    assert not check.can_reach(state)
+    assert not check.can_fill(state, world.create_item(reward))
+    state.collect(world.create_item(reward), True)
+    state.sweep_for_advancements()
+    assert state.has("Calibrated Psi Protection", 1) and check.can_reach(state)
+
+
+def test_story_checks_without_ap_psi_rewards_keep_the_normal_sakharov_route():
+    options = {
+        "checks_story_milestones": 1,
+        "quest_zone_logic": 0,
+        "regional_progression": 0,
+        "playability_logic": 0,
+    }
+    multi = setup_multiworld(GammaWorld, options=options)
+    state = CollectionState(multi)
+    assert not state.has("Calibrated Psi Protection", 1)
+    state.sweep_for_advancements()
+    assert state.has("Calibrated Psi Protection", 1)
+    assert multi.get_location("Story: Living Legend / Call North", 1).can_reach(state)
+
+
+@pytest.mark.parametrize("seed", [1729, 8686])
+def test_filled_living_legend_seed_cannot_hide_its_psi_reward_behind_its_own_story(seed):
+    multi = setup_multiworld(GammaWorld, options=presets()["living_legend"], seed=seed)
+    distribute_items_restrictive(multi)
+    assert multi.can_beat_game()
+    reward = "Progression Stash: Calibrated Psi Helmet"
+    location = next(loc for loc in multi.get_filled_locations() if loc.item.name == reward)
+    assert location.can_reach(maximum(multi.worlds[1], {reward}))
+
+
 @pytest.mark.parametrize(
     "name", ["Progressive Firearm Class", "Progressive Outfit Class", "Progressive Tools"]
 )
