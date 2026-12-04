@@ -9,7 +9,12 @@ def discovery_state(lua, group, **options):
     return state_for(
         lua,
         **(
-            {GROUPS[group]: 1, group + "_discovery_mode": 1, group + "_discovery_count": 2}
+            {
+                GROUPS[group]: 1,
+                group + "_discovery_mode": 1,
+                group + "_discovery_count": 2,
+                "discovery_exclusions": [],
+            }
             | options
         ),
     )
@@ -102,3 +107,15 @@ def test_duplicate_display_labels_have_stable_id_order_and_all_recorded_lists_ar
     for identity in SOURCES["faction"].values():
         state.discoveries[identity] = True
     assert not len(lua.globals().gamma_ap_discovery.remaining(state).faction.remaining)
+
+
+@pytest.mark.parametrize("mode", [0, 1])
+def test_default_mutant_roster_omits_the_three_retired_types_in_the_tracker(lua, mode):
+    state = state_for(lua, checks_mutant_first_kills=1, mutant_discovery_mode=mode)
+    retired = {SOURCES["mutant"]["mutant:" + name] for name in ("borya", "bibliotekar", "rat")}
+    for identity in retired:
+        state.discoveries[identity] = True
+    data = lua.globals().gamma_ap_discovery.remaining(state).mutant
+    assert data.total_types == data.total_checks == 22
+    assert data.recorded_types == 0
+    assert not retired & {row.id for row in data.remaining.values()}
