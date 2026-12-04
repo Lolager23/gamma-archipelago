@@ -10,7 +10,7 @@ const groups = [
 ];
 const policies = [
   ["reward_quantities", "Guarantee the quantities I choose", "On: reserve the exact extra package counts below, after required progression. Off: use weighted optional rewards; quantity fields do not reserve copies."],
-  ["varied_filler", "Fill spare slots with a mix of enabled rewards", "On: remaining slots draw from enabled supplies and loot stashes. Off: spare slots contain bandages only. This does not change guaranteed quantities."],
+  ["varied_filler", "Fill spare slots with a mix of enabled rewards", "On: allow enabled filler supply and stash variants. With guaranteed quantities on, off fills spare slots with bandages and medkits. With quantities off, weighted optional rewards still apply."],
   ["randomized_stash_loot", "Randomise loot inside stash rewards", "On: vary loot and quantities within each stash tier and calibre. Off: use fixed stash layouts. This changes contents, not how many stash rewards exist; assigned contents survive reloads."],
 ];
 
@@ -176,7 +176,7 @@ export function syncRewardControls(metadata, options, result, error = "") {
     `${plan.filler_only_checks ?? 0} checks accept filler only. ` +
     (result.validation_error ? `${result.validation_error} ` : "") +
     (options.reward_quantities === 0 ? "Weighted optional mode: exact counts are inactive." :
-      options.varied_filler === 1 ? `${result.filler_choices.length} enabled spare-slot reward types.` : "Spare slots use bandages only.");
+      options.varied_filler === 1 ? `${result.filler_choices.length} enabled spare-slot reward types.` : "Spare slots use bandages and medkits.");
   const categories = new Map(result.rewards.map((row) => [row.name, row.category]));
   root.querySelectorAll("[data-required-category]").forEach((node) => {
     const key = node.dataset.requiredCategory;

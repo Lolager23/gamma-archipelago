@@ -49,7 +49,9 @@ ADVANCED = {
     ),
     "varied_filler": (
         "Fill spare reward slots with enabled ammunition, supplies and stash "
-        "varieties instead of bandages only. Guaranteed quantities are unchanged."
+        "varieties. With explicit quantities on, disabling this uses bandages and medkits; "
+        "with quantities off, weighted optional rewards still apply. "
+        "Guaranteed counts are unchanged."
     ),
     "randomized_stash_loot": (
         "Vary an AP stash's quantities and contents within its tier and "

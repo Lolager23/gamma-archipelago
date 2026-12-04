@@ -64,9 +64,11 @@ generation remain disabled until corrected. See the
 
 - **Guarantee the quantities I choose:** on reserves configured extra copies;
   off uses weighted optional rewards and disables exact quantities.
-- **Fill spare slots with a mix of enabled rewards:** on varies enabled supplies
-  and loot rewards in leftover slots; off uses bandages only. Guaranteed
-  quantities remain unchanged.
+- **Fill spare slots with a mix of enabled rewards:** on permits enabled filler
+  supply/stash variants. With guaranteed quantities on, off fills spare slots
+  with alternating bandages and medkits. With quantities off, weighted optional
+  rewards still apply; this switch controls filler variants, not the useful
+  optional pool. Upstream replacement filler falls back to Bandage when off.
 - **Randomise loot inside stash rewards:** changes contents/amounts within stash
   tiers and calibres, not reward counts. Assigned contents survive reloads.
 
