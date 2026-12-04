@@ -1,5 +1,27 @@
 # Verification record
 
+## 4 December 2026 — reward copy totals versus eligible types
+
+The old headline counted distinct item types, so package-quantity edits correctly
+left it unchanged while the reward budget changed. It now shows **Guaranteed
+reward copies**: required progression plus reserved extra/convenience copies from
+the resolved Python budget. Eligible type count and spare slots have separate
+labels underneath. Total network reward slots still equal checks. Pending or
+invalid previews clear the counters instead of retaining obsolete figures.
+No pool rules, defaults, option schema, IDs or game state changed.
+
+The new regression fails against the parent renderer (10 types where the new
+contract expects 9 reserved copies) and passes with the change. Affected
+verification against `origin/codex/generator-explorer-pages` passed 63 Python
+web/planner tests and 29 Node regressions. No Python/Lua runtime module changed.
+Browser acceptance passed: medical packages 4 to 6 changes the headline 132 to
+134 and spare slots 89 to 87, while types remain 176. Disabling medical supplies
+shows 128 reserved copies, 169 types and 93 spare slots. Original draft values
+were restored. Final layout is readable and no browser console errors appeared.
+Windows/Linux current-head CI is recorded on the PR. Native acceptance and real
+AP traffic: **not run** for this presentation increment. No deployment, game
+launch, developer-panel, active-session or protected-game change occurred.
+
 ## 4 December 2026 — separate check and reward explorer pages
 
 The generator no longer embeds a catalogue. `/checks` and `/rewards` are separate

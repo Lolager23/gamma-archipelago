@@ -71,8 +71,11 @@ them. New edits invalidate old totals and late responses cannot replace a newer
 draft. If the backend stops, generation is disabled and the page reports it;
 after restarting it, change a setting to retry without losing the draft.
 
-The preview distinguishes check/reward slots, distinct eligible item IDs and
-required progression quantities. Random supply types can repeat or be absent
+The headline **Guaranteed reward copies** adds the required and reserved extra
+copies from the resolved reward budget. Raising a package slider increases this
+count and reduces spare slots. Separate text shows distinct eligible types and
+spare slots; those types describe variety, not the number of copies. Total reward
+slots always equal network checks. Pending or invalid previews clear these figures. Random supply types can repeat or be absent
 from a particular seed. Local progression events are excluded from check counts.
 The sidebar opens separate `/checks` and `/rewards` pages. Each has its own
 searchable table, rather than embedding either explorer in the generator. Search
