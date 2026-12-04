@@ -1712,3 +1712,24 @@ protected normal-game change or private developer-panel modification occurred.
 The requested manual Donation releases were saved separately on the active server
 with previous checks and ordered item history preserved; they are recovery work,
 not engine verification of this patch.
+
+
+
+### Retire Vehicle from new worlds - 27 November 2026
+
+Current generation and generator previews omit Vehicle (28052513), leaving twelve
+quest types. Preserve its catalogue ID/name, functors, server confirmations and
+old save support. The hidden roster value defaults to one in APWorld/new presets;
+old slot data defaults to zero and omits that value from its digest and wire.
+Python selection and generated Lua apply the same retirement filter.
+
+Regressions cover both exact client manifests, rejecting a mismatched roster,
+legacy outbound completion, game save/load confirmations, native functor mapping,
+category counts and independent task-category generation. A read-only check of
+the actual active two-player seed confirms both old configuration digests and
+both exact check manifests are preserved. Updated bundled presets use the current
+roster. Affected verification and current-head Windows/Linux results are recorded
+on the PR; full release sweeps and native acceptance are **not run**. No game
+launch, deployment, session regeneration, developer-panel change or protected
+normal-game write is part of this source change. Requested manual Vehicle
+completions were saved separately with prior checks and item history preserved.
