@@ -19,8 +19,9 @@
       >
       <div class="rail-rule"></div>
       <div class="rail-label">PLANNING TOOLS</div>
-      <a class="nav-active" href="#workbench">Seed workbench</a
-      ><a href="#catalogue">Check & reward explorer</a
+      <a class="nav-active" href="/" aria-current="page">Seed workbench</a
+      ><a href="/checks">Check explorer</a
+      ><a href="/rewards">Reward explorer</a
       ><a href="#playtime">Playtime calculator</a>
       <div class="rail-bottom">
         <span class="version">1.0.0rc1</span>
@@ -46,6 +47,7 @@
         </div>
       </section>
       <div id="connection" role="status">Connecting to the local planner…</div>
+      <p id="draft-status" class="validation error" role="status" hidden></p>
       <section class="setup panel" aria-label="Seed setup">
         <label data-help="preset">Starting preset<select id="preset"></select></label
         ><label
@@ -208,43 +210,6 @@
               <label data-help="step-file">Seed preview JSON <input id="step-file" type="file" accept=".json,application/json" /></label>
               <p id="step-status" role="status"></p><div id="step-report"></div>
             </details>
-          </section>
-          <section id="catalogue" class="panel catalogue">
-            <div class="section-heading">
-              <div>
-                <span class="eyebrow">LIVE CATALOGUE</span>
-                <h2 data-help="catalogue">Explore your seed</h2>
-              </div>
-              <span id="roster-count" class="subtle"></span>
-            </div>
-            <div class="catalogue-controls">
-              <label data-help="search" class="search-label"
-                ><span class="sr-only">Search enabled checks or rewards</span
-                ><input
-                  id="search"
-                  type="search"
-                  placeholder="Search names, categories or regions…" /></label
-              ><select data-help="roster-kind" id="roster-kind" aria-label="Catalogue type">
-                <option value="checks">Enabled checks</option>
-                <option value="rewards">Eligible rewards</option>
-              </select>
-            </div>
-            <div class="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th data-help="name">Name</th>
-                    <th data-help="category">Category</th>
-                    <th id="detail-heading" data-help="detail">Region</th>
-                  </tr>
-                </thead>
-                <tbody id="roster"></tbody>
-              </table>
-            </div>
-            <p class="section-note">
-              Local goal events are excluded. This is an option preview, not a
-              generated spoiler or a claim about encounter availability.
-            </p>
           </section>
         </div>
         <aside class="summary">

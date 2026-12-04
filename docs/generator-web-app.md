@@ -74,7 +74,19 @@ after restarting it, change a setting to retry without losing the draft.
 The preview distinguishes check/reward slots, distinct eligible item IDs and
 required progression quantities. Random supply types can repeat or be absent
 from a particular seed. Local progression events are excluded from check counts.
-Searching filters enabled checks or eligible rewards by name, category or region.
+The sidebar opens separate `/checks` and `/rewards` pages. Each has its own
+searchable table, rather than embedding either explorer in the generator. Search
+filters by name, category or region/classification. Return to the seed workbench
+to edit settings; explorer pages never generate a seed or switch a session.
+
+The browser keeps this tab’s draft in session storage when you navigate: categories,
+hidden quantities, exclusions, loadout, goal, playtime assumptions, player name and
+the full seed number are restored. Explorers recalculate their lists from that
+draft through the same Python preview boundary; cached results are not reused.
+Opening an explorer without a draft uses the explicitly labelled Standard preset.
+Malformed drafts or unavailable storage display a warning. Drafts are local to
+the browser tab and are not guaranteed to survive closing it; export YAML for a
+lasting copy. Changes made in another tab are independent.
 
 ## Reward controls
 

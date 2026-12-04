@@ -3,7 +3,6 @@ import {
   categoryOptions,
   loadoutOptions,
   assumptionOptions,
-  showRoster,
   showSummary,
   advancedOptions,
   syncAdvanced,
@@ -12,6 +11,7 @@ import {
   explainStaticControls,
 } from "./ui.js";
 import { syncControlVisibility, mergeDiscoveryExclusions } from "./control_visibility.js";
+import { loadDraft, saveDraft } from "./draft_storage.js";
 import { rewardControls, syncRewardControls } from "./reward_controls.js";
 import {
   DraftConfiguration,
@@ -85,16 +85,21 @@ async function refresh(expected) {
     enableActions();
   }
   showSummary(form.result, metadata, form.options);
-  showRoster(form.result, metadata);
+}
+
+function persistDraft() {
+  const error = saveDraft({...body(), preset: $("preset").value});
+  $("draft-status").textContent = error;
+  $("draft-status").hidden = !error;
 }
 
 function schedule() {
+  persistDraft();
   clearTimeout(timer);
   enableActions();
   $("validation").textContent = "Checking settings…";
   $("preset-status").textContent = "Custom configuration";
   showSummary(null, metadata, form.options);
-  showRoster(null, metadata);
   const current = form.revision;
   timer = setTimeout(() => refresh(current), 150);
 }
@@ -130,6 +135,11 @@ function renderGear() {
 
 function loadPreset() {
   form.selectPreset(metadata.presets[$("preset").value]);
+  renderConfiguration();
+  $("preset-status").textContent = "Preset configuration";
+}
+
+function renderConfiguration() {
   const options = form.options;
   categoryOptions("check-options", metadata.checks, options, changeOption);
   rewardControls(metadata, options, changeOption);
@@ -142,7 +152,6 @@ function loadPreset() {
   $("no-weapons").checked = options.no_starting_weapons === 1;
   $("unlock-travel").checked = options.zone_unlock_travel === 1;
   schedule();
-  $("preset-status").textContent = "Preset configuration";
 }
 
 async function download(path) {
@@ -208,18 +217,13 @@ function bindControls() {
     });
   }
   ["player", "seed"].forEach((id) =>
-    $(id).addEventListener("input", enableActions),
+    $(id).addEventListener("input", () => {persistDraft(); enableActions();}),
   );
   $("random-seed").addEventListener("click", () => {
     $("seed").value = String(crypto.getRandomValues(new Uint32Array(1))[0]);
+    persistDraft();
     enableActions();
   });
-  $("search").addEventListener("input", () =>
-    showRoster(form.result, metadata),
-  );
-  $("roster-kind").addEventListener("change", () =>
-    showRoster(form.result, metadata),
-  );
   $("export").addEventListener("click", () => download("/api/yaml"));
   $("step-file").addEventListener("change", async (event) => {
     const file = event.target.files[0];
@@ -277,19 +281,32 @@ async function start() {
     metadata.goals.forEach((row) =>
       $("goal").add(new Option(row.label, row.value)),
     );
-    assumptions = Object.fromEntries(
+    const saved = loadDraft();
+    assumptions = {...Object.fromEntries(
       Object.entries(metadata.assumptions).map(([key, value]) => [
         key,
         value.default,
       ]),
-    );
+    ), ...saved.draft?.assumptions};
     assumptionOptions(metadata.assumptions, assumptions, (key, value) => {
       assumptions[key] = value;
       form.invalidate();
       schedule();
     });
     bindControls();
-    loadPreset();
+    if (saved.draft) {
+      const draft = saved.draft;
+      $("preset").value = metadata.presets[draft.preset] ? draft.preset : "standard";
+      $("player").value = draft.name;
+      $("seed").value = draft.seed;
+      form.selectPreset({...metadata.presets.standard, ...draft.options});
+      renderConfiguration();
+      $("preset-status").textContent = "Restored configuration";
+    } else loadPreset();
+    if (saved.error) {
+      $("draft-status").textContent = saved.error;
+      $("draft-status").hidden = false;
+    }
   } catch (error) {
     $("connection").textContent =
       `Could not connect: ${error.message} Start tools/run_generator_web.py and open its local address.`;

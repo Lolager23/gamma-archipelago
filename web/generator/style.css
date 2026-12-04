@@ -878,3 +878,6 @@ footer {
     scroll-behavior: smooth;
   }
 }
+
+.explorer-page .catalogue-controls { grid-template-columns: 1fr; }
+.back-to-workbench { color: var(--accent); text-decoration: underline; }

@@ -176,8 +176,7 @@ export function assumptionOptions(definitions, values, change) {
   );
 }
 
-export function showRoster(result, metadata) {
-  const kind = $("roster-kind").value;
+export function showRoster(result, metadata, kind) {
   const search = $("search").value.toLocaleLowerCase().trim();
   const labels = Object.fromEntries(
     [...metadata.checks, ...metadata.rewards].map((row) => [

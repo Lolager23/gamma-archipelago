@@ -1,5 +1,8 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { loadDraft, saveDraft } from "../../web/generator/draft_storage.js";
+import { explorerKind, startExplorer } from "../../web/generator/explorer.js";
 import { advancedOptions, syncAdvanced, showStepReport, loadoutOptions, bindDiscoverySelection, explainStaticControls } from "../../web/generator/ui.js";
 import { configurationVisible, discoveryEnabled, mergeDiscoveryExclusions, syncControlVisibility } from "../../web/generator/control_visibility.js";
 import { rewardControls, syncRewardControls } from "../../web/generator/reward_controls.js";
@@ -543,4 +546,113 @@ test("visible configuration and discovery options update immediately and retain 
     syncControlVisibility(options);
     assert.equal(controls[2].hidden,true);
   } finally {globalThis.document=previous;}
+});
+
+
+function draftStorage() {
+  const values=new Map();
+  return {getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
+}
+const navigationDraft={options:{goal:4,checks_maps:1,rewards_supply_medical:0,
+  medical_packages:7,kill_milestones:[10,25],side_task_milestones:[5,10],
+  discovery_exclusions:["mutant:dog"]},assumptions:{pace_percent:80},
+  name:"ReviewPlayer",seed:"18446744073709551615",preset:"living_legend"};
+
+test("explorer navigation preserves editable settings and full-precision seed without a cached preview", () => {
+  const storage=draftStorage();
+  assert.deepEqual(loadDraft(storage),{draft:null,error:""});
+  assert.equal(saveDraft(navigationDraft,storage),"");
+  const loaded=loadDraft(storage);
+  assert.equal(loaded.error,"");
+  assert.deepEqual(loaded.draft,{version:1,...navigationDraft});
+  loaded.draft.options.medical_packages=9;
+  assert.equal(loadDraft(storage).draft.options.medical_packages,7);
+});
+
+test("invalid drafts and denied browser storage produce an explicit fallback instead of silently losing edits", () => {
+  for (const text of ["{", "x".repeat(65537), "null", "[]", JSON.stringify({version:2}),
+    JSON.stringify({version:1,options:[],assumptions:{},name:"Owen",seed:"1",preset:"pilot"})]) {
+    const result=loadDraft({getItem:()=>text});
+    assert.equal(result.draft,null);assert.match(result.error,/Standard preset/);
+  }
+  for (const name of ["SecurityError","QuotaExceededError"]) {
+    const error=Object.assign(new Error("storage denied"),{name});
+    assert.match(loadDraft({getItem(){throw error;}}).error,/storage is unavailable/);
+    assert.match(saveDraft(navigationDraft,{setItem(){throw error;}}),/storage is unavailable/);
+  }
+  const storage=draftStorage();saveDraft(navigationDraft,storage);
+  assert.match(saveDraft({...navigationDraft,name:"x".repeat(65536)},storage),/too large/);
+  assert.deepEqual(loadDraft(storage).draft,{version:1,...navigationDraft});
+  assert.throws(()=>loadDraft({getItem(){throw new Error("unexpected");}}),/unexpected/);
+  assert.throws(()=>saveDraft(navigationDraft,{setItem(){throw new Error("unexpected");}}),/unexpected/);
+});
+
+function explorerDocument() {
+  const nodes=new Map();
+  const node=()=>({children:[],attributes:{},listeners:{},value:"",classList:{add(){}},
+    append(...children){this.children.push(...children);},
+    replaceChildren(...children){this.children=children;},
+    setAttribute(key,value){this.attributes[key]=value;},
+    addEventListener(key,value){this.listeners[key]=value;}});
+  const html=readFileSync(new URL("../../web/generator/explorer.html",import.meta.url),"utf8");
+  for (const match of html.matchAll(/\bid="([^"]+)"/g)) nodes.set(match[1],node());
+  return {nodes,document:{createElement:node,querySelectorAll:()=>[],querySelector:()=>node(),
+    getElementById:id=>nodes.get(id)??null}};
+}
+
+test("separate explorer routes show only their own rows and use the saved draft on the server", async () => {
+  const oldDocument=globalThis.document,oldWindow=globalThis.window;
+  const storage=draftStorage();saveDraft(navigationDraft,storage);
+  const metadata={presets:{standard:{goal:0}},goals:[{value:4,label:"Living Legend"}],
+    checks:[{key:"checks_maps",label:"Map arrivals"}],rewards:[{key:"rewards_supply_medical",label:"Medical"}],
+    levels:{cordon:"Cordon"},help:{}};
+  const result={checks:[{name:"<check>",category:"checks_maps",level:"cordon",price:2500}],
+    rewards:[{name:"Medical package",category:"rewards_supply_medical",classification:"useful"}]};
+  try {
+    globalThis.window={sessionStorage:storage};
+    for (const [path,kind,heading,name,detail] of [["/checks","checks","Enabled checks","<check>","Cordon · 2,500 RU"],
+      ["/rewards","rewards","Eligible rewards","Medical package","Useful"]]) {
+      const {nodes,document}=explorerDocument();globalThis.document=document;
+      const calls=[];
+      await startExplorer(path,async (url,request)=>{
+        calls.push([url,request]);return {ok:true,json:async()=>url==="/api/metadata"?metadata:result};
+      });
+      assert.equal(explorerKind(path),kind);
+      assert.deepEqual(JSON.parse(calls[1][1].body),{options:navigationDraft.options,assumptions:navigationDraft.assumptions});
+      assert.equal(nodes.get("catalogue-heading").textContent,heading);
+      assert.equal(nodes.get("search-label").textContent,`Search ${kind}`);
+      assert.match(nodes.get("draft-context").textContent,/ReviewPlayer.*Living Legend/);
+      assert.equal(nodes.get("roster").children.length,1);
+      assert.equal(nodes.get("roster").children[0].children[0].textContent,name);
+      assert.equal(nodes.get("roster").children[0].children[2].textContent,detail);
+      nodes.get("search").value="no match";nodes.get("search").listeners.input();
+      assert.match(nodes.get("roster").children[0].children[0].textContent,/No matching entries/);
+      assert.equal(nodes.get("roster-count").textContent,"0 shown");
+      assert.deepEqual(loadDraft(storage).draft,{version:1,...navigationDraft});
+    }
+    assert.throws(()=>explorerKind("/unknown"),/Unknown explorer/);
+  } finally {globalThis.document=oldDocument;globalThis.window=oldWindow;}
+});
+
+test("direct explorer links use an explicit Standard fallback and invalid previews never show stale rows", async () => {
+  const oldDocument=globalThis.document,oldWindow=globalThis.window;
+  const {nodes,document}=explorerDocument();globalThis.document=document;
+  const metadata={presets:{standard:{goal:0}},goals:[],checks:[],rewards:[],levels:{},help:{}};
+  try {
+    globalThis.window={sessionStorage:draftStorage()};
+    await startExplorer("/checks",async (url,request)=>{
+      if (request) assert.deepEqual(JSON.parse(request.body),{options:{goal:0},assumptions:{}});
+      return {ok:true,json:async()=>url==="/api/metadata"?metadata:{checks:[]}};
+    });
+    assert.match(nodes.get("draft-context").textContent,/Standard preset/);
+    assert.equal(nodes.get("draft-status").hidden,true);
+    await assert.rejects(startExplorer("/checks",async()=>({ok:false})),/could not load/);
+    assert.deepEqual(nodes.get("roster").children,[]);
+    await assert.rejects(startExplorer("/checks",async url=>({ok:url==="/api/metadata",
+      json:async()=>url==="/api/metadata"?metadata:{error:"Invalid settings"}})),/Invalid settings/);
+    globalThis.window.sessionStorage={getItem:()=>"{"};
+    await startExplorer("/checks",async url=>({ok:true,json:async()=>url==="/api/metadata"?metadata:{checks:[]}}));
+    assert.match(nodes.get("draft-status").textContent,/could not be read/);
+    assert.equal(nodes.get("draft-status").hidden,false);
+  } finally {globalThis.document=oldDocument;globalThis.window=oldWindow;}
 });
