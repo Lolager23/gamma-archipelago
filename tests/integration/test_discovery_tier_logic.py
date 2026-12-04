@@ -30,7 +30,7 @@ def test_firearm_repair_class_a_is_available_without_basic_tools(classes):
     assert multi.get_location("Use Firearm Repair Class: B", 1).can_reach(state)
 
 
-@pytest.mark.parametrize("minimum,tier", [(10, 0), (11, 2), (15, 2), (16, 3), (25, 3)])
+@pytest.mark.parametrize("minimum,tier", [(10, 0), (11, 2), (15, 2), (16, 3), (22, 3)])
 def test_mutant_milestones_require_their_tool_tier_in_actual_world_rules(minimum, tier):
     multi = setup_multiworld(GammaWorld, options=presets()["full_story"])
     world = multi.worlds[1]

@@ -41,7 +41,7 @@ async def test_chat_offline_acknowledgements_gaps_and_companion_restart_resume()
     assert not context.bridge.read_commands.called
     context.server = SimpleNamespace(socket=SimpleNamespace(open=True, closed=False))
     await context.poll_game_once()
-    assert context.send_msgs.call_args.args[0] == [{"cmd": "Say", "text": "!hint"}]
+    assert context.send_msgs.call_args.args[0] == [{"cmd": "Get", "keys": ["_read_hints_0_1"]}]
     context.bridge.read_commands.return_value = ("a" * 16, (GameRequest(10, "say", "gap"),))
     await context.poll_game_once()
     assert context.interaction.acknowledged["a" * 16] == 8

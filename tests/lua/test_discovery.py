@@ -21,6 +21,20 @@ def progress(lua, game):
     return saved_state(lua, game).gamma_archipelago_v1
 
 
+def test_fresh_native_roster_ignores_retired_types_and_caps_at_22(lua):
+    from gamma_archipelago.discovery import DEFAULT_EXCLUSIONS
+
+    game, _, configuration = discovery_game(lua, checks_mutant_first_kills=1)
+    state = progress(lua, game)
+    module = lua.globals().gamma_ap_discovery
+    for token, id_ in SOURCES["mutant"].items():
+        assert bool(module.record(state, id_)) is (token not in DEFAULT_EXCLUSIONS)
+    assert len(list(state.discoveries)) == 22
+    assert all(state.checks[id_] for id_ in QUOTAS["mutant"][:22])
+    assert not any(state.enabled_checks[id_] for id_ in QUOTAS["mutant"][22:])
+    assert configuration.discovery_exclusions == DEFAULT_EXCLUSIONS
+
+
 @pytest.mark.parametrize("group", GROUPS)
 def test_new_default_observations_advance_generic_checks_and_legacy_wire_stays_per_type(lua, group):
     game, _, _ = discovery_game(lua, **{GROUPS[group]: 1})
@@ -161,6 +175,7 @@ def test_native_configuration_validates_exclusions_and_quota_bounds(lua):
             "checks_mutant_first_kills": 1,
             "mutant_discovery_mode": 1,
             "mutant_discovery_count": 25,
+            "discovery_exclusions": [],
         }
     )
     content = encode_configuration(KEY, configuration, expanded=True)
@@ -214,3 +229,17 @@ def test_native_tail_validation_and_observations_keep_the_same_checks(lua, group
         malformed = lua.table(options=options, exclusions=lua.table())
         selected, reason = lua.globals().gamma_ap_discovery.select(malformed, lua.table())
         assert selected is None and "tail" in reason
+
+
+@pytest.mark.parametrize("roster,expected", [(0, True), (1, False)])
+def test_vehicle_roster_matches_python_and_keeps_legacy_checks_after_reload(lua, roster, expected):
+    lua.execute("callbacks_gameobject={task_callback=function() end}")
+    game, _, configuration = discovery_game(lua, checks_quest_types=1, quest_type_roster=roster)
+    state = progress(lua, game)
+    assert set(state.enabled_checks) == configured_location_ids(configuration)
+    assert bool(state.enabled_checks[28052513]) == expected
+    lua.globals().gamma_ap_state.merge_confirmed(
+        state, lua.table_from({28052513: True}) if expected else lua.table()
+    )
+    game.load_state(lua.table(gamma_archipelago_v1=state))
+    assert bool(progress(lua, game).checks[28052513]) == expected

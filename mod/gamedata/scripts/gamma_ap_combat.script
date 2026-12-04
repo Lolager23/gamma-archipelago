@@ -47,14 +47,15 @@ function observe(state, category, victim, killer)
         if excluded then return end
         location_id = gamma_ap_catalog.mutant_locations[name]
     else
-        -- Conservatively exclude every story-identified NPC, not just a fragile name list.
-        if get_object_story_id(victim:id()) then return end
         local faction = victim:character_community()
         if faction == "army_npc" then faction = "army"
         elseif faction == "greh_npc" then faction = "greh" end
         location_id = gamma_ap_catalog.faction_locations[faction]
     end
     if location_id then gamma_ap_discovery.record(state,location_id) end
+    -- Actual faction discoveries may come from scripted NPCs; placement still
+    -- uses the catalogue's ordinary regional sources. Preserve the totals policy.
+    if category == "faction" and get_object_story_id(victim:id()) then return end
     local progress = state.combat
     local limit = progress.thresholds[#progress.thresholds] or 0
     if progress.kills >= limit then return end

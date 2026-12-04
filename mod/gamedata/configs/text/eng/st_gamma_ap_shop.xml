@@ -35,6 +35,15 @@
     <string id="gamma_ap_shop_description_28052929">
         <text>Purchase the Yantar Expedition Contract check.</text>
     </string>
+    <string id="gamma_ap_shop_description_28052930">
+        <text>Purchase the Skadovsk Trade Contract check.</text>
+    </string>
+    <string id="gamma_ap_shop_description_28052931">
+        <text>Purchase the Zaton Supply Contract check.</text>
+    </string>
+    <string id="gamma_ap_shop_description_28052932">
+        <text>Purchase the Zaton Expedition Contract check.</text>
+    </string>
     <string id="gamma_ap_shop_footer">
         <text>One purchase per check. Rewards are sent through your AP companion. Close trade to resume normal reward delivery.</text>
     </string>
@@ -67,6 +76,15 @@
     </string>
     <string id="gamma_ap_shop_name_28052929">
         <text>Sakharov - Yantar Expedition Contract</text>
+    </string>
+    <string id="gamma_ap_shop_name_28052930">
+        <text>Beard - Skadovsk Trade Contract</text>
+    </string>
+    <string id="gamma_ap_shop_name_28052931">
+        <text>Beard - Zaton Supply Contract</text>
+    </string>
+    <string id="gamma_ap_shop_name_28052932">
+        <text>Beard - Zaton Expedition Contract</text>
     </string>
     <string id="gamma_ap_shop_open">
         <text>AP shop</text>

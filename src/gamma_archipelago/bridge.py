@@ -31,7 +31,7 @@ from .protocol import (
     encode_confirmed,
     encode_incoming,
 )
-from .room_feed import RoomMessage, encode_feed
+from .room_feed import RoomMessage, encode_feed, encode_known_hints
 from .scouting import MAX_SCOUT_BYTES, ScoutedReward, decode_requests, encode_scouted
 
 
@@ -156,6 +156,18 @@ class FileBridge:
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, destination)
+
+    def write_known_hints(
+        self,
+        key: str,
+        configuration: str | None,
+        epoch: str,
+        heartbeat: int,
+        messages: tuple[RoomMessage, ...],
+    ) -> None:
+        self._write_atomic(
+            "known_hints", encode_known_hints(key, configuration, epoch, heartbeat, messages)
+        )
 
     def reset_notices(self, session_key: str) -> None:
         """Remove stale client notices before publishing a connected seed's data."""
