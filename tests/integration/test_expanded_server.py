@@ -208,6 +208,7 @@ def test_two_gamma_slots_and_foreign_game_transfer_restart_and_each_goal(
                 await until(lambda: quest.slot is not None)
                 if scout_case:
                     first = clients[0]
+                    assert set(range(28052930, 28052933)) <= first.session.allowed_locations
                     requests = first.bridge.directory / "scout_requests.txt"
                     requests.write_text(
                         "\n".join(

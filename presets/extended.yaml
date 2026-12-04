@@ -7,6 +7,7 @@ S.T.A.L.K.E.R. GAMMA:
   checks_psi_storms: 0
   checks_mortal_sin: 0
   checks_operation_afterglow: 0
+  shop_contract_revision: 1
   checks_maps: 1
   checks_settlements: 1
   checks_mutant_first_kills: 1

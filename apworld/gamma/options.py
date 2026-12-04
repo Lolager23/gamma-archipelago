@@ -652,10 +652,20 @@ class ChecksShops(Toggle):
     display_name = "Checks: First ordinary trader purchase"
 
 
-class ChecksShopPurchases(Toggle):
-    """Buy three named AP checks each at Sidorovich, Barman and Sakharov.
+class ShopContractRevision(Range):
+    """Internal version: new worlds include Beard; archives keep their manifest."""
 
-    Each trader offers checks costing 2,500, 7,500 and 15,000 RU (75,000 RU total).
+    display_name = "Shop contract catalogue revision (internal)"
+    range_start = 0
+    range_end = 1
+    default = 1
+    visibility = 0
+
+
+class ChecksShopPurchases(Toggle):
+    """Buy three named AP checks each at Sidorovich, Barman, Sakharov and Beard.
+
+    Each trader offers checks costing 2,500, 7,500 and 15,000 RU (100,000 RU total).
     The Archipelago shop button is in the trader window. Purchases are saved once;
     these are separate locations from the first ordinary trader purchase checks.
     Named NPC availability follows the missable service-check policy.
@@ -844,6 +854,7 @@ class GammaOptions(PerGameCommonOptions):
     optional_check_policy: OptionalCheckPolicy
     checks_shops: ChecksShops
     checks_shop_purchases: ChecksShopPurchases
+    shop_contract_revision: ShopContractRevision
     checks_faction_standing: ChecksFactionStanding
     scouting_mode: ScoutingMode
     reward_previews: RewardPreviews

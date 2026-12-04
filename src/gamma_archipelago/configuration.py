@@ -179,6 +179,7 @@ def defaults() -> dict[str, object]:
     values.update(dict.fromkeys(QUANTITY_OPTIONS, 100))
     values.update(
         checks_maps=1,
+        shop_contract_revision=1,
         combined_story_checks=1,
         quest_type_roster=1,
         pda_tracker=1,
@@ -412,6 +413,7 @@ def encode_configuration(
             name
             in {
                 "quest_type_roster",
+                "shop_contract_revision",
                 "checks_shop_purchases",
                 "quest_zone_logic",
                 "regional_progression",

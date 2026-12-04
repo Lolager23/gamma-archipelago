@@ -64,6 +64,11 @@ def configured_location_ids(configuration: "SeedConfiguration") -> frozenset[int
     )
     if configuration.option("quest_type_roster"):
         ids.difference_update(row["id"] for row in _data["locations"] if row.get("retired"))
+    ids.difference_update(
+        row["id"]
+        for row in _data["locations"]
+        if row.get("shop_revision", 0) > configuration.option("shop_contract_revision")
+    )
     excluded = set(configuration.discovery_exclusions)
     for group, category in GROUPS.items():
         roster = SOURCES[group]
