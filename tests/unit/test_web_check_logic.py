@@ -49,6 +49,9 @@ def test_condition_explanations_follow_native_legacy_fallback(category):
         equipment_class_progression=0, weapon_check_condition=25, armour_check_condition=90
     )
     assert re.search(r"at least 0%", detection(old_contract, row))
+    if category == "checks_weapon_tiers":
+        assert "native weapon condition" in detection(old_contract, row)
+        assert "average part condition" not in detection(old_contract, row)
 
 
 @pytest.mark.parametrize("preset", presets())

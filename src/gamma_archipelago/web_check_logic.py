@@ -40,8 +40,13 @@ def weapon_detection(c: SeedConfiguration, row: dict[str, Any]) -> str:
         (c.option("playability_logic") and row.get("weapon_grade") == "D")
         or (c.option("regional_progression") and row.get("northern_readiness"))
     )
+    measurement = (
+        "average part condition (native condition for weapons without parts)"
+        if c.option("equipment_class_progression")
+        else "native weapon condition"
+    )
     result = (
-        "Hold a permitted qualifying weapon as the active item, with average part condition "
+        f"Hold a permitted qualifying weapon as the active item, with {measurement} "
         f"at least {condition_threshold(c, 'weapon_check_condition')}%. "
         "Engine gun condition is not the part average. Repair tools are AP placement-only: "
         "a qualifying owned firearm can count without repairing it."
