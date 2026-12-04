@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cached_property
 
-from .discovery import configured_location_ids, normalize_exclusions
+from .discovery import DEFAULT_EXCLUSIONS, configured_location_ids, normalize_exclusions
 from .expansion_settings import (
     EXPANSION_DEFAULTS,
     EXPANSION_LIMITS,
@@ -179,7 +179,7 @@ def defaults() -> dict[str, object]:
         pda_tracker=1,
         kill_milestones=[10, 25, 50, 100],
         side_task_milestones=[5, 10, 20, 40],
-        discovery_exclusions=[],
+        discovery_exclusions=list(DEFAULT_EXCLUSIONS),
         mutant_discovery_mode=1,
         faction_discovery_mode=1,
         artefact_discovery_mode=1,
@@ -209,7 +209,7 @@ def defaults() -> dict[str, object]:
 
 def legacy_defaults() -> dict[str, object]:
     """Compatibility baseline; generation defaults must not redefine older sessions."""
-    return {**defaults(), **EXPANSION_DEFAULTS}
+    return {**defaults(), "discovery_exclusions": [], **EXPANSION_DEFAULTS}
 
 
 def _integer(values: Mapping[str, object], name: str, maximum: int) -> int:

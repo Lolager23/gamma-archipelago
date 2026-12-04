@@ -29,6 +29,7 @@ QUOTAS: dict[str, tuple[int, ...]] = {
     for group in GROUPS
 }
 TOKENS = frozenset(token for roster in SOURCES.values() for token in roster)
+DEFAULT_EXCLUSIONS = ("mutant:bibliotekar", "mutant:borya", "mutant:rat")
 MISSABLE_IDS = frozenset(row["id"] for row in _data["locations"] if row.get("missable"))
 
 

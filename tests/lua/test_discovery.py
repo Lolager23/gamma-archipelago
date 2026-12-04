@@ -21,6 +21,20 @@ def progress(lua, game):
     return saved_state(lua, game).gamma_archipelago_v1
 
 
+def test_fresh_native_roster_ignores_retired_types_and_caps_at_22(lua):
+    from gamma_archipelago.discovery import DEFAULT_EXCLUSIONS
+
+    game, _, configuration = discovery_game(lua, checks_mutant_first_kills=1)
+    state = progress(lua, game)
+    module = lua.globals().gamma_ap_discovery
+    for token, id_ in SOURCES["mutant"].items():
+        assert bool(module.record(state, id_)) is (token not in DEFAULT_EXCLUSIONS)
+    assert len(list(state.discoveries)) == 22
+    assert all(state.checks[id_] for id_ in QUOTAS["mutant"][:22])
+    assert not any(state.enabled_checks[id_] for id_ in QUOTAS["mutant"][22:])
+    assert configuration.discovery_exclusions == DEFAULT_EXCLUSIONS
+
+
 @pytest.mark.parametrize("group", GROUPS)
 def test_new_default_observations_advance_generic_checks_and_legacy_wire_stays_per_type(lua, group):
     game, _, _ = discovery_game(lua, **{GROUPS[group]: 1})
@@ -161,6 +175,7 @@ def test_native_configuration_validates_exclusions_and_quota_bounds(lua):
             "checks_mutant_first_kills": 1,
             "mutant_discovery_mode": 1,
             "mutant_discovery_count": 25,
+            "discovery_exclusions": [],
         }
     )
     content = encode_configuration(KEY, configuration, expanded=True)
