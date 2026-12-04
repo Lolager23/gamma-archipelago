@@ -148,3 +148,16 @@ def test_non_batch_chains_still_select_only_one_head_when_orders_tie():
     parent = multi.get_region("Menu", 1)
     rows = {Location(1, name, None, parent) for name in (TOOL_CLAIMS[0], TOOL_CAPABILITIES[0])}
     assert len(_reachable(multi.worlds[1], CollectionState(multi), rows, True)) == 1
+
+
+def test_armour_detour_can_advance_one_reachable_tier_without_a_blocked_lower_tier():
+    multi = setup_multiworld(GammaWorld, seed=35)
+    parent = multi.get_region("Menu", 1)
+    heavy = Location(1, "Reach Armour Tier: Heavy", None, parent)
+    exoskeleton = Location(1, "Reach Armour Tier: Exoskeleton / Nosorog", None, parent)
+    heavy.access_rule = lambda state: False
+    state = CollectionState(multi)
+    assert _reachable(multi.worlds[1], state, {heavy, exoskeleton}, True) == [exoskeleton]
+    heavy.access_rule = lambda state: True
+    assert _reachable(multi.worlds[1], state, {heavy, exoskeleton}, True) == [heavy]
+    assert _reachable(multi.worlds[1], state, {exoskeleton}, True) == [exoskeleton]
