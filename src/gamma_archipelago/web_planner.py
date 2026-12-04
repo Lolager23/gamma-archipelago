@@ -112,6 +112,7 @@ def metadata() -> dict[str, object]:
         )
     check_counts.update({"checks_kill_milestones": 4, "checks_side_task_milestones": 4})
     reward_counts = Counter(row.get("category") for row in data["items"])
+    reward_counts["rewards_stat_levels"] = 1  # Fresh seeds use one combined reward type.
     return {
         "game": GAME,
         "advanced": advanced_options(),
@@ -132,13 +133,27 @@ def metadata() -> dict[str, object]:
         "reward_quantities": [
             dict(
                 key=key,
-                label=key.replace("_", " ").capitalize(),
+                label="Skill reward count"
+                if key == "stat_level_rewards"
+                else key.replace("_", " ").capitalize(),
                 suggested_max=30 if key == "stat_level_rewards" else 50,
                 maximum=EXPANSION_LIMITS[key],
                 default=count,
                 category=None if REWARD_GROUPS[key][0] == "base" else REWARD_GROUPS[key][0],
             )
             for key, count in DEFAULT_COUNTS.items()
+        ]
+        + [
+            dict(
+                key="skill_reward_levels",
+                label="Levels per skill reward",
+                minimum=1,
+                suggested_max=10,
+                maximum=30,
+                default=3,
+                category="rewards_stat_levels",
+                requires_quantities=False,
+            )
         ],
         "goals": [dict(value=i, key=key, label=GOAL_LABELS[i]) for i, key in enumerate(GOALS)],
         "assumptions": {

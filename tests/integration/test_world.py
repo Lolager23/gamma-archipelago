@@ -54,6 +54,26 @@ def test_world_uses_real_upstream_types_and_catalogue():
     )
 
 
+def test_skill_pool_uses_combined_rewards_with_configured_count_and_levels():
+    for count, levels in ((4, 3), (7, 5), (0, 1)):
+        multiworld = setup_multiworld(
+            [GammaWorld],
+            seed=128,
+            options={
+                "rewards_stat_levels": True,
+                "stat_level_rewards": count,
+                "skill_reward_levels": levels,
+            },
+        )
+        distribute_items_restrictive(multiworld)
+        items = [location.item for location in multiworld.get_filled_locations(1)]
+        assert sum(item.name == "Skill Levels: All Skills" for item in items) == count
+        assert not any(item.name.startswith("Skill Level:") for item in items)
+        assert (
+            multiworld.worlds[1].fill_slot_data()["configuration"]["skill_reward_levels"] == levels
+        )
+
+
 def test_world_generation_rejects_invalid_options_instead_of_ignoring_them():
     world = generate(123).worlds[1]
     world.options.kill_milestones.value = [10, 10]
@@ -222,7 +242,7 @@ def test_loot_stash_pool_is_optional_seeded_and_fits_even_one_check():
             *range(28051801, 28052000),
             *range(28051201, 28051205),
             *range(28051301, 28051311),
-            *range(28051401, 28051405),
+            *range(28051401, 28051406),
             *range(28051501, 28051504),
             *range(28051601, 28051610),
             *range(28051701, 28051733),
@@ -233,7 +253,7 @@ def test_loot_stash_pool_is_optional_seeded_and_fits_even_one_check():
             *range(28051801, 28052000),
             *range(28051201, 28051205),
             *range(28051301, 28051311),
-            *range(28051401, 28051405),
+            *range(28051401, 28051406),
             *range(28051501, 28051504),
             *range(28051601, 28051610),
             *range(28051701, 28051733),

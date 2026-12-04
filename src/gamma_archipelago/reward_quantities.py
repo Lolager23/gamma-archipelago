@@ -25,7 +25,6 @@ GROUPS = {
     "stat_level_rewards": ("rewards_stat_levels", None),
 }
 DEFAULT_COUNTS = {name: (0 if name == "extra_faction_goodwill" else 4) for name in GROUPS}
-DEFAULT_COUNTS["stat_level_rewards"] = 9
 DEFAULT_COUNTS["basic_toolkits"] = 0
 
 
@@ -46,6 +45,10 @@ def requested(configuration: "SeedConfiguration") -> Counter[str]:
             )
             and (tier is None or row["name"].startswith(tier + " Loot Stash:"))
             and not row.get("filler_family")
+            and (
+                category != "rewards_stat_levels"
+                or (row["skill"] == "all") == bool(configuration.option("combined_skill_rewards"))
+            )
             and (
                 category != "rewards_faction_reputation"
                 or (

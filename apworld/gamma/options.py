@@ -205,8 +205,24 @@ class ExtraFactionGoodwill(RepeatableCount):
 
 
 class StatLevelRewards(RepeatableCount):
-    display_name = "Stat level rewards"
-    default = 9
+    """Number of skill rewards reserved in the pool; each upgrades every skill by default."""
+
+    display_name = "Skill reward count"
+
+
+class SkillRewardLevels(Range):
+    """Levels per skill granted by each reward, limited by the native skill cap."""
+
+    display_name = "Levels per skill reward"
+    range_start = 1
+    range_end = 30
+    default = 3
+
+
+class CombinedSkillRewards(DefaultOnToggle):
+    """Each reward improves all four skills. Disable for legacy named-skill rewards."""
+
+    display_name = "Combined skill rewards"
 
 
 class ContentProgression(DefaultOnToggle):
@@ -807,6 +823,8 @@ class GammaOptions(PerGameCommonOptions):
     advanced_loot_stashes: AdvancedLootStashes
     extra_faction_goodwill: ExtraFactionGoodwill
     stat_level_rewards: StatLevelRewards
+    skill_reward_levels: SkillRewardLevels
+    combined_skill_rewards: CombinedSkillRewards
 
     content_progression: ContentProgression
     tool_use_permissions: ToolUsePermissions

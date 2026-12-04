@@ -36,9 +36,26 @@ def tool_level(count: Callable[[str], int]) -> int:
     return max(level, permission_level(count))
 
 
+def archived_item_ids(configuration: "SeedConfiguration") -> frozenset[int]:
+    """Raw pre-class manifests omit rewards introduced by later versioned contracts."""
+    return enabled_item_ids(configuration.rewards) - {
+        row["id"]
+        for row in _data["items"]
+        if row.get("skill") == "all"
+        or row.get("faction") == "allied"
+        or row.get("psi_helmet_revision", 0) > 0
+    }
+
+
 def configured_item_ids(configuration: "SeedConfiguration") -> frozenset[int]:
     ids = enabled_item_ids(configuration.rewards, configuration.gear)
     ids -= {SHARED_ID, ALLIED_ID} - {selected_id(configuration)}
+    ids -= frozenset(
+        row["id"]
+        for row in _data["items"]
+        if row.get("effect") == "skill"
+        and (row["skill"] == "all") != bool(configuration.option("combined_skill_rewards"))
+    )
     if classes_enabled(configuration):
         ids |= CLASS_ITEM_IDS
     ids &= frozenset(row["id"] for row in _data["items"] if class_item_enabled(configuration, row))

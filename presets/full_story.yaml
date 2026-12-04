@@ -87,7 +87,9 @@ S.T.A.L.K.E.R. GAMMA:
   field_loot_stashes: 4
   advanced_loot_stashes: 4
   extra_faction_goodwill: 0
-  stat_level_rewards: 9
+  stat_level_rewards: 4
+  skill_reward_levels: 3
+  combined_skill_rewards: 1
   content_progression: 1
   infinite_stamina: 0
   playability_logic: 1

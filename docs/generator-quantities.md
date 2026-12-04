@@ -5,14 +5,20 @@ option and old snapshots omit all new zero-valued fields. Mandatory permissions,
 neutrality and rank proxy rewards are calculated first. Enabled repeatable groups
 then contribute exact requested copies; ordinary Medkits/Bandages fill spare slots.
 Medical, maintenance, ammunition and expedition packages default to four each;
-Basic, Field and Advanced loot stashes default to four each; stat levels default
-to nine and extra faction goodwill to zero. Disabled categories contribute none.
+Basic, Field and Advanced loot stashes default to four each; combined skill rewards
+default to four and extra faction goodwill to zero. Disabled categories contribute none.
 Physical Basic Toolkit copies have a separate count, defaulting to zero.
 The optional artefact reward category supplies physical non-quest artefacts;
 explicit quantity mode defaults to four when enabled. The Full Story preset
 enables it. See [regional story balance](regional-story-balance.md) for container
 selection, delivery limits and native acceptance still required.
-Counts rotate deterministically across that category's published reward IDs.
+Each combined skill reward grants three levels in every supported skill by default.
+The skill card exposes independent reward-count and levels-per-reward controls;
+`stat_level_rewards` accepts 0–4000 copies, subject to finite check capacity, and
+`skill_reward_levels` accepts 1–30 levels. Native 15/30-level caps still apply.
+Disable `combined_skill_rewards` for the older named-skill pool; older saved seed
+configurations retain their original names, counts and one-level grant.
+Other counts rotate deterministically across that category's published reward IDs.
 Existing native reputation, skill, carry and finite stash/container caps remain;
 additional receipts do not invent extra levels or new native containers.
 

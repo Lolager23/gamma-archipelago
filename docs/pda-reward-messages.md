@@ -44,7 +44,21 @@ The Haruka adapter supports the original 15-level cap and the active GAMMA
 "Skill System Balance" 30-level cap. Both use the inspected native level/stat
 increment formula. Other cap values remain unsupported and leave the reward
 pending. Failed recalculation retains its saved target for retry without adding
-the level again; a capped skill consumes the receipt without exceeding its cap.
+levels again; a capped skill consumes the receipt without exceeding its cap.
+
+Fresh seeds default to four combined skill rewards, each granting three levels in
+Strength, Endurance, Survival and Scavenging together. `stat_level_rewards` selects
+the number of copies and `skill_reward_levels` selects 1–30 levels per receipt;
+each skill independently stops at its native cap. XP thresholds and stat increments
+advance for every granted level. All four targets are validated and saved before
+mutation, and each saved target survives retries without adding levels again.
+
+The combined reward uses new ID 28051405; published named-skill IDs are retained.
+`combined_skill_rewards=0` selects legacy named rewards. Missing older settings
+default to named rewards and one level, preserving old configuration identities.
+Existing applied receipts and pending saved targets are not upgraded retroactively.
+New combined seeds require matching APWorld, companion and game bundles. No save
+schema change, session reset or active-run migration is performed by this update.
 
 This presentation update does not change checks, rewards, IDs, settings digests
 or save schemas. Notice identities and acknowledgements remain unchanged, so

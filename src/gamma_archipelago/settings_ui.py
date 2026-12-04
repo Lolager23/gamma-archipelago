@@ -4,6 +4,7 @@ from .expansion_settings import EXPANSION_LIMITS
 from .reward_quantities import DEFAULT_COUNTS
 
 CHOICES = {
+    "combined_skill_rewards": ["Named-skill rewards (legacy)", "All four skills per reward"],
     "combined_story_checks": ["Legacy two-check manifest", "One Barkeep-or-Aslan story check"],
     "shared_faction_goodwill": [
         "Legacy faction-specific goodwill",
@@ -108,6 +109,7 @@ def advanced_options() -> list[dict[str, object]]:
             "quest_type_roster",
             "artefact_overflow_count",
             "supply_ammo_calibre",
+            "skill_reward_levels",
             *DEFAULT_COUNTS,
         }
     ]

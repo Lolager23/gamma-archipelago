@@ -29,6 +29,31 @@ def test_tracker_defaults_preserve_legacy_digest_and_nondefault_choice_is_bound(
             build_configuration({**values, "pda_tracker": invalid})
 
 
+@pytest.mark.parametrize("levels", [0, -1, 31, 2.5, True, "3"])
+def test_skill_levels_reject_invalid_counts(levels):
+    with pytest.raises(ConfigurationError, match="skill_reward_levels"):
+        build_configuration({**defaults(), "skill_reward_levels": levels})
+
+
+def test_skill_setting_roundtrip_and_missing_legacy_fields_preserve_identity():
+    values = defaults()
+    values.update(skill_reward_levels=1, combined_skill_rewards=0)
+    legacy = {
+        key: value
+        for key, value in values.items()
+        if key not in {"skill_reward_levels", "combined_skill_rewards"}
+    }
+    old = build_configuration(legacy)
+    assert old.digest == build_configuration(values).digest
+    wire = encode_configuration("a" * 64, old, expanded=True)
+    assert "option|skill_reward_levels|" not in wire
+    assert "option|combined_skill_rewards|" not in wire
+    new = build_configuration({**values, "skill_reward_levels": 7, "combined_skill_rewards": 1})
+    assert new.digest != old.digest
+    assert build_configuration(new.to_values()) == new
+    assert "option|skill_reward_levels|7\n" in encode_configuration("a" * 64, new, expanded=True)
+
+
 def test_default_configuration_is_immutable_and_deterministically_serialized():
     values = defaults()
     configuration = build_configuration(values)
