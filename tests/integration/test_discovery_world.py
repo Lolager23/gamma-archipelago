@@ -57,7 +57,8 @@ def test_world_client_manifest_and_optional_policy_match(policy):
     asyncio.run(exercise())
     assert set(QUOTAS["mutant"][:15]) <= expected
     checks = [row for row in world.multiworld.get_locations(1) if row.address in MISSABLE_IDS]
-    assert len(checks) == (0 if policy == 1 else 7)
+    assert "checks_shops" not in world.configuration.checks
+    assert len(checks) == (0 if policy == 1 else 4)
     assert all(
         (row.progress_type == LocationProgressType.EXCLUDED)
         == (policy == 0 or row.address in practical_protected(world.configuration))

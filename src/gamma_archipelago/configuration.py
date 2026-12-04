@@ -167,6 +167,7 @@ SUPPORTED_GOALS = frozenset(
         "operation_afterglow",
     }
 )
+RETIRED_GENERATION_OPTIONS = frozenset({"checks_shops", "random_starting_unlock"})
 
 
 class ConfigurationError(ValueError):
@@ -397,6 +398,11 @@ def build_configuration(values: Mapping[str, object]) -> SeedConfiguration:
     except ValueError as error:
         raise ConfigurationError(str(error)) from error
     return configuration
+
+
+def build_generation_configuration(values: Mapping[str, object]) -> SeedConfiguration:
+    """Retired options remain readable in old sessions but never affect new seeds."""
+    return build_configuration({**values, **dict.fromkeys(RETIRED_GENERATION_OPTIONS, 0)})
 
 
 def encode_configuration(

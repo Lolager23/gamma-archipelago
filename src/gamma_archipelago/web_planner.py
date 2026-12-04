@@ -14,12 +14,13 @@ from .configuration import (
     GOALS,
     QUANTITY_OPTIONS,
     REWARD_OPTIONS,
-    build_configuration,
+    build_generation_configuration,
 )
 from .content_progression import configured_item_ids
 from .discovery import SOURCES, configured_location_ids
 from .expansion_settings import EXPANSION_LIMITS
 from .filler_rewards import candidates as filler_candidates
+from .generator_help import descriptions
 from .opening import opening_permissions
 from .presets import presets
 from .reward_quantities import DEFAULT_COUNTS
@@ -96,6 +97,7 @@ def catalogue() -> dict[str, Any]:
 
 def metadata() -> dict[str, object]:
     data = catalogue()
+    help_text = descriptions()
     check_counts = Counter(
         row["category"]
         for row in data["locations"]
@@ -115,6 +117,7 @@ def metadata() -> dict[str, object]:
     reward_counts["rewards_stat_levels"] = 1  # Fresh seeds use one combined reward type.
     return {
         "game": GAME,
+        "help": help_text,
         "advanced": advanced_options(),
         "discovery_types": [
             {"token": token, "group": group}
@@ -123,16 +126,20 @@ def metadata() -> dict[str, object]:
         ],
         "presets": presets(),
         "checks": [
-            dict(key=key, label=LABELS[key], count=check_counts[key]) for key in CHECK_OPTIONS
+            dict(key=key, label=LABELS[key], count=check_counts[key], description=help_text[key])
+            for key in CHECK_OPTIONS
+            if key != "checks_shops"
         ],
         "rewards": [
-            dict(key=key, label=LABELS[key], count=reward_counts[key]) for key in REWARD_OPTIONS
+            dict(key=key, label=LABELS[key], count=reward_counts[key], description=help_text[key])
+            for key in REWARD_OPTIONS
         ],
         "gear": list(GEAR_OPTIONS),
         "quantities": list(QUANTITY_OPTIONS),
         "reward_quantities": [
             dict(
                 key=key,
+                description=help_text[key],
                 label="Skill reward count"
                 if key == "stat_level_rewards"
                 else key.replace("_", " ").capitalize(),
@@ -146,6 +153,7 @@ def metadata() -> dict[str, object]:
         + [
             dict(
                 key="skill_reward_levels",
+                description=help_text["skill_reward_levels"],
                 label="Levels per skill reward",
                 minimum=1,
                 suggested_max=10,
@@ -157,7 +165,7 @@ def metadata() -> dict[str, object]:
         ],
         "goals": [dict(value=i, key=key, label=GOAL_LABELS[i]) for i, key in enumerate(GOALS)],
         "assumptions": {
-            key: dict(default=default, minimum=minimum, maximum=maximum)
+            key: dict(default=default, minimum=minimum, maximum=maximum, description=help_text[key])
             for key, (default, minimum, maximum) in ASSUMPTIONS.items()
         },
         "levels": {row["id"]: row["name"] for row in data["levels"]},
@@ -172,7 +180,7 @@ def player_document(name: object, values: Mapping[str, object]) -> dict[str, obj
         raise ValueError("Player name cannot be blank")
     if name.casefold() == "archipelago":
         raise ValueError("Player name Archipelago is reserved for the server")
-    configuration = build_configuration({**values, "ap_start": 1})
+    configuration = build_generation_configuration({**values, "ap_start": 1})
     return {
         "name": name,
         "game": GAME,
@@ -184,7 +192,7 @@ def player_document(name: object, values: Mapping[str, object]) -> dict[str, obj
 def preview(values: Mapping[str, object], assumptions: Mapping[str, object]) -> dict[str, object]:
     from .artefact_capacity import resolve_capacity
 
-    configuration = resolve_capacity(build_configuration({**values, "ap_start": 1}))
+    configuration = resolve_capacity(build_generation_configuration({**values, "ap_start": 1}))
     data = catalogue()
     ids = configured_location_ids(configuration)
     checks = [dict(row) for row in data["locations"] if row["id"] in ids]

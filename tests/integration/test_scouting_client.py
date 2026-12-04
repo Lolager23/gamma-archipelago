@@ -97,7 +97,7 @@ def test_shop_and_standing_checks_are_finite_and_exclude_progression_by_default(
     world = setup_multiworld(
         GammaWorld, options={"checks_maps": 0, "checks_shops": 1, "checks_faction_standing": 1}
     ).worlds[1]
-    assert len(world.fill_slot_data()["location_ids"]) == 7
+    assert len(world.fill_slot_data()["location_ids"]) == 4
     assert all(
         location.progress_type == LocationProgressType.EXCLUDED
         for location in world.multiworld.get_locations(1)

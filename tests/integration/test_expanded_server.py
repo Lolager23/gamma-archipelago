@@ -136,7 +136,6 @@ def test_two_gamma_slots_and_foreign_game_transfer_restart_and_each_goal(
         values.update(
             scouting_mode=2,
             reward_previews=1,
-            checks_shops=1,
             checks_shop_purchases=1,
             checks_faction_standing=1,
             checks_side_task_milestones=1,
@@ -216,7 +215,7 @@ def test_two_gamma_slots_and_foreign_game_transfer_restart_and_each_goal(
                                 "GAMMA_AP_SCOUTS|1",
                                 f"session|{first.session.session_key}",
                                 f"configuration|{first.configuration.digest}",
-                                "request|28052901",
+                                "request|28052921",
                                 "end|1",
                                 "",
                             ]
@@ -224,22 +223,22 @@ def test_two_gamma_slots_and_foreign_game_transfer_restart_and_each_goal(
                         encoding="ascii",
                     )
                     await first.poll_game_once()
-                    await until(lambda: 28052901 in first.locations_info)
+                    await until(lambda: 28052921 in first.locations_info)
                     await until(
                         lambda: (
                             not first.item_names.lookup_in_slot(
-                                first.locations_info[28052901].item,
-                                first.locations_info[28052901].player,
+                                first.locations_info[28052921].item,
+                                first.locations_info[28052921].player,
                             ).startswith("Unknown item")
                         )
                     )
                     await first.poll_game_once()
                     assert (
-                        "item|28052901|"
+                        "item|28052921|"
                         in (first.bridge.directory / "scouted_items.txt").read_text()
                     )
                     assert any(
-                        hint.location == 28052901 for hint in server.hints[(first.team, first.slot)]
+                        hint.location == 28052921 for hint in server.hints[(first.team, first.slot)]
                     )
                     assert not server.location_checks[(first.team, first.slot)]
                     assert not first.session.item_ids

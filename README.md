@@ -8,8 +8,8 @@ belongs to Owen after each merge; this is not an accepted or publicly released v
 
 | Feature | Implemented scope |
 |---|---|
-| Checks | 14 categories: 33 maps, 18 settlements, mutants/factions, artefacts, quests, story, equipment, kill/task totals and rank |
-| Rewards | 7 categories: white/orange stashes, quest keys, goodwill, Haruka skills, zone keys and starting-equipment permissions |
+| Checks | 22 selectable categories, including maps, settlements, distinct discoveries, equipment, story, weather and buyable AP contracts; ordinary trader-purchase checks are retired |
+| Rewards | 19 categories, including supplies, stashes, permissions, keys, goodwill and configurable combined skill rewards |
 | Starts | Normal, absent or AP-locked gear; supply percentages and No Starting Weapons |
 | Goals | Calibrated psi protection, Brain Scorcher, Meet Strelok, Living Legend, all five labs, and the development three-region tour |
 | PDA/MCM | Named transfers, no-PDA queues, toolkit test and optional previewed unlock travel |
@@ -18,7 +18,7 @@ belongs to Owen after each merge; this is not an accepted or publicly released v
 See the [implementation/PR index](docs/implementation-status.md),
 [presets](docs/configuration-and-balance.md), and
 [remaining engine acceptance](docs/multiworld-acceptance.md).
-The full preset has 257 network checks. Local progression events are separate.
+The current Full Story preset has 255 network checks. Local progression events are separate.
 
 ## Seed workbench
 
@@ -27,6 +27,8 @@ controls, exact check and reward catalogues, adjustable playtime estimates, play
 YAML downloads and real seed ZIP generation. Run `python tools/run_generator_web.py`
 after preparing its separate runtime as documented, then open
 `http://127.0.0.1:38290`. It does not launch the game or deploy the mod.
+The [generator feature audit](docs/generator-feature-audit.md) traces every setting
+to its consumer and distinguishes active, conditional, fixed and retired controls.
 
 ## Development and acceptance
 
@@ -56,9 +58,9 @@ Python 3.12 and Archipelago 0.6.8 are the tested tooling baseline:
 python tools/verify.py --ap-source <pinned-upstream-checkout> --ap-root <separate-runtime>
 ```
 
-The verifier runs lint, formatting, typing, Python/Lua regressions, independent
-coverage gates, 6,000 preset seeds, category/goal combinations, reproducible
-packages, archive loading and ten real-server cases. Server game snapshots are
+Normal verification runs affected component regressions and coverage gates, with
+lint, formatting and applicable typing/package checks. Use `tools/verify.py --full`
+for GitHub releases and exhaustive seed sweeps. Server game snapshots are
 synthetic; these tests do not replace a GAMMA playthrough.
 
 From a clean committed checkout:

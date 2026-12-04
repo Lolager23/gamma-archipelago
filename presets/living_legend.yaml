@@ -25,7 +25,7 @@ S.T.A.L.K.E.R. GAMMA:
   checks_side_task_milestones: 1
   checks_story_milestones: 1
   checks_rank_milestones: 1
-  checks_shops: 1
+  checks_shops: 0
   checks_shop_purchases: 1
   checks_faction_standing: 1
   rewards_artefacts: 1

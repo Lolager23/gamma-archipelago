@@ -9,7 +9,7 @@ from gamma_archipelago.presets import presets
 
 
 @pytest.mark.parametrize("seed", range(6))
-def test_tail_fill_and_seeded_starting_permission_are_beatably_placed(seed):
+def test_tail_fill_remains_beatable_with_retired_random_start_ignored(seed):
     values = presets()["full_story"] | {
         "mutant_discovery_mode": 1,
         "mutant_discovery_count": 15,
@@ -22,20 +22,8 @@ def test_tail_fill_and_seeded_starting_permission_are_beatably_placed(seed):
     multiworld = setup_multiworld(GammaWorld, seed=seed, options=values)
     world = multiworld.worlds[1]
     gifted = multiworld.precollected_items[1]
-    assert len(gifted) == 1 and gifted[0].name in {
-        "Equipment Unlock: PDA",
-        "Equipment Unlock: Detector",
-        "Equipment Unlock: Firearms",
-    }
-    assert gifted[0].name not in world.pool_budget.required
-    assert (
-        sum(
-            name == gifted[0].name
-            for name, count in world.pool_budget.starting
-            for _ in range(count)
-        )
-        == 1
-    )
+    assert gifted == []
+    assert world.configuration.option("random_starting_unlock") == 0
     protected = protected_tail_ids(
         world.configuration, frozenset(world.fill_slot_data()["location_ids"])
     )
@@ -47,7 +35,7 @@ def test_tail_fill_and_seeded_starting_permission_are_beatably_placed(seed):
             assert location.progress_type == LocationProgressType.EXCLUDED
             assert location.item.classification == 0
     copy = setup_multiworld(GammaWorld, seed=seed, options=values)
-    assert copy.precollected_items[1][0].name == gifted[0].name
+    assert copy.precollected_items[1] == []
 
 
 @pytest.mark.parametrize("mode", [0, 1, 2])
@@ -101,7 +89,8 @@ def test_random_gift_never_duplicates_common_starting_permissions():
     world = setup_multiworld(
         GammaWorld, options=values | {"start_inventory": dict.fromkeys(names[:2], 1)}
     )
-    assert [item.name for item in world.precollected_items[1]] == names[2:]
+    assert world.precollected_items[1] == []
+    assert world.worlds[1].configuration.option("random_starting_unlock") == 0
     full = setup_multiworld(
         GammaWorld,
         steps=("generate_early",),

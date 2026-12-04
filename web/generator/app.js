@@ -8,6 +8,8 @@ import {
   advancedOptions,
   syncAdvanced,
   showStepReport,
+  bindDiscoverySelection,
+  explainStaticControls,
 } from "./ui.js";
 import { rewardControls, syncRewardControls } from "./reward_controls.js";
 import {
@@ -107,6 +109,9 @@ function changeOption(key, value) {
 }
 
 function renderGear() {
+  const classes = form.options.equipment_class_progression === 1;
+  $("no-weapons-label").textContent = classes ? "No starting firearms (knife remains available)" : "No starting weapons (firearms and melee)";
+  $("no-weapons-note").textContent = classes ? "Starting firearm choices are temporarily overridden. Knife use remains allowed and a missing starter knife is supplied." : "This temporarily overrides firearms and melee choices. Turning it off restores your choices.";
   syncAdvanced(form.options);
   syncRewardControls(metadata, form.options, form.result);
   document.querySelectorAll("#gear-options select").forEach((node) => {
@@ -171,6 +176,7 @@ async function download(path) {
 }
 
 function bindControls() {
+  bindDiscoverySelection($("discovery-exclusions"), values => changeOption("discovery_exclusions", values));
   $("discovery-exclusions").addEventListener("change", () =>
     changeOption(
       "discovery_exclusions",
@@ -258,6 +264,7 @@ async function start() {
     const response = await fetch("/api/metadata");
     if (!response.ok) throw new Error("Planner could not load its catalogue.");
     metadata = await response.json();
+    explainStaticControls(metadata);
     Object.keys(metadata.presets).forEach((name) =>
       $("preset").add(
         new Option(

@@ -1,11 +1,43 @@
 import pytest
 
-from gamma_archipelago.configuration import build_configuration, defaults
+from gamma_archipelago.configuration import OPTION_NAMES, build_configuration, defaults
 from gamma_archipelago.content_progression import configured_item_ids
 from gamma_archipelago.discovery import configured_location_ids
 from gamma_archipelago.presets import presets
 from gamma_archipelago.web_estimates import ASSUMPTIONS, estimate_playtime
 from gamma_archipelago.web_planner import metadata, player_document, preview
+
+
+def test_generator_has_explanations_for_all_options_and_retires_removed_controls():
+    data = metadata()
+    assert set(OPTION_NAMES) <= data["help"].keys()
+    assert all(len(data["help"][key]) > 45 for key in OPTION_NAMES)
+    assert "checks_shops" not in {row["key"] for row in data["checks"]}
+    assert not {"random_starting_unlock", "starting_faction"} & {
+        row["key"] for row in data["advanced"]
+    }
+    for row in data["checks"] + data["rewards"] + data["advanced"] + data["reward_quantities"]:
+        assert row["description"] == data["help"][row["key"]]
+    helmet = next(row for row in data["advanced"] if row["key"] == "initial_helmet_class")
+    assert helmet["choices"][1] == "Novice / Light"
+    assert "41–60" in data["help"]["artefact_extra_ceiling"]
+
+
+def test_removed_features_are_off_in_fresh_yaml_and_preview_but_legacy_stays_readable():
+    values = {
+        **defaults(),
+        "checks_shops": 1,
+        "random_starting_unlock": 1,
+        "starting_pda": 2,
+        "rewards_starting_gear_unlocks": 1,
+    }
+    legacy = build_configuration(values)
+    assert "checks_shops" in legacy.checks and legacy.option("random_starting_unlock") == 1
+    result = preview(values, {})
+    assert "checks_shops" not in result["check_counts"]
+    assert result["configuration"]["random_starting_unlock"] == 0
+    document = player_document("Owen", values)["S.T.A.L.K.E.R. GAMMA"]
+    assert document["checks_shops"] == document["random_starting_unlock"] == 0
 
 
 def test_skill_metadata_exposes_separate_reward_count_and_levels_controls():
@@ -23,7 +55,7 @@ def test_skill_metadata_exposes_separate_reward_count_and_levels_controls():
 
 def test_metadata_and_all_presets_match_authoritative_catalogues():
     data = metadata()
-    assert len(data["checks"]) == 23 and len(data["rewards"]) == 19
+    assert len(data["checks"]) == 22 and len(data["rewards"]) == 19
     assert len(data["gear"]) == 9 and len(data["quantities"]) == 4
     assert len(data["goals"]) == 9 and len(data["levels"]) == 33
     for values in presets().values():
@@ -35,7 +67,7 @@ def test_metadata_and_all_presets_match_authoritative_catalogues():
         assert result["digest"] == configuration.digest
     full = preview(presets()["full_story"], {})
     # One combined skill type replaces the four named types in fresh worlds.
-    assert (full["network_checks"], full["reward_types"]) == (258, 176)
+    assert (full["network_checks"], full["reward_types"]) == (255, 176)
 
 
 def test_quick_pilot_estimates_goal_separately_from_optional_map_completion():

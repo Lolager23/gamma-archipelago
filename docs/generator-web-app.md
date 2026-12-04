@@ -27,6 +27,20 @@ Living Legend disables the two later chains' checks and ends at Living Legend.
 Full Story enables all three chains and ends at the Operation Afterglow finale.
 Existing drafts and exports retain their selected goal until a preset is reapplied.
 
+Hover a setting label, picker heading or section/table heading for an explanation
+of its effect and activation conditions. Disabled check categories keep their
+candidate counts; enabled categories show resolved preview counts. Discovery
+exclusions toggle with an ordinary click, including clearing the only selected
+type by clicking it again. Native keyboard and Ctrl/Shift selection remain available.
+
+Ordinary trader purchase checks and the random starting unlock have been retired
+for new generation. AP shop contracts remain a separate supported category.
+Legacy seed identities and published IDs remain readable. The Free Stalker
+starting faction is a fixed restriction, not an editable picker. The first helmet
+tier is labelled Novice / Light because novice facemasks share that native tier.
+See the [complete generator feature audit](generator-feature-audit.md) for all
+serialized settings, conditional consumers and engine acceptance limits.
+
 The `Progressive sphere pacing` control separates progressive reward copies into
 distinct actual AP spheres. Progression presets enable it; sparse presets keep
 their unrestricted placement. Impossible depth or conflicting fixed placements

@@ -1,3 +1,5 @@
+import { categoryCount } from "./form_state.js";
+
 export const $ = (id) => document.getElementById(id);
 export const title = (key) =>
   key
@@ -7,17 +9,18 @@ export const title = (key) =>
     .replace("Pda", "PDA");
 export const range = (values) => `${values[0]}â€“${values[1]} h`;
 
-export function element(tag, text = "", className = "") {
+export function element(tag, text = "", className = "", explanation = "") {
   const node = document.createElement(tag);
   node.textContent = text;
   node.className = className;
+  if (explanation) node.title = explanation;
   return node;
 }
 
 export function categoryOptions(container, definitions, options, change) {
   $(container).replaceChildren(
-    ...definitions.map(({ key, label, count }) => {
-      const row = element("label", "", "option");
+    ...definitions.map(({ key, label, count, description }) => {
+      const row = element("label", "", "option", description);
       const input = document.createElement("input");
       input.type = "checkbox";
       input.checked = options[key] === 1;
@@ -39,7 +42,7 @@ export function loadoutOptions(metadata, options, change) {
   $("gear-options").replaceChildren(
     ...metadata.gear.filter((key) => !classes ||
       (!classGroups.has(key) && key !== "starting_melee" && key !== "starting_tools")).map((key) => {
-      const label = element("label", title(key));
+      const label = element("label", title(key), "", metadata.help?.[key]);
       const select = document.createElement("select");
       select.dataset.option = key;
       ["Normal starting gear", "Absent at start", "AP equip/use lock"].forEach(
@@ -55,7 +58,7 @@ export function loadoutOptions(metadata, options, change) {
       return label;
     }),
     ...(classes ? metadata.advanced.filter(({key}) => /^initial_.*_class$/.test(key)).map(({key,label,choices}) => {
-      const row = element("label", label);
+      const row = element("label", label, "", metadata.help?.[key]);
       const select = document.createElement("select");
       select.dataset.option = key;
       choices.forEach((text,index) => select.add(new Option(text,index)));
@@ -71,7 +74,7 @@ export function loadoutOptions(metadata, options, change) {
     ...metadata.quantities.map((key) => {
       const label = element(
         "label",
-        `Starting ${title(key).toLowerCase()} (%)`,
+        `Starting ${title(key).toLowerCase()} (%)`, "", metadata.help?.[key],
       );
       const input = document.createElement("input");
       input.type = "number";
@@ -94,7 +97,7 @@ export function advancedOptions(metadata, options, change) {
     ...metadata.advanced.filter(({key}) =>
       !["reward_quantities", "varied_filler", "randomized_stash_loot"].includes(key) &&
       (!options.equipment_class_progression || !/^initial_.*_class$/.test(key))).map(({ key, label, maximum, choices }) => {
-      const row = element("label", label);
+      const row = element("label", label, "", metadata.help?.[key]);
       const input = document.createElement(choices ? "select" : "input");
       input.setAttribute("aria-label", label);
       if (choices) {
@@ -147,7 +150,7 @@ const assumptionLabels = {
 export function assumptionOptions(definitions, values, change) {
   $("assumption-options").replaceChildren(
     ...Object.entries(definitions).map(([key, rule]) => {
-      const label = element("label", "", "assumption-field");
+      const label = element("label", "", "assumption-field", rule.description);
       const top = element("span", "", "range-label");
       const [name, unit] = assumptionLabels[key];
       const output = element("output", `${values[key]} ${unit}`);
@@ -271,9 +274,7 @@ export function showSummary(result, metadata, options) {
     const definition = [...metadata.checks, ...metadata.rewards].find(
       (row) => row.key === key,
     );
-    node.textContent = result
-      ? (result.check_counts[key] ?? result.reward_counts[key] ?? 0)
-      : options[key] === 1 ? definition.count : 0;
+    node.textContent = categoryCount(definition, metadata, options, result);
   });
 }
 
@@ -285,11 +286,11 @@ export function showStepReport(report) {
   container.replaceChildren();
   for (const [label, analysis] of [["AP progression: one tier per chain per step", report.paced_steps],
                                   ["Raw Archipelago logical spheres (unpaced)", report.logical_spheres]]) {
-    container.append(element("h3", label));
+    container.append(element("h3", label, "", "Steps list newly reachable checks after preceding rewards are collected; native play and encounters still take time."));
     container.append(element("p", `${analysis.steps.length} steps - goal at step ${analysis.goal_step ?? "unreachable"} - ${analysis.unreachable_checks} unreachable checks. ${analysis.time_estimate}`));
     for (const step of analysis.steps) {
       const details = element("details");
-      details.append(element("summary", `Step ${step.step}: ${step.checks} newly available checks`));
+      details.append(element("summary", `Step ${step.step}: ${step.checks} newly available checks`, "", "Expand to inspect this step’s checks, rewards, local events and deferred progressive tiers."));
       const list = element("ul");
       for (const check of step.available_checks ?? [])
         list.append(element("li", `${check.location} -> ${check.item} (player ${check.recipient})`));
@@ -301,4 +302,24 @@ export function showStepReport(report) {
       details.append(list); container.append(details);
     }
   }
+}
+
+export function bindDiscoverySelection(select, change) {
+  select.addEventListener("mousedown", (event) => {
+    const option = event.target;
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || option.tagName !== "OPTION") return;
+    event.preventDefault();
+    const selected = !option.selected;
+    select.focus();
+    option.selected = selected;
+    change(Array.from(select.options).filter(row => row.selected).map(row => row.value));
+  });
+}
+
+export function explainStaticControls(metadata) {
+  document.querySelectorAll("[data-help]").forEach(node => {
+    node.title = metadata.help[node.dataset.help];
+    if (["INPUT", "SELECT"].includes(node.tagName) && node.closest("label"))
+      node.closest("label").title = node.title;
+  });
 }

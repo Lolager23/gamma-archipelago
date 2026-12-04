@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { advancedOptions, syncAdvanced, showStepReport, loadoutOptions } from "../../web/generator/ui.js";
+import { advancedOptions, syncAdvanced, showStepReport, loadoutOptions, bindDiscoverySelection, explainStaticControls } from "../../web/generator/ui.js";
 import { rewardControls, syncRewardControls } from "../../web/generator/reward_controls.js";
 import {
   DraftConfiguration,
@@ -8,6 +8,7 @@ import {
   validSeed,
   rewardQuantityState,
   skillRewardWarning,
+  categoryCount,
 } from "../../web/generator/form_state.js";
 
 test("canonical no-weapons previews never make temporary omissions permanent", () => {
@@ -374,5 +375,49 @@ test("AP progression keeps paced results separate from raw spheres", () => {
     assert.match(container.children[2].children[1].children[0].textContent,/^paced check/);
     assert.equal(container.children[3].textContent,"Raw Archipelago logical spheres (unpaced)");
     assert.match(container.children[5].children[1].children[0].textContent,/^raw check/);
+  } finally {globalThis.document=previous;}
+});
+
+
+test("clicking the only excluded discovery again clears it without Ctrl", () => {
+  const options=[{tagName:"OPTION",value:"mutant:dog",selected:true},
+                 {tagName:"OPTION",value:"mutant:boar",selected:false}];
+  let handler,focused=0;const changes=[];
+  const select={options,focus(){focused++;},addEventListener(name,fn){assert.equal(name,"mousedown");handler=fn;}};
+  bindDiscoverySelection(select,value=>changes.push(value));
+  const click=target=>({target,button:0,preventDefault(){this.prevented=true;}});
+  const event=click(options[0]);handler(event);
+  assert.deepEqual(changes.at(-1),[]);assert.equal(event.prevented,true);
+  handler(click(options[1]));handler(click(options[0]));
+  assert.deepEqual(changes.at(-1),["mutant:dog","mutant:boar"]);
+  for (const patch of [{button:2},{ctrlKey:true},{shiftKey:true},{metaKey:true},{target:{tagName:"SELECT"}}])
+    handler({...click(options[0]),...patch});
+  assert.equal(changes.length,3);assert.equal(focused,3);
+});
+
+test("disabled categories keep candidate counts and configured discovery quotas", () => {
+  const definition={key:"checks_mutant_first_kills",count:25};
+  const metadata={discovery_types:[{group:"mutant",token:"mutant:dog"},{group:"mutant",token:"mutant:boar"}]};
+  const options={checks_mutant_first_kills:0,mutant_discovery_mode:1,mutant_discovery_count:15,discovery_exclusions:[]};
+  const result={check_counts:{checks_mutant_first_kills:0},reward_counts:{}};
+  assert.equal(categoryCount(definition,metadata,options,result),15);
+  assert.equal(categoryCount(definition,metadata,{...options,checks_mutant_first_kills:1},result),0);
+  assert.equal(categoryCount(definition,metadata,{...options,mutant_discovery_mode:0,discovery_exclusions:["mutant:dog"]},result),1);
+  assert.equal(categoryCount(definition,metadata,{...options,mutant_discovery_count:0},null),2);
+  assert.equal(categoryCount({key:"checks_maps",count:33},metadata,{},result),33);
+  assert.equal(categoryCount({key:"checks_kill_milestones",count:4},metadata,{kill_milestones:[5,15]},null),2);
+  assert.equal(categoryCount({key:"checks_artefacts",count:66},{discovery_types:[]},{artefact_discovery_mode:1,artefact_discovery_count:60,content_progression:1},null),40);
+  assert.equal(categoryCount({key:"rewards_stat_levels",count:1},metadata,{},result),1);
+});
+
+test("static control explanations apply to headings and words above entries", () => {
+  const previous=globalThis.document;const label={};
+  const input={dataset:{help:"player"},tagName:"INPUT",closest(){return label;}};
+  const heading={dataset:{help:"workbench"},tagName:"H2"};
+  globalThis.document={querySelectorAll(){return [input,heading];}};
+  try {
+    explainStaticControls({help:{player:"Your Archipelago player slot name.",workbench:"Build and inspect a local seed."}});
+    assert.equal(label.title,"Your Archipelago player slot name.");
+    assert.equal(heading.title,"Build and inspect a local seed.");
   } finally {globalThis.document=previous;}
 });

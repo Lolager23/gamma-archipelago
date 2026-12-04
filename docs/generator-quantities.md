@@ -12,6 +12,10 @@ The optional artefact reward category supplies physical non-quest artefacts;
 explicit quantity mode defaults to four when enabled. The Full Story preset
 enables it. See [regional story balance](regional-story-balance.md) for container
 selection, delivery limits and native acceptance still required.
+
+New presets omit the retired ordinary trader-purchase checks and random starting
+unlock. This does not remove AP shop contracts or alter an existing session's
+published checks/items. See [generator feature audit](generator-feature-audit.md).
 Each combined skill reward grants three levels in every supported skill by default.
 The skill card exposes independent reward-count and levels-per-reward controls;
 `stat_level_rewards` accepts 0–4000 copies, subject to finite check capacity, and

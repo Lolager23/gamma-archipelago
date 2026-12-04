@@ -29,11 +29,12 @@ def presets() -> dict[str, dict[str, object]]:
     full = {
         **defaults(),
         **dict.fromkeys(CHECK_OPTIONS + REWARD_OPTIONS, 1),
+        "checks_shops": 0,
         **dict.fromkeys(GEAR_OPTIONS, 2),
         "zone_unlock_travel": 1,
         "progressive_sphere_pacing": 1,
     }
-    definitions = {
+    definitions: dict[str, dict[str, object]] = {
         "pilot": pilot,
         "explorer": explorer,
         "mvp": mvp,

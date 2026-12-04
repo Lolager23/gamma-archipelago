@@ -28,6 +28,7 @@ function quantity(definition, options, change) {
   const row = element("div", "", "reward-quantity");
   const state = rewardQuantityState(definition, options);
   const name = element("label", definition.label);
+  name.title = definition.description ?? "";
   name.htmlFor = `reward-number-${definition.key}`;
   const pair = element("div", "", "reward-number-pair");
   const slider = document.createElement("input");
@@ -66,6 +67,7 @@ function category(definition, metadata, options, change) {
   const card = element("section", "", "reward-card");
   card.dataset.rewardCategory = definition.key;
   const header = element("div", "", "reward-card-header");
+  header.title = definition.description ?? "";
   header.append(toggle(definition.key, definition.label, options, change));
   const badge = element("span", String(definition.count), "reward-type-count");
   badge.dataset.count = definition.key;
@@ -95,6 +97,7 @@ export function rewardControls(metadata, options, change) {
   const policy = element("div", "", "reward-policies");
   for (const [key, label, description] of policies) {
     const row = element("div", "", "reward-policy");
+    row.title = description;
     row.append(toggle(key, label, options, change), element("p", description));
     policy.append(row);
   }
@@ -107,7 +110,7 @@ export function rewardControls(metadata, options, change) {
   const appendGroup = (label, definitions) => {
     if (!definitions.length) return;
     const group = element("section", "", "reward-group");
-    group.append(element("h3", label));
+    group.append(element("h3", label, "", metadata.help?.[label]));
     const cards = element("div", "", "reward-cards");
     for (const definition of definitions) {
       known.add(definition.key);
@@ -119,7 +122,7 @@ export function rewardControls(metadata, options, change) {
     appendGroup(label, keys.map((key) => metadata.rewards.find((row) => row.key === key)).filter(Boolean));
   appendGroup("Other rewards", metadata.rewards.filter((row) => !known.has(row.key)));
   const extra = element("details", "", "reward-extras");
-  extra.append(element("summary", "Extra basic toolkits"));
+  extra.append(element("summary", "Extra basic toolkits", "", metadata.help?.["Extra basic toolkits"]));
   extra.append(element("p", "These are physical kits. Workshop and tool-use permissions remain separate.", "reward-rule"));
   for (const row of metadata.reward_quantities.filter((row) => !row.category))
     extra.append(quantity(row, options, change));
