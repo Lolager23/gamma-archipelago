@@ -110,3 +110,21 @@ def test_investigation_uses_native_lost_signal_targets_and_remains_filler_only()
     assert not rule.accessible(lambda region: region in {"l01_escape", "l02_garbage"})
     assert not rule.reliable
     assert 28052509 in unreliable_check_ids(config())
+
+
+def test_faction_placement_uses_regional_sources_without_assuming_scripted_victims():
+    options = config(checks_faction_first_kills=1, faction_discovery_mode=1)
+    ecologists = regional_requirement(ROWS[28052306], options)
+    assert not ecologists.accessible(lambda region: region == "l01_escape")
+    assert ecologists.accessible(lambda region: region == "l08_yantar")
+    assert not regional_requirement(ROWS[28052311], options).reliable
+    assert not regional_requirement(ROWS[28052312], options).reliable
+
+    # Observing a scripted Sin/UNISG kill in-game must not create a reliable
+    # generation opportunity or expand the eleven verified faction sources.
+    final_reliable = regional_requirement(ROWS[28140111], options)
+    assert final_reliable.reliable and final_reliable.accessible(lambda region: True)
+    unsafe = unreliable_check_ids(options)
+    for identity in (28140112, 28140113):
+        assert not regional_requirement(ROWS[identity], options).reliable
+        assert identity in unsafe

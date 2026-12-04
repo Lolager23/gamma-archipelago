@@ -70,6 +70,22 @@ def test_progression_excludes_uncertain_sources_and_keeps_the_native_check_manif
     assert multi.can_beat_game()
 
 
+@pytest.mark.parametrize("generic", [0, 1])
+def test_scripted_faction_observations_do_not_relax_progression_placement(generic):
+    multi = setup_multiworld(
+        GammaWorld, options=legacy_full() | {"faction_discovery_mode": generic}, seed=19
+    )
+    world = multi.worlds[1]
+    unsafe = (28140112, 28140113) if generic else (28052311, 28052312)
+    locations = {row.address: row for row in multi.get_locations() if row.address}
+    key = world.create_item("Zone Key: Garbage")
+    state = CollectionState(multi)
+    for identity in unsafe:
+        location = locations[identity]
+        assert location.progress_type == LocationProgressType.EXCLUDED
+        assert not location.can_fill(state, key, check_access=False)
+
+
 @pytest.mark.generation
 def test_regional_fill_reaches_all_checks_and_places_keys_outside_exploration():
     categories = set()
