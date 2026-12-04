@@ -33,10 +33,20 @@ candidate counts; enabled categories show resolved preview counts. Discovery
 exclusions toggle with an ordinary click, including clearing the only selected
 type by clicking it again. Native keyboard and Ctrl/Shift selection remain available.
 
+Category-specific configuration lives in an expandable area directly below its
+check/reward toggle. Enabling a category opens its area; the arrow immediately
+after the count collapses or expands settings without disabling the category.
+Collapse state survives other edits and preview refreshes. Disabling closes the
+area, and re-enabling restores its values and opens it again.
+
 Disabled categories keep their toggle and count but hide their configuration.
 Reward sliders, skill/goodwill settings, discovery modes/quotas, exclusions,
 threshold fields and zone-unlock travel appear only for their enabled categories.
-Shared controls remain visible while any of their consumers is enabled. Generic
+Shared controls live in **Shared settings & pacing**, and reward-pool policies
+have their own subsection. They remain visible while any of their consumers is
+enabled. Each discovery category owns its own exclusion picker, retaining other
+groups’ exclusions. Initial equipment tiers live in the Equipment permissions
+reward card; ordinary starting omissions and quantities stay in Starting loadout. Generic
 discovery quotas/tails also hide in per-type mode; exact reward counts hide in
 weighted mode, while skill levels per reward remain available. Hidden choices
 are preserved and return when re-enabled, including excluded discovery types.

@@ -1,3 +1,4 @@
+import { categoryCard, syncCategoryPanels } from "./category_cards.js";
 import { $, element } from "./ui.js";
 import { rewardQuantityState, skillRewardWarning } from "./form_state.js";
 
@@ -65,22 +66,13 @@ function quantity(definition, options, change) {
 }
 
 function category(definition, metadata, options, change) {
-  const card = element("section", "", "reward-card");
+  const {card, body: configuration} = categoryCard(definition, options, change, "reward");
   card.dataset.rewardCategory = definition.key;
-  const header = element("div", "", "reward-card-header");
-  header.title = definition.description ?? "";
-  header.append(toggle(definition.key, definition.label, options, change));
-  const badge = element("span", String(definition.count), "reward-type-count");
-  badge.dataset.count = definition.key;
-  badge.title = "Eligible reward types; repeatable copies are configured below.";
-  header.append(badge);
-  const configuration = element("div");
   configuration.dataset.rewardConfiguration = definition.key;
   if (definition.key === "rewards_stat_levels")
     configuration.append(element("p", "Combined rewards improve Strength, Endurance, Survival and Scavenging, up to their native caps.", "reward-rule"));
   const requirement = element("p", "Minimum copies follow your checks and starting permissions.", "reward-rule");
   requirement.dataset.requiredCategory = definition.key;
-  card.append(header, configuration);
   configuration.append(requirement);
   for (const row of metadata.reward_quantities.filter((row) => row.category === definition.key))
     configuration.append(quantity(row, options, change));
@@ -106,7 +98,7 @@ export function rewardControls(metadata, options, change) {
     row.append(toggle(key, label, options, change), element("p", description));
     policy.append(row);
   }
-  root.append(policy);
+  root.append(element("h3", "Reward pool settings", "", metadata.help?.rewards), policy);
   const budget = element("div", "", "reward-budget");
   budget.id = "reward-budget-summary";
   budget.setAttribute("role", "status");
@@ -150,9 +142,7 @@ export function syncRewardControls(metadata, options, result, error = "") {
   root.querySelectorAll("[data-reward-category]").forEach((node) => {
     node.classList.toggle("reward-disabled", options[node.dataset.rewardCategory] !== 1);
   });
-  root.querySelectorAll("[data-reward-configuration]").forEach(node => {
-    node.hidden = options[node.dataset.rewardConfiguration] !== 1;
-  });
+  syncCategoryPanels(options, root);
   for (const definition of metadata.reward_quantities) {
     const state = rewardQuantityState(definition, options);
     const number = root.querySelector(`[data-reward-number="${definition.key}"]`);

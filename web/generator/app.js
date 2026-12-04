@@ -7,10 +7,11 @@ import {
   advancedOptions,
   syncAdvanced,
   showStepReport,
-  bindDiscoverySelection,
   explainStaticControls,
 } from "./ui.js";
-import { syncControlVisibility, mergeDiscoveryExclusions } from "./control_visibility.js";
+import { syncCategoryPanels } from "./category_cards.js";
+import { parkCategorySettings, mountCategorySettings } from "./category_settings.js";
+import { syncControlVisibility } from "./control_visibility.js";
 import { loadDraft, saveDraft } from "./draft_storage.js";
 import { rewardControls, syncRewardControls } from "./reward_controls.js";
 import {
@@ -108,7 +109,6 @@ function changeOption(key, value) {
   form.edit(key, value);
   if (["equipment_class_progression", "rewards_starting_gear_unlocks"].includes(key)) {
     loadoutOptions(metadata, form.options, changeOption);
-    advancedOptions(metadata, form.options, changeOption);
   }
   renderGear();
   schedule();
@@ -121,6 +121,7 @@ function renderGear() {
   syncAdvanced(form.options);
   syncControlVisibility(form.options);
   syncRewardControls(metadata, form.options, form.result);
+  syncCategoryPanels(form.options);
   document.querySelectorAll("#gear-options select").forEach((node) => {
     const key = node.dataset.option;
     const overridden =
@@ -140,11 +141,13 @@ function loadPreset() {
 }
 
 function renderConfiguration() {
+  parkCategorySettings();
   const options = form.options;
   categoryOptions("check-options", metadata.checks, options, changeOption);
   rewardControls(metadata, options, changeOption);
   loadoutOptions(metadata, options, changeOption);
   advancedOptions(metadata, options, changeOption);
+  mountCategorySettings(metadata, options, changeOption);
   renderGear();
   $("goal").value = options.goal;
   $("kill-milestones").value = options.kill_milestones.join(", ");
@@ -187,11 +190,6 @@ async function download(path) {
 }
 
 function bindControls() {
-  const changeExclusions = values => changeOption("discovery_exclusions", mergeDiscoveryExclusions(values, form.options));
-  bindDiscoverySelection($("discovery-exclusions"), changeExclusions);
-  $("discovery-exclusions").addEventListener("change", () =>
-    changeExclusions(Array.from($("discovery-exclusions").selectedOptions, (node) => node.value)),
-  );
   $("preset").addEventListener("change", loadPreset);
   $("goal").addEventListener("change", () =>
     changeOption("goal", Number($("goal").value)),

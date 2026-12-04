@@ -1,5 +1,31 @@
 # Verification record
 
+## 4 December 2026 — category-owned expandable configuration
+
+Check and reward cards now share an accessible toggle/count/arrow header. Enabling
+a category opens its configuration below; disabling closes it. The arrow changes
+only presentation, and manual collapse survives edits and preview refreshes.
+Controls with one category owner are mounted once inside that card. Shared
+settings retain their own section, and global reward-pool settings are separately
+labelled. Initial equipment tiers live in Equipment permissions, kill/task
+thresholds under their checks, and zone-unlock travel under Zone access keys.
+Mutant/faction/artefact exclusion pickers each preserve the other groups.
+Persistent inputs move through a hidden staging container during preset rebuilds
+so their one listener and draft survive without duplicate DOM controls. AP rules,
+configuration defaults, serialized options, IDs and save contracts are unchanged.
+
+Affected verification against `origin/codex/generator-reward-totals` passed 63
+Python web/planner tests and 33 Node regressions. The changed web-server module
+reached 100% line and branch coverage. Native browser acceptance passed arrows by
+mouse and Enter, collapse retention, enable/disable, independent exclusions,
+starting-tier placement, repeated preset selection and functioning relocated
+threshold/travel controls. DOM checks found one kill input, one travel toggle,
+four initial-tier controls and three discovery pickers after preset rebuilds.
+Final layout was inspected and no browser console errors appeared. Original
+configuration values were restored. Windows/Linux current-head CI is recorded on
+the PR. In-game acceptance and live AP traffic: **not run** for this UI increment.
+No deployment, game launch, developer-panel, active-session or normal-game write.
+
 ## 4 December 2026 — reward copy totals versus eligible types
 
 The old headline counted distinct item types, so package-quantity edits correctly
