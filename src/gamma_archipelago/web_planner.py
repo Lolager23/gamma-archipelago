@@ -49,7 +49,7 @@ LABELS = {
     "rewards_recipe_access": "Recipe group permissions",
     "rewards_progressive_tools": "Progressive workshop tools",
     "checks_shops": "First ordinary trader purchases",
-    "checks_shop_purchases": "Buy Archipelago shop contracts (75,000 RU total)",
+    "checks_shop_purchases": "Buy Archipelago shop contracts (100,000 RU total)",
     "checks_faction_standing": "Faction goodwill milestones",
     "checks_maps": "Map arrivals",
     "checks_settlements": "Major settlements",

@@ -8,12 +8,14 @@ from worlds.gamma import GammaWorld
 
 from gamma_archipelago.configuration import build_configuration, defaults
 from gamma_archipelago.discovery import configured_location_ids
+from gamma_archipelago.protocol import ProtocolError
 from gamma_archipelago.web_planner import metadata, preview
 
-SHOPS = set(range(28052921, 28052930))
+SHOPS = set(range(28052921, 28052933))
+BEARD_SHOPS = set(range(28052930, 28052933))
 
 
-@pytest.mark.parametrize("enabled,policy,count", [(0, 0, 0), (1, 0, 9), (1, 1, 0), (1, 2, 9)])
+@pytest.mark.parametrize("enabled,policy,count", [(0, 0, 0), (1, 0, 12), (1, 1, 0), (1, 2, 12)])
 def test_paid_shop_toggle_world_client_and_missable_policy_agree(enabled, policy, count):
     world = setup_multiworld(
         GammaWorld,
@@ -44,13 +46,15 @@ def test_shop_and_ordinary_purchase_checks_remain_independent_and_prices_are_pre
     paid = preview({**defaults(), "checks_shop_purchases": 1}, {})
     assert not SHOPS & {row["id"] for row in legacy["checks"]}
     offers = [row for row in paid["checks"] if row["id"] in SHOPS]
-    assert paid["shop_cost_ru"] == 75000 and legacy["shop_cost_ru"] == 0
-    assert len(offers) == 9 and sum(row["price"] for row in offers) == 75000
+    assert paid["shop_cost_ru"] == 100000 and legacy["shop_cost_ru"] == 0
+    assert len(offers) == 12 and sum(row["price"] for row in offers) == 100000
     assert {row["price"] for row in offers} == {2500, 7500, 15000}
     assert all(row["description"] and row["merchant"] for row in offers)
     assert any(
-        row["key"] == "checks_shop_purchases" and row["count"] == 9 for row in metadata()["checks"]
+        row["key"] == "checks_shop_purchases" and row["count"] == 12 for row in metadata()["checks"]
     )
+    beard = [row for row in offers if row["id"] in BEARD_SHOPS]
+    assert len(beard) == 3 and all(row["merchant"] == "Beard" for row in beard)
     values = defaults()
     values.pop("checks_shop_purchases")
     assert build_configuration(values).digest == build_configuration(defaults()).digest
@@ -81,3 +85,34 @@ def test_shop_world_locations_follow_the_same_regional_keys_as_the_game_adapter(
     state.collect(world.create_item("Zone Key: Garbage"), True)
     state.collect(world.create_item("Zone Key: Rostok"), True)
     assert rostok.can_reach(state)
+
+
+def test_beard_contracts_require_zaton_key_and_northern_shutdowns():
+    multi = setup_multiworld(GammaWorld, options=dict(checks_shop_purchases=1, rewards_zone_keys=1))
+    world = multi.worlds[1]
+    state = multi.get_all_state(False)
+    beard = multi.get_location("AP Shop: Beard - Skadovsk Trade Contract", 1)
+    key = world.create_item("Zone Key: Zaton")
+    assert beard.can_reach(state)
+    state.remove(key)
+    assert not beard.can_reach(state)
+    state.collect(key, True)
+    assert beard.can_reach(state)
+    for location in multi.get_filled_locations(1):
+        if location.item.name in {"Miracle Machine Disabled", "Brain Scorcher Disabled"}:
+            state.remove(location.item)
+            assert not beard.can_reach(state)
+            state.collect(location.item, True)
+            assert beard.can_reach(state)
+
+
+def test_old_nine_contract_seed_is_refused_before_bridge_publication():
+    world = setup_multiworld(GammaWorld, options=dict(checks_shop_purchases=1)).worlds[1]
+    data = world.fill_slot_data()
+    data["location_ids"] = sorted(set(data["location_ids"]) - BEARD_SHOPS)
+
+    async def exercise():
+        with pytest.raises(ProtocolError, match="manifest"):
+            connected_context(data)
+
+    asyncio.run(exercise())

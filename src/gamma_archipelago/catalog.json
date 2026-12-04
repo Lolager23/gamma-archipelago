@@ -8205,6 +8205,42 @@
       "missable": true
     },
     {
+      "id": 28052930,
+      "name": "AP Shop: Beard - Skadovsk Trade Contract",
+      "level": "zaton",
+      "category": "checks_shop_purchases",
+      "key": "zat_a2_stalker_barmen_1",
+      "shop": "zat_a2_stalker_barmen",
+      "merchant": "Beard",
+      "price": 2500,
+      "description": "Purchase the Skadovsk Trade Contract check.",
+      "missable": true
+    },
+    {
+      "id": 28052931,
+      "name": "AP Shop: Beard - Zaton Supply Contract",
+      "level": "zaton",
+      "category": "checks_shop_purchases",
+      "key": "zat_a2_stalker_barmen_2",
+      "shop": "zat_a2_stalker_barmen",
+      "merchant": "Beard",
+      "price": 7500,
+      "description": "Purchase the Zaton Supply Contract check.",
+      "missable": true
+    },
+    {
+      "id": 28052932,
+      "name": "AP Shop: Beard - Zaton Expedition Contract",
+      "level": "zaton",
+      "category": "checks_shop_purchases",
+      "key": "zat_a2_stalker_barmen_3",
+      "shop": "zat_a2_stalker_barmen",
+      "merchant": "Beard",
+      "price": 15000,
+      "description": "Purchase the Zaton Expedition Contract check.",
+      "missable": true
+    },
+    {
       "id": 28140001,
       "name": "Discovery: 1 Distinct Mutant Types",
       "category": "checks_mutant_first_kills",
