@@ -74,6 +74,7 @@ export function rewardExplanation(row, result, options, metadata) {
   lines.push(repeatable ? "Each received copy applies separately. Native caps still apply to stat and goodwill rewards." :
     row.effect === "progression_stash" ? "The protected progression item stays single within each stash. Claiming it does not complete a native quest." :
     ["equipment_class", "progressive_tools"].includes(row.effect) ? "Progressive copies advance successive tiers up to the maximum; copies beyond it grant no additional tier or kit." :
+      row.baseline ? "Duplicate packets are ignored; additional distinct equipment-permission receipts can supply another baseline item." :
       "A permanent permission stays unlocked after receipt; duplicate permissions do not grant another free kit or optional supply bundle.");
   if (result.filler_choices?.some(choice => choice.name === row.name)) lines.push("Additional copies are eligible for spare-slot selection; they are not guaranteed by this preview.");
   return lines;

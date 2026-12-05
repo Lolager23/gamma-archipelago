@@ -471,6 +471,8 @@ test("reward explanations distinguish variable stashes, permission supplies and 
   assert.doesNotMatch(explain("Basic Loot Stash: Supplies",{randomized_stash_loot:0}),/not a guaranteed roll/);
   assert.match(explain("Psi Helmet: Uncalibrated"),/Cordon.*Sakharov/);
   assert.match(explain("Equipment Unlock: PDA",{permission_supplies:0}),/baseline equipment: 1 × PDA.*independent of optional permission supplies/);
+  assert.match(explain("Equipment Unlock: PDA"),/Duplicate packets are ignored.*distinct equipment-permission receipts.*another baseline item/);
+  assert.doesNotMatch(explain("Equipment Unlock: PDA"),/duplicate permissions do not grant/);
   assert.match(explain("Zone Key: Garbage",{permission_supplies:0}),/access only/);
   assert.match(explain("Tool Use: Basic Tools",{permission_supplies:0}),/Included supplies: 1 × Basic Toolkit/);
   assert.match(explain("Progressive Firearm Class"),/use permission by one tier.*does not supply/);
