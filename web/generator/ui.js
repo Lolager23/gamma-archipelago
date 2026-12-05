@@ -1,5 +1,7 @@
 import { categoryCard } from "./category_cards.js";
 import { categoryCount } from "./form_state.js";
+import { showBudget } from "./budget_view.js";
+import { rewardDetails } from "./reward_details.js";
 
 export const $ = (id) => document.getElementById(id);
 export const title = (key) =>
@@ -77,6 +79,9 @@ export function loadoutOptions(metadata, options, change) {
 }
 
 export function advancedOptions(metadata, options, change) {
+  // Initial tiers live outside advanced-options after mounting. Remove those
+  // old controls before a preset/undo rebuild creates their replacements.
+  $("loadout-class-options")?.replaceChildren();
   $("advanced-options").replaceChildren(
     ...metadata.advanced.filter(({key}) =>
       !["reward_quantities", "varied_filler", "randomized_stash_loot"].includes(key)).map(({ key, label, maximum, choices, choice_values }) => {
@@ -113,7 +118,7 @@ export function syncAdvanced(options) {
 }
 
 
-export function showRoster(result, metadata, kind) {
+export function showRoster(result, metadata, kind, options = result?.configuration ?? {}) {
   const search = $("search").value.toLocaleLowerCase().trim();
   const labels = Object.fromEntries(
     [...metadata.checks, ...metadata.rewards].map((row) => [
@@ -123,6 +128,7 @@ export function showRoster(result, metadata, kind) {
   );
   const rows = (result?.[kind] ?? [])
     .map((row) => ({
+      source: row,
       name: row.name,
       category: labels[row.category] ?? "Base supplies",
       detail:
@@ -132,7 +138,7 @@ export function showRoster(result, metadata, kind) {
           : title(row.classification),
     }))
     .filter((row) =>
-      Object.values(row).some((value) =>
+      [row.name, row.category, row.detail].some((value) =>
         value.toLocaleLowerCase().includes(search),
       ),
     );
@@ -142,8 +148,10 @@ export function showRoster(result, metadata, kind) {
   $("roster").replaceChildren(
     ...rows.map((row) => {
       const tr = document.createElement("tr");
+      const name = element("td", row.name);
+      if (kind === "rewards") name.append(rewardDetails(row.source, result, options, metadata));
       tr.append(
-        element("td", row.name),
+        name,
         element("td", row.category),
         element("td", row.detail),
       );
@@ -165,11 +173,7 @@ export function showRoster(result, metadata, kind) {
 }
 
 export function showSummary(result, metadata, options) {
-  $("budget-preview").textContent = result ? JSON.stringify({
-    kind:result.preview_kind, budget:result.pool_budget,
-    opening_permissions:result.opening_permissions, thresholds:result.resolved_thresholds,
-    discovery:result.discovery_rosters, notes:result.notes,
-  },null,2) : "Fix the configuration to calculate its budget.";
+  showBudget(result, metadata);
   const goal = metadata.goals.find((row) => row.value === Number(options.goal));
   $("goal-summary").textContent = goal.label;
   $("summary-copy").textContent =

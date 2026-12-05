@@ -49,7 +49,7 @@
       <div id="connection" role="status">Connecting to the local planner…</div>
       <p id="draft-status" class="validation error" role="status" hidden></p>
       <section class="setup panel" aria-label="Seed setup">
-        <label data-help="preset">Starting preset<select id="preset"></select></label
+        <label title="Preview a starting configuration without changing the draft. Apply selected preset replaces your settings; Undo restores them.">Compare starting preset<select id="preset"></select></label
         ><label
           >Player name<input
             data-help="player" id="player"
@@ -74,6 +74,13 @@
             </button>
           </div></label
         ><label data-help="goal">Completion goal<select id="goal"></select></label>
+      </section>
+      <section class="panel preset-guide" aria-label="Choose a starting configuration">
+        <h2>Choose the kind of run you want</h2>
+        <p>Selecting a preset above previews it here without changing your draft. Apply it when ready; this replaces check, reward, goal and loadout choices. Undo restores your previous settings.</p>
+        <div id="preset-description" aria-live="polite"></div>
+        <button id="apply-preset" type="button" class="secondary">Apply selected preset</button>
+        <details><summary>Compare all presets</summary><div id="preset-comparison" class="table-scroll"></div></details>
       </section>
       <div id="category-settings-staging" hidden>
         <div data-config="kill_milestones" data-persistent-config><h4>Kill totals</h4><div id="kill-milestones"></div></div>
@@ -172,6 +179,13 @@
                 Absent removes starting gear; AP locked also requires receiving
                 its equipment permission.
               </p>
+              <h3>Effective starting permissions</h3>
+              <dl id="starting-permissions" class="permission-list"></dl>
+              <p class="section-note">Permissions determine what you may use. Acquire firearms, outfits and helmets normally; initial class tiers do not grant those items. Knife use remains allowed in class mode, with a missing knife supplied. Each permitted backpack tier includes a free backpack.</p>
+              <section id="initial-tier-settings">
+                <h3>Initial equipment tiers</h3>
+                <div id="loadout-class-options" class="loadout-grid"></div>
+              </section>
               <div id="gear-options" class="loadout-grid"></div>
               <div id="quantity-options" class="loadout-grid"></div>
               <label class="toggle-extra"
@@ -188,7 +202,9 @@
             <p class="section-note">Counts of zero use the full qualifying roster. Protected openings assume a fresh Loner in Cordon. Placement reports reveal spoilers only when explicitly selected.</p>
             <p class="section-note" data-help="starting_faction">Starting faction: Free Stalkers (required).</p>
             <div id="advanced-options" class="loadout-grid"></div>
-            <details><summary data-help="budget">Settings preview and reward budget</summary><pre id="budget-preview"></pre></details>
+            <details><summary data-help="budget">Settings preview and reward budget</summary><div id="budget-preview"></div>
+              <details><summary>Advanced: raw settings preview JSON</summary><pre id="budget-json"></pre></details>
+            </details>
             <details><summary data-help="steps">Actual seed step calculator</summary>
               <p class="section-note">Enable a generation preview, generate the seed, then select its _gamma_preview.json from the ZIP. Placement-spoiler mode includes check and reward names. Paced steps are a planning assumption, separate from the AP solver.</p>
               <label data-help="step-file">Seed preview JSON <input id="step-file" type="file" accept=".json,application/json" /></label>

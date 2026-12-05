@@ -31,17 +31,31 @@ export function categoryCard(definition, options, change, kind) {
   count.title = kind === "reward" ? "Eligible reward types; copies are configured below." : "Candidate checks in this category.";
   const button = node("button", "category-expand");
   button.type = "button";
+  button.disabled = false;
   button.dataset.categoryExpand = definition.key;
-  button.disabled = !enabled;
-  const body = node("div", "category-settings");
+  const panel = node("div", "category-panel");
+  panel.id = `panel-${definition.key}`;
+  const body = node("fieldset", "category-settings");
   body.id = `settings-${definition.key}`;
-  button.setAttribute("aria-controls", body.id);
-  expand(button, body, definition.label, enabled);
-  button.addEventListener("click", () => expand(button, body, definition.label,
-    button.getAttribute("aria-expanded") !== "true"));
+  body.disabled = !enabled;
+  body.setAttribute("aria-label", `${definition.label} configuration`);
+  card.dataset.enabled = String(enabled);
+  button.setAttribute("aria-controls", panel.id);
+  expand(button, panel, definition.label, enabled);
+  button.addEventListener("click", () => {
+    expand(button, panel, definition.label, button.getAttribute("aria-expanded") !== "true");
+    body.hidden = panel.hidden;
+  });
   header.append(label, count, button);
-  if (definition.description) body.append(node("p", "category-description", definition.description));
-  card.append(header, body);
+  if (definition.description) panel.append(node("p", "category-description", definition.description));
+  const notice = node("p", "category-inactive", "Not included in this draft. Settings below are read-only until enabled.");
+  const enable = node("button", "category-enable", `Enable ${definition.label}`);
+  enable.type = "button";
+  enable.addEventListener("click", () => { input.checked = true; change(definition.key, 1); });
+  notice.hidden = enable.hidden = enabled;
+  panel.append(notice, enable, body);
+  body.hidden = panel.hidden;
+  card.append(header, panel);
   return {card, body};
 }
 
@@ -50,10 +64,15 @@ export function syncCategoryPanels(options, root = document) {
     const key = card.dataset.categoryCard;
     const enabled = options[key] === 1;
     const button = card.querySelector("[data-category-expand]");
+    const panel = card.querySelector(".category-panel");
     const body = card.querySelector(".category-settings");
-    const open = enabled && (button.disabled || button.getAttribute("aria-expanded") === "true");
-    button.disabled = !enabled;
+    const open = enabled && card.dataset.enabled !== "true" || button.getAttribute("aria-expanded") === "true";
+    card.dataset.enabled = String(enabled);
+    body.disabled = !enabled;
+    card.querySelector(".category-inactive").hidden = enabled;
+    card.querySelector(".category-enable").hidden = enabled;
     const label = card.querySelector(".category-label span").textContent;
-    expand(button, body, label, open);
+    expand(button, panel, label, open);
+    body.hidden = panel.hidden;
   });
 }

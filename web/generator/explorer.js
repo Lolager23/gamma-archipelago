@@ -20,12 +20,12 @@ export async function startExplorer(path, fetchPage = fetch) {
   $("catalogue-heading").textContent = kind === "checks" ? "Enabled checks" : "Eligible rewards";
   document.querySelector(`a[href="/${kind}"]`).setAttribute("aria-current", "page");
   document.querySelector(`a[href="/${kind}"]`).classList.add("nav-active");
-  const {metadata, result, context, draftError} = await explorerData(fetchPage);
+  const {metadata, result, context, draftError, options} = await explorerData(fetchPage);
   explainStaticControls(metadata);
   $("draft-status").textContent = draftError;
   $("draft-status").hidden = !draftError;
   $("draft-context").textContent = context;
-  const render = () => showRoster(result, metadata, kind);
+  const render = () => showRoster(result, metadata, kind, options);
   $("search").addEventListener("input", render);
   render();
   $("connection").textContent = result.validation_error

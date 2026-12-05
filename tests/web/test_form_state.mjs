@@ -2,6 +2,10 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { categoryCard, syncCategoryPanels } from "../../web/generator/category_cards.js";
+import { noWeaponsNote, startingPermissions, showStartingPermissions } from "../../web/generator/loadout_summary.js";
+import { presetFacts, presetPreviewer, showPresetComparison } from "../../web/generator/preset_picker.js";
+import { rewardExplanation, rewardDetails } from "../../web/generator/reward_details.js";
+import { showBudget } from "../../web/generator/budget_view.js";
 import { parkCategorySettings, mountCategorySettings } from "../../web/generator/category_settings.js";
 import { loadDraft, saveDraft } from "../../web/generator/draft_storage.js";
 import { explorerKind, startExplorer } from "../../web/generator/explorer.js";
@@ -359,7 +363,7 @@ test("advanced controls have labels, bounded values and preserve editable quota 
   }
 });
 
-test("class loadout keeps ordinary starting choices while tier settings move to the equipment card", () => {
+test("class loadout keeps ordinary starting choices separate from tier controls", () => {
   const previous = globalThis.document, oldOption = globalThis.Option;
   const nodes = new Map();
   const makeNode = () => ({dataset:{},children:[],listeners:{},
@@ -385,6 +389,137 @@ test("class loadout keeps ordinary starting choices while tier settings move to 
     loadoutOptions(metadata,{equipment_class_progression:1,rewards_starting_gear_unlocks:0},()=>{});
     assert.equal(nodes.get("gear-options").children.flatMap(row=>row.children).some(node=>node.dataset.option==="initial_firearm_class"),false);
   } finally {globalThis.document=previous;globalThis.Option=oldOption;}
+});
+
+const usabilityMetadata = {
+  checks:[{key:"checks_maps",label:"Map arrivals"}],
+  rewards:[{key:"rewards_zone_keys",label:"Zone keys"}],
+  goals:[{value:2,label:"Disable Brain Scorcher"}],
+  gear:["starting_firearms","starting_outfit","starting_helmet","starting_backpack","starting_pda"],
+  advanced:[{key:"initial_firearm_class",choices:["None","Class A","Class B","Class C","Class D"]},
+    {key:"initial_outfit_class",choices:["None","Novice","Light"]},
+    {key:"initial_helmet_class",choices:["None","Novice / Light"]},
+    {key:"initial_backpack_class",choices:["None","Basic"]}],
+  presets:{standard:{goal:2,checks_maps:1,rewards_zone_keys:1,checks_side_task_milestones:1,side_task_milestones:[5,10,20]},
+    explorer:{goal:2,checks_maps:1,rewards_zone_keys:0,checks_side_task_milestones:0}},
+};
+
+const treeText = node => [node.textContent ?? "", ...(node.children ?? []).map(treeText)].join(" ");
+
+test("loadout summary shows effective tiers, normal acquisition and only active weapon overrides",()=>{
+  const options={equipment_class_progression:1,rewards_starting_gear_unlocks:1,
+    initial_firearm_class:1,initial_outfit_class:1,initial_helmet_class:1,initial_backpack_class:1,
+    starting_pda:2,no_starting_weapons:0};
+  assert.match(startingPermissions(usabilityMetadata,options)[0][1],/Class A/);
+  assert.match(startingPermissions(usabilityMetadata,options).at(-1)[1],/AP permission required/);
+  assert.doesNotMatch(noWeaponsNote(options),/overridden|removed/);
+  assert.match(noWeaponsNote({...options,no_starting_weapons:1}),/permission is unchanged/);
+  assert.match(noWeaponsNote({...options,equipment_class_progression:0,no_starting_weapons:1}),/firearms and melee items are removed/);
+  assert.match(startingPermissions(usabilityMetadata,{...options,rewards_starting_gear_unlocks:0})[0][1],/normal gear policy/);
+  assert.match(startingPermissions(usabilityMetadata,{...options,initial_firearm_class:0})[0][1],/No use permission/);
+  const previous=globalThis.document,doc=rewardDocument();globalThis.document=doc;
+  try {
+    const root=doc.createElement("dl");root.id="starting-permissions";doc.root.append(root);
+    showStartingPermissions(usabilityMetadata,options);
+    assert.match(treeText(root),/Class A.*Novice.*Basic.*AP permission required/);
+  } finally {globalThis.document=previous;}
+});
+
+test("preset comparison and candidate estimates leave the draft untouched and ignore stale responses",async()=>{
+  const previous=globalThis.document,doc=rewardDocument();globalThis.document=doc;
+  for(const id of ["preset-description","preset-comparison"]) {const node=doc.createElement("div");node.id=id;doc.root.append(node);}
+  const pending=[];const form=new DraftConfiguration();form.selectPreset({goal:2,medical_packages:9});
+  const before=structuredClone(form.options),catalogue=structuredClone(usabilityMetadata);
+  try {
+    showPresetComparison(usabilityMetadata);
+    assert.match(treeText(doc.getElementById("preset-comparison")),/AP access locks.*Zone keys.*5, 10, 20/);
+    assert.equal(presetFacts(usabilityMetadata,"explorer").tasks,"Off");
+    const preview=presetPreviewer(usabilityMetadata,options=>new Promise((resolve,reject)=>pending.push({resolve,reject,options})));
+    const first=preview("standard"),second=preview("explorer");
+    pending[1].resolve({network_checks:51,estimates:{goal_hours:[4,11]}});await second;
+    pending[0].resolve({network_checks:88,estimates:{goal_hours:[12,33]}});await first;
+    const text=treeText(doc.getElementById("preset-description"));
+    assert.match(text,/51 checks.*4–11 h/);assert.doesNotMatch(text,/88 checks/);
+    assert.deepEqual(form.options,before);assert.deepEqual(usabilityMetadata,catalogue);
+    const failed=preview("standard");pending[2].reject(new Error("Planner offline"));await failed;
+    assert.match(treeText(doc.getElementById("preset-description")),/Planner offline.*draft is unchanged/);
+  } finally {globalThis.document=previous;}
+});
+
+test("reward details use catalogue contents and resolved reserved copies rather than category counts",()=>{
+  const catalogue=JSON.parse(readFileSync(new URL("../../src/gamma_archipelago/catalog.json",import.meta.url),"utf8"));
+  const row=catalogue.items.find(row=>row.name==="Medical Supply Package");
+  const result={rewards:catalogue.items,pool_budget:{required_progression:{},guaranteed_useful:{[row.name]:4}},filler_choices:[{name:row.name}]};
+  const text=rewardExplanation(row,result,{},usabilityMetadata).join(" ");
+  assert.match(text,/0 required \+ 4 extra = 4 copies/);
+  assert.match(text,/2 × Army Medkit.*1 × Scientific Medkit.*2 × Bandage/);
+  assert.match(text,/physical items to your inventory/);assert.match(text,/Additional copies.*not guaranteed/);
+  assert.match(rewardExplanation({...row,name:"Unused package"},result,{},usabilityMetadata)[0],/= 0 copies/);
+  const skill=catalogue.items.find(row=>row.name==="Skill Levels: All Skills");
+  assert.match(rewardExplanation(skill,result,{skill_reward_levels:5},usabilityMetadata).join(" "),/\+5 levels.*together.*caps at 30/);
+});
+
+test("reward explanations distinguish variable stashes, permission supplies and progressive gear",()=>{
+  const catalogue=JSON.parse(readFileSync(new URL("../../src/gamma_archipelago/catalog.json",import.meta.url),"utf8"));
+  const result={rewards:catalogue.items};
+  const explain=(name,options={})=>rewardExplanation(catalogue.items.find(row=>row.name===name),result,options,usabilityMetadata).join(" ");
+  assert.match(explain("Basic Loot Stash: Supplies",{randomized_stash_loot:1}),/physical stash.*not a guaranteed roll.*Fixed-layout reference/);
+  assert.doesNotMatch(explain("Basic Loot Stash: Supplies",{randomized_stash_loot:0}),/not a guaranteed roll/);
+  assert.match(explain("Psi Helmet: Uncalibrated"),/Cordon.*Sakharov/);
+  assert.match(explain("Equipment Unlock: PDA",{permission_supplies:0}),/access only/);
+  assert.match(explain("Tool Use: Basic Tools",{permission_supplies:0}),/Included supplies: 1 × Basic Toolkit/);
+  assert.match(explain("Progressive Firearm Class"),/use permission by one tier.*does not supply/);
+  assert.match(explain("Ammunition Supply Package"),/equipped weapon calibres.*three boxes/);
+  assert.match(explain("Faction Goodwill: Allied Factions"),/\+250 goodwill.*Free Stalkers.*Ecologists.*3000/);
+  const previous=globalThis.document,doc=rewardDocument();globalThis.document=doc;
+  try {
+    const safe=rewardDetails({name:"<img src=x>",effect:"supply_package",supplies:["<script>bad</script>"]},result,{},usabilityMetadata);
+    assert.match(treeText(safe),/<script>bad<\/script>/i);
+    assert.equal(safe.children.every(node=>["summary","p"].includes(node.tag)),true);
+  } finally {globalThis.document=previous;}
+});
+
+test("budget renders all-content requirements and filler restrictions, clears stale values and keeps raw JSON advanced",()=>{
+  const previous=globalThis.document,doc=rewardDocument();globalThis.document=doc;
+  for (const id of ["budget-preview","budget-json"]) {const node=doc.createElement("div");node.id=id;doc.root.append(node);}
+  try {
+    const result={network_checks:87,pool_budget:{required_copies:54,required_progression:{PDA:1},
+      guaranteed_useful:{"Skill Levels: All Skills":4,Medical:20},filler_slots:9,filler_only_checks:6},
+      checks:[{name:"Military Base",logic_details:{placement:{filler_only:true,reasons:["Hostile settlement"]}}}],notes:["No placements yet."]};
+    showBudget(result,usabilityMetadata);
+    const text=treeText(doc.getElementById("budget-preview"));
+    assert.match(text,/54 required \+ 24 extras \+ 9 spare = 87 checks/);
+    assert.match(text,/optional checks beyond your goal/);assert.match(text,/Military Base: Hostile settlement/);
+    assert.ok(doc.getElementById("budget-preview").querySelector(".budget-groups"));
+    assert.doesNotMatch(text,/required_copies|guaranteed_useful/);
+    assert.match(doc.getElementById("budget-json").textContent,/required_copies/);
+    showBudget(null,usabilityMetadata);assert.doesNotMatch(treeText(doc.getElementById("budget-preview")),/54 required/);
+    assert.equal(doc.getElementById("budget-json").textContent,"No current preview.");
+  } finally {globalThis.document=previous;}
+});
+
+test("disabled category enable action is explicit and initial tiers mount once in Starting loadout",()=>{
+  const previous=globalThis.document,doc=rewardDocument();globalThis.document=doc;
+  const options={rewards_starting_gear_unlocks:0};const changes=[];
+  try {
+    for(const id of ["loadout-class-options","advanced-options"]) {const node=doc.createElement("div");node.id=id;doc.root.append(node);}
+    const {card,body}=categoryCard({key:"rewards_starting_gear_unlocks",label:"Equipment",count:4},options,(key,value)=>changes.push([key,value]),"reward");doc.root.append(card);
+    card.querySelector(".category-enable").listeners.click();assert.deepEqual(changes,[["rewards_starting_gear_unlocks",1]]);
+    const node=doc.createElement("label");node.dataset.config="initial_firearm_class";doc.getElementById("advanced-options").append(node);
+    mountCategorySettings({discovery_types:[],quest_types:[]},options,()=>{});
+    mountCategorySettings({discovery_types:[],quest_types:[]},options,()=>{});
+    assert.equal(node.parentElement.id,"loadout-class-options");
+    assert.equal(doc.root.querySelectorAll('[data-config="initial_firearm_class"]').length,1);
+    assert.equal(body.disabled,true);
+    const metadata={advanced:[{key:"initial_firearm_class",label:"Firearm tier",choices:["None","A"]}],discovery_types:[],quest_types:[]};
+    const oldOption=globalThis.Option;
+    globalThis.Option=class {constructor(text,value){const node=doc.createElement("option");node.textContent=text;node.value=value;return node;}};
+    try {
+      for(let i=0;i<3;i++) {advancedOptions(metadata,options,()=>{});mountCategorySettings(metadata,options,()=>{});}
+      assert.equal(doc.root.querySelectorAll('[data-config="initial_firearm_class"]').length,1);
+      assert.equal(doc.getElementById("loadout-class-options").children.length,1);
+    } finally {globalThis.Option=oldOption;}
+  } finally {globalThis.document=previous;}
 });
 
 
@@ -491,8 +626,8 @@ test("reward inputs stay synchronized without shrinking a dragged range or losin
     assert.equal(number.value,20);assert.equal(slider.max,72);
     options.rewards_supply_medical=0;syncRewardControls(metadata,options,null);
     assert.equal(number.disabled,true);assert.equal(number.value,20);
-    assert.equal(doc.root.querySelector('[data-reward-configuration="rewards_supply_medical"]').hidden,true);
-    assert.equal(doc.root.querySelector('[data-reward-quantity="medical_packages"]').hidden,true);
+    assert.equal(doc.root.querySelector('[data-reward-configuration="rewards_supply_medical"]').disabled,true);
+    assert.equal(doc.root.querySelector('[data-reward-quantity="medical_packages"]').hidden,false);
     assert.notEqual(doc.root.querySelector('[data-reward-category="rewards_supply_medical"]').children[0].hidden,true);
     assert.equal(doc.root.querySelector('[data-count="rewards_supply_medical"]').textContent,"7");
     options.rewards_supply_medical=1;syncRewardControls(metadata,options,null);
@@ -924,8 +1059,13 @@ test("category arrows expand beside the count without changing enablement or poo
     const [label,count,button]=card.children[0].children;
     const checkbox=label.children[0];
     assert.equal(count.dataset.count,"checks_mutant_first_kills");
-    assert.equal(button.getAttribute("aria-controls"),body.id);
-    assert.equal(button.disabled,true);assert.equal(body.hidden,true);
+    assert.equal(button.getAttribute("aria-controls"),body.parentElement.id);
+    assert.equal(button.disabled,false);assert.equal(body.hidden,true);
+    const before = structuredClone(options);
+    button.listeners.click();
+    assert.equal(body.hidden,false);assert.equal(body.disabled,true);
+    assert.deepEqual(options,before);assert.deepEqual(changes,[]);
+    syncCategoryPanels(options,doc.root);assert.equal(body.hidden,false);
     checkbox.checked=true;checkbox.listeners.change();
     assert.equal(button.getAttribute("aria-expanded"),"true");assert.equal(body.hidden,false);
     button.listeners.click();
@@ -934,7 +1074,7 @@ test("category arrows expand beside the count without changing enablement or poo
     syncCategoryPanels(options,doc.root);
     assert.equal(body.hidden,true); // A preview refresh must preserve the manual collapse.
     button.listeners.click();assert.equal(body.hidden,false);
-    checkbox.checked=false;checkbox.listeners.change();assert.equal(body.hidden,true);
+    checkbox.checked=false;checkbox.listeners.change();assert.equal(body.hidden,false);assert.equal(body.disabled,true);
     checkbox.checked=true;checkbox.listeners.change();assert.equal(body.hidden,false);
     assert.deepEqual(changes,[["checks_mutant_first_kills",1],["checks_mutant_first_kills",0],["checks_mutant_first_kills",1]]);
     assert.equal(options.mutant_discovery_count,15);
@@ -954,7 +1094,7 @@ test("reward collapse survives quantity updates and re-enabling restores the ret
     options.medical_packages=7;syncRewardControls(metadata,options,null);
     assert.equal(body.hidden,true);assert.equal(number.value,7);
     options.rewards_supply_medical=0;syncRewardControls(metadata,options,null);
-    assert.equal(button.disabled,true);assert.equal(number.value,7);
+    assert.equal(button.disabled,false);assert.equal(body.disabled,true);assert.equal(number.value,7);
     options.rewards_supply_medical=1;syncRewardControls(metadata,options,null);
     assert.equal(body.hidden,false);assert.equal(number.value,7);
     assert.equal(doc.root.querySelector('[data-count="rewards_supply_medical"]').textContent,"7");

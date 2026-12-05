@@ -147,7 +147,8 @@ export function syncRewardControls(metadata, options, result, error = "") {
     const state = rewardQuantityState(definition, options);
     const number = root.querySelector(`[data-reward-number="${definition.key}"]`);
     const slider = root.querySelector(`[data-reward-slider="${definition.key}"]`);
-    root.querySelector(`[data-reward-quantity="${definition.key}"]`).hidden = !state.enabled;
+    const categoryOff = definition.category && options[definition.category] !== 1;
+    root.querySelector(`[data-reward-quantity="${definition.key}"]`).hidden = !state.enabled && !categoryOff;
     number.disabled = slider.disabled = !state.enabled;
     if (number !== document.activeElement) number.value = state.value ?? "";
     if (state.valid) {

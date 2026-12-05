@@ -29,6 +29,11 @@ serves the app and executes generation. The runtime is deliberately separate
 from live sessions and the verification runtime.
 
 Choose one of ten presets, edit categories/loadout/goal, and review validation.
+Selecting a preset now previews its goal, categories, access locks, task totals and
+heuristic duration without changing the current draft. **Apply selected preset**
+replaces the draft configuration; Undo restores the previous settings. The preset
+comparison table is available before applying anything. Candidate estimates use
+the existing preview calculation and the current playtime assumptions.
 Living Legend disables the two later chains' checks and ends at Living Legend.
 Full Story enables all three chains and ends at the Operation Afterglow finale.
 Existing drafts and exports retain their selected goal until a preset is reapplied.
@@ -115,6 +120,31 @@ faction/skill/carry rewards. Repeatable rewards have a slider plus an exact coun
 field. Suggested ranges are 0-50, or 0-30 for skill levels. Manual input may go
 above that range, subject to the existing 4,000 count limit and available checks.
 Turning a category off retains its draft quantity for later re-enabling.
+Disabled check and reward categories can be expanded to inspect their descriptions
+and retained settings. Their settings are read-only until enabled; inspection does
+not add checks, reserve rewards or change the draft.
+
+Starting loadout shows effective starting permissions separately from supplied
+inventory, and owns the initial firearm/outfit/helmet/backpack tier controls.
+The equipment reward card links to those controls. No Starting Weapons only
+reports an active override when it is enabled; in class mode removing starter
+firearms does not remove the selected firearm use permission.
+
+Reward explorer entries expand to explain contents, delivery, repeat behaviour
+and per-type reserved copies from the current budget. Varied stash layouts are
+identified as variable, with the fixed layout shown only as a reference. Eligible
+optional types are not promised copies or generated placements. The readable
+budget groups required progression and reserved extras, lists filler-only checks,
+and distinguishes all enabled content from the selected completion goal. Raw JSON
+remains under an advanced disclosure.
+
+Usability verification on 5 December 2026 passed 57 frontend regressions and
+111 affected Python regressions, with 100% line and branch coverage for the
+changed HTTP-serving module. Browser checks on a separate loopback port covered
+candidate preview/apply/undo, tier editing and weapon-removal feedback, inactive
+category inspection, readable budgets and medical-package details. Generation
+rules, published identities, save formats and game files were unchanged. No live
+session, companion or GAMMA was launched or switched; native acceptance was not run.
 
 The budget displays required progression, requested/convenience copies and spare
 slots. Permissions and progressive tiers are calculated from checks and starting

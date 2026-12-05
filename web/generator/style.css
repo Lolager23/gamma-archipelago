@@ -39,11 +39,9 @@
 @media (max-width: 1200px) { .reward-policies { grid-template-columns: 1fr; } }
 @media (max-width: 700px) { .reward-cards { grid-template-columns: 1fr; } }
 #budget-preview {
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
-  max-height: 400px;
-  overflow: auto;
-  font-size: 12px;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 [data-discovery-group] { width: 100%; min-height: 150px; }
 * {
@@ -913,3 +911,35 @@ footer {
 @media(max-width:650px) { .logic-totals { grid-template-columns:1fr; gap:8px; } .logic-totals > div { padding:12px 18px; } .logic-filters { grid-template-columns:1fr; } .logic-card-heading { grid-template-columns:1fr; } .logic-policy { grid-column:1; grid-row:auto; justify-self:start; } .logic-card > summary,.logic-card-body { padding:16px; } }
 .logic-guide > summary { cursor:pointer; font-weight:600; color:var(--accent); }
 .logic-page .intro { margin-bottom:24px; }
+
+/* Planning explanations use the existing palette and ordinary text sizes. */
+.preset-guide { padding:24px; margin:20px 0 28px; line-height:1.6; }
+.preset-guide h2 { margin-top:0; }
+.preset-guide p { font-size:1rem; max-width:90ch; }
+.preset-guide > button { width:auto; margin:8px 0 20px; }
+.preset-guide summary, .reward-explanation summary { color:var(--accent); cursor:pointer; }
+.table-scroll { overflow-x:auto; margin-top:16px; }
+.table-scroll table { min-width:700px; }
+.table-scroll th, .table-scroll td { white-space:normal; vertical-align:top; font-size:.875rem; }
+.permission-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 20px; line-height:1.6; }
+.permission-list > div { border-bottom:1px solid var(--line); padding:8px 0; }
+.permission-list dt { font-weight:600; }
+.permission-list dd { margin:4px 0; color:var(--muted); }
+fieldset.category-settings { border:0; padding:0; margin:12px 0 0; min-width:0; }
+.category-panel { border-top:1px solid var(--line); margin-top:12px; }
+.category-inactive { color:var(--muted); font-size:.875rem; line-height:1.6; }
+.category-enable { width:auto; margin-bottom:8px; font-size:.875rem; }
+.category-panel[hidden], .category-settings[hidden] { display:none; }
+.reward-explanation { margin-top:10px; min-width:210px; max-width:70ch; }
+.reward-explanation p { font-size:1rem; line-height:1.65; white-space:normal; overflow-wrap:anywhere; }
+.reward-explanation summary { font-size:.875rem; }
+.budget-equation { color:var(--accent); font-weight:600; font-size:1.1rem; }
+.budget-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+#budget-preview td, #budget-preview th { font-size:.875rem; padding:10px 8px; white-space:normal; }
+#budget-preview a { color:var(--accent); }
+#budget-json { white-space:pre-wrap; overflow-wrap:anywhere; max-height:400px; overflow:auto; font-size:.875rem; }
+@media(max-width:700px) {
+  .permission-list, .budget-groups { grid-template-columns:1fr; }
+  .preset-guide { padding:18px; }
+  .reward-explanation { min-width:0; }
+}

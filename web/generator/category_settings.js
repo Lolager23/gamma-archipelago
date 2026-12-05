@@ -10,6 +10,10 @@ export function parkCategorySettings() {
 
 export function mountCategorySettings(metadata, options, change) {
   document.querySelectorAll("[data-config]").forEach(node => {
+    if (/^initial_.*_class$/.test(node.dataset.config) && $("loadout-class-options")) {
+      $("loadout-class-options").append(node);
+      return;
+    }
     const owner = configurationOwner(node.dataset.config);
     if (owner && $(`settings-${owner}`)) $(`settings-${owner}`).append(node);
   });
@@ -20,4 +24,12 @@ export function mountCategorySettings(metadata, options, change) {
   }
   const quests = $("settings-checks_quest_types");
   if (quests) quests.append(questSelector(metadata, options, change));
+  const equipment = $("settings-rewards_starting_gear_unlocks");
+  if (equipment && !equipment.querySelector("[data-loadout-link]")) {
+    const link = document.createElement("button");
+    link.type = "button"; link.dataset.loadoutLink = "";
+    link.textContent = "Edit initial equipment tiers in Starting loadout";
+    link.addEventListener("click", () => { $("tab-loadout").click(); $("tab-loadout").focus(); });
+    equipment.append(link);
+  }
 }
