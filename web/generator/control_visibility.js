@@ -81,7 +81,11 @@ export function syncControlVisibility(options) {
   const weaponOwner = document.getElementById?.(`settings-${options.checks_weapon_tiers === 1 ? "checks_weapon_tiers" : "checks_knife_tiers"}`);
   if (weaponCondition && weaponOwner) weaponOwner.append(weaponCondition);
   document.querySelectorAll("[data-config]").forEach(node => {
-    node.hidden = !configurationVisible(node.dataset.config, options);
+    const owner = configurationOwner(node.dataset.config);
+    // Inspect a disabled category using its retained settings, without editing
+    // the draft or enabling it for generation. Other dependencies still apply.
+    const inspecting = owner && options[owner] !== 1 && node.closest?.(".category-panel");
+    node.hidden = !configurationVisible(node.dataset.config, inspecting ? {...options, [owner]: 1} : options);
   });
   document.querySelectorAll("[data-discovery-group]").forEach(select => {
     for (const option of select.options) {

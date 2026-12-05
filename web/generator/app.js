@@ -13,6 +13,8 @@ import { parkCategorySettings, mountCategorySettings } from "./category_settings
 import { syncControlVisibility } from "./control_visibility.js";
 import { loadDraft, saveDraft } from "./draft_storage.js";
 import { redirectLegacyCalculator } from "./legacy_navigation.js";
+import { noWeaponsNote, showStartingPermissions } from "./loadout_summary.js";
+import { presetPreviewer, showPresetComparison } from "./preset_picker.js";
 import { rewardControls, syncRewardControls } from "./reward_controls.js";
 import { milestoneControls, milestoneGroups, profileMilestones } from "./milestone_controls.js";
 import {
@@ -24,6 +26,8 @@ import {
 
 let metadata,
   assumptions,
+  previewPreset,
+  appliedPreset = "standard",
   timer,
   generating = false;
 const form = new DraftConfiguration();
@@ -91,7 +95,7 @@ async function refresh(expected) {
 }
 
 function persistDraft() {
-  const error = saveDraft({...body(), preset: $("preset").value});
+  const error = saveDraft({...body(), preset: appliedPreset});
   $("draft-status").textContent = error;
   $("draft-status").hidden = !error;
 }
@@ -133,7 +137,8 @@ function changeOption(key, value) {
 function renderGear() {
   const classes = form.options.equipment_class_progression === 1;
   $("no-weapons-label").textContent = classes ? "No starting firearms (knife remains available)" : "No starting weapons (firearms and melee)";
-  $("no-weapons-note").textContent = classes ? "Starting firearm choices are temporarily overridden. Knife use remains allowed and a missing starter knife is supplied." : "This temporarily overrides firearms and melee choices. Turning it off restores your choices.";
+  $("no-weapons-note").textContent = noWeaponsNote(form.options);
+  showStartingPermissions(metadata, form.options);
   syncAdvanced(form.options);
   syncControlVisibility(form.options);
   syncRewardControls(metadata, form.options, form.result);
@@ -152,6 +157,7 @@ function renderGear() {
 
 function loadPreset() {
   if (Object.keys(form.options).length) form.checkpoint("preset change");
+  appliedPreset = $("preset").value;
   form.selectPreset(metadata.presets[$("preset").value]);
   renderConfiguration();
   $("preset-status").textContent = "Preset configuration";
@@ -209,7 +215,8 @@ function bindControls() {
   $("undo-settings").addEventListener("click", () => {
     if (form.undo()) renderConfiguration();
   });
-  $("preset").addEventListener("change", loadPreset);
+  $("preset").addEventListener("change", () => previewPreset($("preset").value));
+  $("apply-preset").addEventListener("click", loadPreset);
   $("goal").addEventListener("change", () =>
     changeOption("goal", Number($("goal").value)),
   );
@@ -291,16 +298,21 @@ async function start() {
         value.default,
       ]),
     ), ...saved.draft?.assumptions};
+    showPresetComparison(metadata);
+    previewPreset = presetPreviewer(metadata, async options =>
+      (await request("/api/preview", {options, assumptions})).json());
     bindControls();
     if (saved.draft) {
       const draft = saved.draft;
       $("preset").value = metadata.presets[draft.preset] ? draft.preset : "standard";
+      appliedPreset = $("preset").value;
       $("player").value = draft.name;
       $("seed").value = draft.seed;
       form.selectPreset(restoreOptions(metadata.presets.standard, draft.options));
       renderConfiguration();
       $("preset-status").textContent = "Restored configuration";
     } else loadPreset();
+    previewPreset($("preset").value);
     if (saved.error) {
       $("draft-status").textContent = saved.error;
       $("draft-status").hidden = false;
