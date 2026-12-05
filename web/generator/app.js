@@ -156,7 +156,10 @@ function renderGear() {
 }
 
 function loadPreset() {
-  if (Object.keys(form.options).length) form.checkpoint("preset change");
+  if (Object.keys(form.options).length) {
+    form.checkpoint("preset change");
+    form.history.at(-1).preset = appliedPreset;
+  }
   appliedPreset = $("preset").value;
   form.selectPreset(metadata.presets[$("preset").value]);
   renderConfiguration();
@@ -213,7 +216,11 @@ async function download(path) {
 
 function bindControls() {
   $("undo-settings").addEventListener("click", () => {
-    if (form.undo()) renderConfiguration();
+    const previousPreset = form.history.at(-1)?.preset;
+    if (form.undo()) {
+      if (previousPreset) appliedPreset = previousPreset;
+      renderConfiguration();
+    }
   });
   $("preset").addEventListener("change", () => previewPreset($("preset").value));
   $("apply-preset").addEventListener("click", loadPreset);

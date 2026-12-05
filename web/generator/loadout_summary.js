@@ -24,9 +24,15 @@ export function startingPermissions(metadata, options) {
   for (const key of metadata.gear) {
     if (classes && ["starting_firearms", "starting_outfit", "starting_helmet", "starting_backpack", "starting_melee", "starting_tools"].includes(key)) continue;
     const label = key.replace("starting_", "").replace(/^pda$/, "PDA");
+    const value = !classes && options.no_starting_weapons === 1 && ["starting_firearms", "starting_melee"].includes(key)
+      ? Math.max(1, options[key]) : options[key];
     rows.push([label[0].toUpperCase() + label.slice(1),
-      ["Normal starting gear; use allowed", "Absent at start; use allowed when acquired", "AP permission required to equip/use"][options[key]] ?? "Not selected"]);
+      ["Normal starting gear; use allowed", "Absent at start; use allowed when acquired", "AP permission required to equip/use"][value] ?? "Not selected"]);
   }
+  if (classes) rows.push(["Knife", "Use always allowed; a missing starter knife is supplied"]);
+  rows.push(["Toolkits", options.content_progression === 1 && options.tool_use_permissions === 1 ?
+    "Enabled toolkit categories require AP use permissions; each unlock supplies a free kit. Ordinary inventory repair supplies remain usable." :
+    "Native toolkit requirements apply; ordinary inventory repair supplies remain usable."]);
   return rows;
 }
 

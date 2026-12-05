@@ -411,10 +411,14 @@ test("loadout summary shows effective tiers, normal acquisition and only active 
     initial_firearm_class:1,initial_outfit_class:1,initial_helmet_class:1,initial_backpack_class:1,
     starting_pda:2,no_starting_weapons:0};
   assert.match(startingPermissions(usabilityMetadata,options)[0][1],/Class A/);
-  assert.match(startingPermissions(usabilityMetadata,options).at(-1)[1],/AP permission required/);
+  assert.match(startingPermissions(usabilityMetadata,options).find(([label])=>label==="PDA")[1],/AP permission required/);
+  assert.match(startingPermissions(usabilityMetadata,options).find(([label])=>label==="Knife")[1],/always allowed/);
+  assert.match(startingPermissions(usabilityMetadata,{...options,content_progression:1,tool_use_permissions:1}).at(-1)[1],/free kit.*repair supplies remain usable/);
   assert.doesNotMatch(noWeaponsNote(options),/overridden|removed/);
   assert.match(noWeaponsNote({...options,no_starting_weapons:1}),/permission is unchanged/);
   assert.match(noWeaponsNote({...options,equipment_class_progression:0,no_starting_weapons:1}),/firearms and melee items are removed/);
+  assert.match(startingPermissions(usabilityMetadata,{...options,equipment_class_progression:0,
+    no_starting_weapons:1,starting_firearms:0})[0][1],/Absent at start/);
   assert.match(startingPermissions(usabilityMetadata,{...options,rewards_starting_gear_unlocks:0})[0][1],/normal gear policy/);
   assert.match(startingPermissions(usabilityMetadata,{...options,initial_firearm_class:0})[0][1],/No use permission/);
   const previous=globalThis.document,doc=rewardDocument();globalThis.document=doc;
@@ -466,7 +470,8 @@ test("reward explanations distinguish variable stashes, permission supplies and 
   assert.match(explain("Basic Loot Stash: Supplies",{randomized_stash_loot:1}),/physical stash.*not a guaranteed roll.*Fixed-layout reference/);
   assert.doesNotMatch(explain("Basic Loot Stash: Supplies",{randomized_stash_loot:0}),/not a guaranteed roll/);
   assert.match(explain("Psi Helmet: Uncalibrated"),/Cordon.*Sakharov/);
-  assert.match(explain("Equipment Unlock: PDA",{permission_supplies:0}),/access only/);
+  assert.match(explain("Equipment Unlock: PDA",{permission_supplies:0}),/baseline equipment: 1 × PDA.*independent of optional permission supplies/);
+  assert.match(explain("Zone Key: Garbage",{permission_supplies:0}),/access only/);
   assert.match(explain("Tool Use: Basic Tools",{permission_supplies:0}),/Included supplies: 1 × Basic Toolkit/);
   assert.match(explain("Progressive Firearm Class"),/use permission by one tier.*does not supply/);
   assert.match(explain("Ammunition Supply Package"),/equipped weapon calibres.*three boxes/);
@@ -477,6 +482,29 @@ test("reward explanations distinguish variable stashes, permission supplies and 
     assert.match(treeText(safe),/<script>bad<\/script>/i);
     assert.equal(safe.children.every(node=>["summary","p"].includes(node.tag)),true);
   } finally {globalThis.document=previous;}
+});
+
+test("stash explorer explains protected delivery, value bonuses and older calibrated rewards accurately",()=>{
+  const catalogue=JSON.parse(readFileSync(new URL("../../src/gamma_archipelago/catalog.json",import.meta.url),"utf8"));
+  const result={rewards:catalogue.items};
+  const explain=name=>rewardExplanation(catalogue.items.find(row=>row.name===name),result,{},usabilityMetadata).join(" ");
+  const ordinary=explain("Basic Loot Stash: Supplies");
+  assert.match(ordinary,/open the container/);
+  assert.match(ordinary,/twice.*nominal loot value.*5,000 RU.*Unique progression items stay single/);
+  assert.doesNotMatch(ordinary,/directly to inventory/);
+  const protectedReward=explain("Psi Helmet: Uncalibrated");
+  assert.match(protectedReward,/Opening it delivers.*directly to inventory.*PDA notice/);
+  assert.match(protectedReward,/uncalibrated device.*calibration task/);
+  const older=explain("Progression Stash: Calibrated Psi Helmet");
+  assert.match(older,/older reward supplies the calibrated device/);
+  assert.doesNotMatch(older,/Take the uncalibrated/);
+  assert.match(explain("Carry Capacity +5 kg"),/\+5 kg.*\+15 kg after three copies/);
+  assert.match(explain("Progressive Tools"),/beyond it grant no additional tier or kit/);
+  assert.match(explain("Artefact Melter"),/physical 1 × Artefact Melter to inventory/);
+  assert.match(explain("Artefact: Ball"),/Contents: 1 × Artefact: Ball/);
+  assert.doesNotMatch(explain("Zone Key: Garbage"),/Progressive copies/);
+  for(const row of catalogue.items)
+    assert.doesNotMatch(rewardExplanation(row,result,{},usabilityMetadata).join(" "),/Delivery follows the category contract/);
 });
 
 test("budget renders all-content requirements and filler restrictions, clears stale values and keeps raw JSON advanced",()=>{

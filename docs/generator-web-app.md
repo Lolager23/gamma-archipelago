@@ -47,17 +47,17 @@ type by clicking it again. Native keyboard and Ctrl/Shift selection remain avail
 Category-specific configuration lives in an expandable area directly below its
 check/reward toggle. Enabling a category opens its area; the arrow immediately
 after the count collapses or expands settings without disabling the category.
-Collapse state survives other edits and preview refreshes. Disabling closes the
-area, and re-enabling restores its values and opens it again.
+Collapse state survives other edits and preview refreshes. Re-enabling restores
+retained values and opens the area again.
 
-Disabled categories keep their toggle and count but hide their configuration.
-Reward sliders, skill/goodwill settings, discovery modes/quotas, exclusions,
-threshold fields and zone-unlock travel appear only for their enabled categories.
+Disabled categories can be expanded for read-only inspection, with an explicit
+enable button. Reward sliders, skill/goodwill settings, discovery modes/quotas,
+exclusions, threshold fields and zone-unlock travel stay with their category.
 Shared controls live in **Shared settings & pacing**, and reward-pool policies
 have their own subsection. They remain visible while any of their consumers is
 enabled. Each discovery category owns its own exclusion picker, retaining other
-groups’ exclusions. Initial equipment tiers live in the Equipment permissions
-reward card; ordinary starting omissions and quantities stay in Starting loadout. Generic
+groups’ exclusions. Initial equipment tiers, starting omissions and quantities
+live in Starting loadout. Generic
 discovery quotas/tails also hide in per-type mode; exact reward counts hide in
 weighted mode, while skill levels per reward remain available. Hidden choices
 are preserved and return when re-enabled, including excluded discovery types.
@@ -81,14 +81,15 @@ Short, standard (initial selection) and extended presets add protected openings.
 The tracker/discovery/pacing controls expose hints, next-reward previews, distinct
 quotas, exclusions and independent access/combat/grind assumptions. See
 [generation pacing](generation-pacing.md) for limits and the actual-seed report.
-Milestones accept strictly increasing comma-separated totals. Configuration
+Milestones are individually editable rows, sorted by increasing total. Configuration
 validation and catalogue projection call the same Python core as the APWorld;
 the browser does not maintain a second generation model. Invalid or undersized
 progression pools block exports/generation rather than silently changing options.
 
 The form keeps your draft choices separate from the canonical preview. No Starting
-Weapons temporarily overrides firearms/melee choices; turning it off restores
-them. New edits invalidate old totals and late responses cannot replace a newer
+Weapons removes starter firearms in class mode, preserving the knife and class
+permissions; whole-category mode also removes starter melee items. Turning it off
+restores the retained choices. New edits invalidate old totals and late responses cannot replace a newer
 draft. If the backend stops, generation is disabled and the page reports it;
 after restarting it, change a setting to retry without losing the draft.
 
@@ -138,13 +139,21 @@ budget groups required progression and reserved extras, lists filler-only checks
 and distinguishes all enabled content from the selected completion goal. Raw JSON
 remains under an advanced disclosure.
 
-Usability verification on 5 December 2026 passed 57 frontend regressions and
-111 affected Python regressions, with 100% line and branch coverage for the
-changed HTTP-serving module. Browser checks on a separate loopback port covered
-candidate preview/apply/undo, tier editing and weapon-removal feedback, inactive
-category inspection, readable budgets and medical-package details. Generation
-rules, published identities, save formats and game files were unchanged. No live
-session, companion or GAMMA was launched or switched; native acceptance was not run.
+Stash details distinguish ordinary container loot from protected psi-device
+delivery into inventory on opening, and describe the varied value bonus and
+5,000 RU payout. Equipment permissions identify their guaranteed baseline item
+separately from optional supplies. Progressive tools and carry capacity explain
+their caps. Generation rules, published identities and save formats are unchanged.
+Native game acceptance remains for Owen; no game deployment is part of this change.
+
+Affected verification on 5 December 2026 passed 111 Python tests and 58 frontend
+regressions. The changed HTTP module measured 100% line and branch coverage.
+Browser checks covered candidate preview/apply/undo, effective tier updates,
+weapon-removal feedback, disabled check/reward inspection without budget changes,
+explicit category enabling, the readable budget, and medical/psi reward details.
+The local preview helper was backed up before updating its source/runtime paths.
+Existing browser drafts and the active Owen/Mini session were preserved; neither
+the game installations nor the local developer panel were changed.
 
 The budget displays required progression, requested/convenience copies and spare
 slots. Permissions and progressive tiers are calculated from checks and starting
