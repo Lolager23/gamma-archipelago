@@ -6,6 +6,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -72,3 +73,16 @@ def test_invalid_candidate_version_cannot_escape_output_directory(tmp_path, monk
     (tmp_path / "pyproject.toml").write_text(f"[project]\nversion={version}\n")
     with pytest.raises(SystemExit, match="filename-safe"):
         release.prepare()
+
+
+def test_direct_apworld_asset_waits_for_both_full_release_verification_jobs():
+    workflow = yaml.safe_load((ROOT / ".github/workflows/verify.yml").read_text("utf-8"))
+    publish = workflow["jobs"]["publish-apworld"]
+    assert publish["if"] == "github.event_name == 'release'"
+    assert publish["needs"] == "verify" and "always()" not in publish["if"]
+    assert publish["permissions"] == {"contents": "write"}
+    download, checksum, upload = publish["steps"]
+    assert download["with"]["name"] == "foundation-ubuntu-latest"
+    assert "sha256(archive.read_bytes())" in checksum["run"]
+    assert 'gh release upload "$RELEASE_TAG"' in upload["run"]
+    assert "--clobber" not in upload["run"]
