@@ -133,8 +133,6 @@ def test_packages_are_reproducible_and_load_from_apworld(tmp_path):
         isolated,
         ignore=shutil.ignore_patterns("gamma", "gamma_archipelago", "user", "cache", "__pycache__"),
     )
-    with ZipFile(outputs[3]) as archive:
-        archive.extractall(isolated)
     shutil.copy2(outputs[0], isolated / "worlds/gamma.apworld")
     code = """
 import sys
@@ -152,8 +150,9 @@ container.read()
 assert container.world_version == Utils.Version(1, 0, 0)
 assert len(GammaWorld.location_name_to_id) == 20386
 import worlds.gamma.client
-import gamma_archipelago
-assert str(gamma_archipelago.__file__).startswith(sys.argv[1]), gamma_archipelago.__file__
+assert 'gamma_archipelago' not in sys.modules, 'Archive must not depend on the companion install'
+from worlds.gamma._shared.configuration import build_configuration, defaults
+assert build_configuration(defaults()).goal == 'pilot_tour'
 """
     subprocess.run(
         [sys.executable, "-c", code, str(isolated)],
@@ -165,6 +164,9 @@ assert str(gamma_archipelago.__file__).startswith(sys.argv[1]), gamma_archipelag
         },
         timeout=30,
     )
+    # The standalone world must load before the separately distributed companion.
+    with ZipFile(outputs[3]) as archive:
+        archive.extractall(isolated)
     help_result = subprocess.run(
         [sys.executable, str(isolated / "GammaArchipelagoClient.py"), "--help"],
         cwd=isolated,

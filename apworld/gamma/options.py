@@ -103,7 +103,7 @@ class EquipmentCheckCondition(Range):
     """Minimum repaired item condition for equipment/knife checks, in percent."""
 
     display_name = "Shared equipment condition (legacy compatibility)"
-    visibility = 0
+    visibility = Visibility.none
     range_start = 0
     range_end = 100
     default = 65
@@ -179,7 +179,7 @@ class ArtefactOverflowCount(Range):
     range_start = 0
     range_end = 20
     default = 0
-    visibility = 0
+    visibility = Visibility.none
 
 
 class RepeatableCount(Range):
@@ -191,39 +191,57 @@ class RepeatableCount(Range):
 
 
 class BasicToolkits(RepeatableCount):
+    """Extra physical Basic Toolkits; use permission remains a separate reward."""
+
     display_name = "Basic toolkits"
     default = 0
 
 
 class MedicalPackages(RepeatableCount):
+    """Guaranteed medical supply packages after required progression is reserved."""
+
     display_name = "Medical packages"
 
 
 class MaintenancePackages(RepeatableCount):
+    """Guaranteed maintenance packages after required progression is reserved."""
+
     display_name = "Maintenance packages"
 
 
 class AmmunitionPackages(RepeatableCount):
+    """Guaranteed ammunition packages for equipped weapons, with a 9x18 fallback."""
+
     display_name = "Ammunition packages"
 
 
 class ExpeditionPackages(RepeatableCount):
+    """Guaranteed expedition supply packages delivered to inventory."""
+
     display_name = "Expedition packages"
 
 
 class BasicLootStashes(RepeatableCount):
+    """Guaranteed Basic Loot Stashes distributed across the supported variants."""
+
     display_name = "Basic loot stashes"
 
 
 class FieldLootStashes(RepeatableCount):
+    """Guaranteed Field Loot Stashes distributed across the supported variants."""
+
     display_name = "Field loot stashes"
 
 
 class AdvancedLootStashes(RepeatableCount):
+    """Guaranteed Advanced Loot Stashes distributed across the supported variants."""
+
     display_name = "Advanced loot stashes"
 
 
 class ExtraFactionGoodwill(RepeatableCount):
+    """Additional goodwill rewards beyond the minimum needed by enabled checks."""
+
     display_name = "Extra faction goodwill"
     default = 0
 
@@ -262,10 +280,14 @@ class ToolUsePermissions(DefaultOnToggle):
 
 
 class RewardsDrugMakingTools(Toggle):
+    """Add drug-making kit use permission and its free physical kit."""
+
     display_name = "Rewards: Drug-making kit permission"
 
 
 class RewardsGunsmithingTools(Toggle):
+    """Add gunsmithing tool use permission and its free physical kit."""
+
     display_name = "Rewards: Gunsmithing tools permission"
 
 
@@ -276,22 +298,32 @@ class InfiniteStamina(Toggle):
 
 
 class ChecksEmissions(Toggle):
+    """Award a check for experiencing an emission while active in the world."""
+
     display_name = "Checks: Experience an emission"
 
 
 class ChecksPsiStorms(Toggle):
+    """Award a separate check for experiencing a Psi Storm in the world."""
+
     display_name = "Checks: Experience a Psi Storm"
 
 
 class ChecksMortalSin(Toggle):
+    """Include supported Mortal Sin missions after Living Legend."""
+
     display_name = "Checks: Mortal Sin"
 
 
 class ChecksOperationAfterglow(Toggle):
+    """Include supported Operation Afterglow missions after Mortal Sin."""
+
     display_name = "Checks: Operation Afterglow"
 
 
 class RewardsArtefactMelter(Toggle):
+    """Add the artefact melter reward, with use permission in fresh contracts."""
+
     display_name = "Rewards: Artefact Melter"
 
 
@@ -407,7 +439,7 @@ class SupplyAmmoCalibre(Choice):
     """Legacy calibre for existing saved plans; new packages use equipped weapons or 9x18."""
 
     display_name = "Saved-plan ammunition calibre (compatibility only)"
-    visibility = 0
+    visibility = Visibility.none
     option_9x18 = 0
     option_9x19 = 1
     option_545 = 2
@@ -480,7 +512,7 @@ class GrindProfile(Choice):
     """Resolve kill/side-task thresholds from a profile, or retain custom lists."""
 
     display_name = "Shared grind profile (legacy compatibility)"
-    visibility = 0
+    visibility = Visibility.none
     option_custom = 0
     option_short = 1
     option_standard = 2
@@ -601,7 +633,7 @@ class ArchipelagoStart(Choice):
     option_required = 1
     default = 1
 
-    visibility = 0
+    visibility = Visibility.none
 
 
 class StartingFaction(Choice):
@@ -611,7 +643,7 @@ class StartingFaction(Choice):
     option_free_stalkers = 0
     default = 0
 
-    visibility = 0
+    visibility = Visibility.none
 
 
 class StartingLocation(Choice):
@@ -629,7 +661,7 @@ class RandomStartingUnlock(Toggle):
     """Read published seed settings; new generation never grants a random starting item."""
 
     display_name = "Retired random starting unlock (compatibility only)"
-    visibility = 0  # Retained for old seed data; new generation forces this off.
+    visibility = Visibility.none  # Retained for old seed data; new generation forces this off.
 
 
 class StartingGear(Choice):
@@ -653,6 +685,84 @@ class StartingQuantity(Range):
     range_start = 0
     range_end = 100
     default = 100
+
+
+class StartingDetector(StartingGear):
+    """Choose ordinary, absent or AP-locked detector use at the start."""
+
+    display_name = "Starting detector"
+
+
+class StartingPda(StartingGear):
+    """Choose ordinary, absent or AP-locked PDA use at the start."""
+
+    display_name = "Starting PDA"
+
+
+class StartingFirearms(StartingGear):
+    """Starting firearm policy; cumulative classes take precedence when enabled."""
+
+    display_name = "Starting firearms"
+
+
+class StartingMelee(StartingGear):
+    """Starting melee policy; class mode always permits and supplies a knife."""
+
+    display_name = "Starting melee"
+
+
+class StartingOutfit(StartingGear):
+    """Starting outfit policy; cumulative classes take precedence when enabled."""
+
+    display_name = "Starting outfit"
+
+
+class StartingHelmet(StartingGear):
+    """Starting helmet policy; cumulative classes take precedence when enabled."""
+
+    display_name = "Starting helmet"
+
+
+class StartingBackpack(StartingGear):
+    """Starting backpack policy; cumulative classes take precedence when enabled."""
+
+    display_name = "Starting backpack"
+
+
+class StartingTools(StartingGear):
+    """Starting tool policy for retained whole-category equipment contracts."""
+
+    display_name = "Starting tools"
+
+
+class StartingUtilities(StartingGear):
+    """Choose ordinary, absent or AP-locked utility equipment at the start."""
+
+    display_name = "Starting utilities"
+
+
+class StartingAmmo(StartingQuantity):
+    """Percentage of native starting ammunition retained."""
+
+    display_name = "Starting ammunition (%)"
+
+
+class StartingMedicine(StartingQuantity):
+    """Percentage of native starting medicine retained."""
+
+    display_name = "Starting medicine (%)"
+
+
+class StartingFood(StartingQuantity):
+    """Percentage of native starting food retained."""
+
+    display_name = "Starting food (%)"
+
+
+class StartingMoney(StartingQuantity):
+    """Percentage of native starting money retained."""
+
+    display_name = "Starting money (%)"
 
 
 class NoStartingWeapons(Toggle):
@@ -707,7 +817,9 @@ class ChecksShops(Toggle):
     """One paid purchase check at each supported named trader; never one per repeat purchase."""
 
     display_name = "Checks: First ordinary trader purchase"
-    visibility = 0  # Published IDs remain readable; new seeds do not create these checks.
+    visibility = (
+        Visibility.none
+    )  # Published IDs remain readable; new seeds do not create these checks.
 
 
 class PsiHelmetRevision(Range):
@@ -717,7 +829,7 @@ class PsiHelmetRevision(Range):
     range_start = 0
     range_end = 1
     default = 1
-    visibility = 0
+    visibility = Visibility.none
 
 
 class ShopContractRevision(Range):
@@ -727,7 +839,7 @@ class ShopContractRevision(Range):
     range_start = 0
     range_end = 1
     default = 1
-    visibility = 0
+    visibility = Visibility.none
 
 
 class ChecksShopPurchases(Toggle):
@@ -784,6 +896,24 @@ class DiscoveryMode(Choice):
     option_per_type = 0
     option_first_n_distinct = 1
     default = 1
+
+
+class MutantDiscoveryMode(DiscoveryMode):
+    """Named mutant checks or first N distinct mutant discoveries."""
+
+    display_name = "Mutant discovery mode"
+
+
+class FactionDiscoveryMode(DiscoveryMode):
+    """Named faction checks or first N distinct faction discoveries."""
+
+    display_name = "Faction discovery mode"
+
+
+class ArtefactDiscoveryMode(DiscoveryMode):
+    """Named artefact checks or first N distinct artefact discoveries."""
+
+    display_name = "Artefact discovery mode"
 
 
 class MutantDiscoveryCount(Range):
@@ -921,11 +1051,11 @@ class GammaOptions(PerGameCommonOptions):
     rewards_workshop_access: RewardsWorkshopAccess
     rewards_recipe_access: RewardsRecipeAccess
     rewards_progressive_tools: RewardsProgressiveTools
-    mutant_discovery_mode: DiscoveryMode
+    mutant_discovery_mode: MutantDiscoveryMode
     mutant_discovery_count: MutantDiscoveryCount
-    faction_discovery_mode: DiscoveryMode
+    faction_discovery_mode: FactionDiscoveryMode
     faction_discovery_count: FactionDiscoveryCount
-    artefact_discovery_mode: DiscoveryMode
+    artefact_discovery_mode: ArtefactDiscoveryMode
     artefact_discovery_count: ArtefactDiscoveryCount
     discovery_exclusions: DiscoveryExclusions
     optional_check_policy: OptionalCheckPolicy
@@ -964,18 +1094,18 @@ class GammaOptions(PerGameCommonOptions):
     pda_tracker: PdaTracker
     goal: Goal
     no_starting_weapons: NoStartingWeapons
-    starting_detector: StartingGear
-    starting_pda: StartingGear
-    starting_firearms: StartingGear
-    starting_melee: StartingGear
-    starting_outfit: StartingGear
-    starting_helmet: StartingGear
-    starting_backpack: StartingGear
-    starting_tools: StartingGear
-    starting_utilities: StartingGear
-    starting_ammo: StartingQuantity
-    starting_medicine: StartingQuantity
-    starting_food: StartingQuantity
-    starting_money: StartingQuantity
+    starting_detector: StartingDetector
+    starting_pda: StartingPda
+    starting_firearms: StartingFirearms
+    starting_melee: StartingMelee
+    starting_outfit: StartingOutfit
+    starting_helmet: StartingHelmet
+    starting_backpack: StartingBackpack
+    starting_tools: StartingTools
+    starting_utilities: StartingUtilities
+    starting_ammo: StartingAmmo
+    starting_medicine: StartingMedicine
+    starting_food: StartingFood
+    starting_money: StartingMoney
     kill_milestones: KillMilestones
     side_task_milestones: SideTaskMilestones

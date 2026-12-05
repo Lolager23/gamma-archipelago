@@ -195,7 +195,7 @@ def test_repair_limit_is_bounded_even_if_a_trial_returns_stale_progress(monkeypa
     multi = filled()
     calls = []
 
-    def stale(world, worlds, trace, players):
+    def stale(world, worlds, trace, players, budget):
         calls.append(1)
         return trace
 
@@ -203,6 +203,35 @@ def test_repair_limit_is_bounded_even_if_a_trial_returns_stale_progress(monkeypa
     with pytest.raises(OptionError, match="Cannot separate"):
         pacing.pace(multi)
     assert len(calls) == 256
+
+
+def test_trial_budget_is_deterministic_and_restores_a_swap_when_exhausted():
+    multi = filled()
+    trace = pacing._trace(multi, {1})
+    before = {row: (row.item, row.locked) for row in multi.get_filled_locations()}
+    budget = pacing.RepairBudget(remaining=1)
+    assert budget.trace(multi, {1}).waves == trace.waves
+    assert budget.remaining == 0
+    with pytest.raises(OptionError, match="bounded repair budget"):
+        budget.trace(multi, {1})
+    assert pacing._improve(multi.worlds[1], [multi.worlds[1]], trace, {1}, budget) is None
+    assert all(
+        (row.item, row.locked) == value and row.item.location is row
+        for row, value in before.items()
+    )
+
+
+def test_pacing_restores_the_entire_snapshot_on_budget_exhaustion(monkeypatch):
+    multi = filled()
+    before = {row: (row.item, row.locked) for row in multi.get_filled_locations()}
+    budget = pacing.RepairBudget(remaining=0)
+    monkeypatch.setattr(pacing, "RepairBudget", lambda: budget)
+    with pytest.raises(OptionError, match="bounded repair budget"):
+        pacing.pace(multi)
+    assert all(
+        (row.item, row.locked) == value and row.item.location is row
+        for row, value in before.items()
+    )
 
 
 def test_item_link_owners_and_synthetic_group_worlds_use_real_player_scope():

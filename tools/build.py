@@ -3,6 +3,7 @@
 import hashlib
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -10,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 from build_activity_catalog import activity_lines  # noqa: E402
+from build_apworld import archive_payload, shared_sources  # noqa: E402
 from build_notice_strings import generate_notice_strings  # noqa: E402
 from build_shop_icon import SHOP_TEXTURE_PATH, generate_shop_icon, shop_icon  # noqa: E402
 from build_shop_strings import generate_shop_strings  # noqa: E402
@@ -256,7 +258,11 @@ def generate_catalogues() -> None:
 
 
 def package(
-    source: Path, destination: Path, prefix: str = "", extras: dict[str, Path] | None = None
+    source: Path,
+    destination: Path,
+    prefix: str = "",
+    extras: dict[str, Path] | None = None,
+    transform: Callable[[str, bytes], bytes] | None = None,
 ) -> None:
     if source.is_symlink() or source.is_junction():
         raise ValueError("Package sources cannot contain filesystem links")
@@ -286,7 +292,7 @@ def package(
                 if path.suffix == ".dds"
                 else path.read_text(encoding="utf-8").encode("utf-8")
             )
-            archive.writestr(info, payload)
+            archive.writestr(info, transform(name, payload) if transform else payload)
 
 
 def validate_package_file(path: Path) -> None:
@@ -315,7 +321,7 @@ def main() -> None:
             "gamma-archipelago-client.zip",
         )
     ]
-    package(ROOT / "apworld/gamma", packages[0], "gamma/")
+    package(ROOT / "apworld/gamma", packages[0], "gamma/", shared_sources(ROOT), archive_payload)
     package(ROOT / "mod", packages[1])
     shared_path = "gamedata/scripts/gamma_ap_paths.script"
     package(ROOT / "probes", packages[2], extras={shared_path: ROOT / "mod" / shared_path})
