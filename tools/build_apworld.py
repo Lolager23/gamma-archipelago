@@ -53,23 +53,53 @@ def shared_sources(root: Path) -> dict[str, Path]:
     }
 
 
-class _PrivateImports(ast.NodeTransformer):
-    def visit_ImportFrom(self, node: ast.ImportFrom) -> ast.ImportFrom:
-        if node.level == 0 and node.module and node.module.startswith("gamma_archipelago."):
-            node.module = NAMESPACE + node.module.removeprefix("gamma_archipelago")
-        return node
+def _resource_argument(node: ast.AST) -> ast.Constant | None:
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "files"
+        and node.args
+        and isinstance(node.args[0], ast.Constant)
+        and node.args[0].value == "gamma_archipelago"
+    ):
+        return node.args[0]
+    return None
 
-    def visit_Call(self, node: ast.Call) -> ast.Call:
-        self.generic_visit(node)
+
+def _python_payload(payload: bytes) -> bytes:
+    # AST columns are UTF-8 byte offsets, not Unicode character offsets.
+    offsets = [0]
+    for line in payload.splitlines(keepends=True):
+        offsets.append(offsets[-1] + len(line))
+
+    def span(node: ast.ImportFrom | ast.Constant) -> tuple[int, int]:
+        assert node.end_lineno is not None and node.end_col_offset is not None
+        return offsets[node.lineno - 1] + node.col_offset, offsets[
+            node.end_lineno - 1
+        ] + node.end_col_offset
+
+    edits = []
+    for node in ast.walk(ast.parse(payload)):
         if (
-            isinstance(node.func, ast.Name)
-            and node.func.id == "files"
-            and node.args
-            and isinstance(node.args[0], ast.Constant)
-            and node.args[0].value == "gamma_archipelago"
+            isinstance(node, ast.ImportFrom)
+            and node.level == 0
+            and node.module
+            and node.module.startswith("gamma_archipelago.")
         ):
-            node.args[0] = ast.Constant(NAMESPACE)
-        return node
+            start, end = span(node)
+            old = node.module.encode("utf-8")
+            position = payload.index(old, start, end)
+            new = NAMESPACE + node.module.removeprefix("gamma_archipelago")
+            edits.append((position, position + len(old), new.encode("utf-8")))
+        resource = _resource_argument(node)
+        if resource is not None:
+            start, end = span(resource)
+            edits.append((start, end, json.dumps(NAMESPACE).encode("utf-8")))
+    # Edit right-to-left so earlier spans never shift. Preserve comments, attribution
+    # and formatting instead of depending on ast.unparse's patch-version choices.
+    for start, end, replacement in sorted(edits, reverse=True):
+        payload = payload[:start] + replacement + payload[end:]
+    return payload
 
 
 def archive_payload(name: str, payload: bytes) -> bytes:
@@ -85,5 +115,4 @@ def archive_payload(name: str, payload: bytes) -> bytes:
         return (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
     if not name.endswith(".py"):
         return payload
-    tree = _PrivateImports().visit(ast.parse(payload.decode("utf-8")))
-    return (ast.unparse(tree) + "\n").encode("utf-8")
+    return _python_payload(payload)

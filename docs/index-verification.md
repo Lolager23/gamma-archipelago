@@ -9,8 +9,9 @@ release, submits an index entry or deploys anything to a game installation.
 
 - The standalone APWorld includes the static import closure of its owned shared
   Python modules under `worlds.gamma._shared`, using an explicit reviewed module
-  manifest with dependency-parity tests. Only built Python imports and
-  catalogue resource references are rewritten; source runtimes and the companion
+  manifest with dependency-parity tests. AST-guided byte edits rewrite only built
+  Python imports and catalogue resource references, retaining comments, attribution
+  and formatting across Python patch versions; source runtimes and the companion
   retain their existing package. No global import aliases or companion install
   are required to load the archive. Unused web/deployment tools are excluded.
 - Source `archipelago.json` omits container fields. Packaging supplies the

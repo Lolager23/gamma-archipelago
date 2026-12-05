@@ -68,11 +68,30 @@ def untouched():
     assert NAMESPACE + ".catalog" in imports
     assert NAMESPACE + ".configuration" in imports
     assert "rules" in imports and "importlib.resources" in imports
-    assert "files('worlds.gamma._shared')" in payload
-    assert "files('other_package')" in payload
-    assert "{'gamma_archipelago': 'data', 'world': 'GAMMA'}" in payload
+    assert 'files("worlds.gamma._shared")' in payload
+    assert 'files("other_package")' in payload
+    assert '{"gamma_archipelago": "data", "world": "GAMMA"}' in payload
+    assert payload.encode() == original.replace(
+        b"from gamma_archipelago.", b"from worlds.gamma._shared."
+    ).replace(b'files("gamma_archipelago")', b'files("worlds.gamma._shared")')
     assert "sys.modules" not in payload and "sys.path" not in payload
     assert archive_payload("gamma/catalog.json", b'{"keep": true}\n') == b'{"keep": true}\n'
+
+
+def test_namespace_edits_preserve_unicode_columns_comments_and_line_endings():
+    original = """# Attribution and explanation stay intact.
+from gamma_archipelago.catalog import (
+    GAME,  # published name
+)
+label = "☢"; data = files("gamma_archipelago").joinpath("catalog.json")
+text = f"{label}:{data['key']}"  # formatting must not depend on ast.unparse
+""".replace("\n", "\r\n").encode("utf-8")
+    expected = original.replace(
+        b"from gamma_archipelago.catalog", b"from worlds.gamma._shared.catalog"
+    ).replace(b'files("gamma_archipelago")', b'files("worlds.gamma._shared")')
+    built = archive_payload("gamma/world.py", original)
+    assert built == expected
+    compile(built, "built-world.py", "exec")
 
 
 def test_only_built_manifest_contains_container_fields():
