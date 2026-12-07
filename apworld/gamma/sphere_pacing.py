@@ -166,7 +166,7 @@ def _candidates(
             or row.address is None
             or row.locked
             or _progressive(row, players)
-            or row.item.advancement
+            or (row.item.advancement and row.item.player not in players)
         ):
             continue
         if row.can_fill(trace.state, item, False) and source.can_fill(trace.state, row.item, False):
@@ -183,16 +183,17 @@ def _candidates(
         for model, mapping in trace.waves.items()
     }
     world.random.shuffle(candidates)
-    # Prefer delaying a copy, but a collision in the final sphere can only be
-    # repaired by moving one copy earlier. Trial tracing still rejects broken
-    # access, another tier collision or an early-recipe violation.
+    # An earlier slot may contain a zone key rather than filler. Unlocked GAMMA
+    # progression can be exchanged too; foreign progression remains untouched.
+    # Complete trial validation still decides whether access and recipes survive.
     candidates.sort(
         key=lambda row: (
             # Try an unused sphere for this chain before spending a full trace
             # on merely moving its collision. Both views still need validation.
             sum(counts[trace.waves[view].get(row, 0)] for view, counts in occupied.items()),
-            trace.waves[model][row] < number,
             abs(trace.waves[model][row] - number),
+            trace.waves[model][row] < number,
+            row.item.advancement,
         )
     )
     return candidates[:256]

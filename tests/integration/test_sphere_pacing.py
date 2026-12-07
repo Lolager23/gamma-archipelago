@@ -131,7 +131,7 @@ def test_equal_collision_counts_prefer_separating_the_earliest_sphere():
     assert pacing.Trace(trace.waves, [], True, trace.state).priority < after.priority
 
 
-def test_final_sphere_collision_can_use_earlier_non_progression_checks():
+def test_final_sphere_collision_can_use_earlier_unlocked_checks():
     multi = filled()
     world = multi.worlds[1]
     trace = pacing._trace(multi, {1})
@@ -143,7 +143,8 @@ def test_final_sphere_collision_can_use_earlier_non_progression_checks():
     final = pacing.Trace({"network": mapping}, [], trace.valid, trace.state)
     destinations = pacing._candidates(world, final, {1}, source, "network", 2)
     assert destinations
-    assert all(mapping[row] < 2 and not row.item.advancement for row in destinations)
+    assert all(mapping[row] < 2 for row in destinations)
+    assert any(row.item.advancement for row in destinations)
     assert all(not row.locked and not pacing._progressive(row, {1}) for row in destinations)
 
 
@@ -165,8 +166,9 @@ def test_unused_chain_spheres_are_tried_before_moving_a_collision_to_a_nearer_sp
 
 
 @pytest.mark.parametrize("name", ["living_legend", "full_story", "full_labs"])
-def test_valid_preset_seed_692_repairs_within_the_original_trace_budget(name, monkeypatch):
-    multi = filled(692, name)
+@pytest.mark.parametrize("seed", [692, 753])
+def test_valid_presets_repair_within_the_original_trace_budget(name, seed, monkeypatch):
+    multi = filled(seed, name)
     before = inventory(multi)
     budget = pacing.RepairBudget()
     assert budget.remaining == 256
@@ -176,6 +178,18 @@ def test_valid_preset_seed_692_repairs_within_the_original_trace_budget(name, mo
     assert pacing._trace(multi, {1}).score == 0
     assert 0 <= budget.remaining < 256
     assert inventory(multi) == before
+
+
+def test_progression_swap_candidates_preserve_foreign_world_progression():
+    multi = setup_multiworld(
+        [GammaWorld, APQuestWorld], options=presets()["living_legend"], seed=83
+    )
+    distribute_items_restrictive(multi)
+    trace = pacing._trace(multi, {1})
+    source = trace.collisions[0][4][0]
+    candidates = pacing._candidates(multi.worlds[1], trace, {1}, source, "network", 1)
+    assert candidates
+    assert all(not row.item.advancement or row.item.player == 1 for row in candidates)
 
 
 def test_new_option_is_bound_and_missing_saved_option_keeps_legacy_wire_and_digest():
