@@ -321,15 +321,20 @@ def main() -> None:
             "gamma-archipelago-client.zip",
         )
     ]
-    package(ROOT / "apworld/gamma", packages[0], "gamma/", shared_sources(ROOT), archive_payload)
-    package(ROOT / "mod", packages[1])
+    notices = {"LICENSE.txt": ROOT / "LICENSE.txt", "NOTICE.md": ROOT / "NOTICE.md"}
+    world_extras = shared_sources(ROOT) | {"gamma/" + name: path for name, path in notices.items()}
+    package(ROOT / "apworld/gamma", packages[0], "gamma/", world_extras, archive_payload)
+    package(ROOT / "mod", packages[1], extras=notices)
     shared_path = "gamedata/scripts/gamma_ap_paths.script"
-    package(ROOT / "probes", packages[2], extras={shared_path: ROOT / "mod" / shared_path})
+    package(
+        ROOT / "probes", packages[2], extras=notices | {shared_path: ROOT / "mod" / shared_path}
+    )
     package(
         ROOT / "src/gamma_archipelago",
         packages[3],
         "gamma_archipelago/",
         extras={
+            **notices,
             "GammaArchipelagoClient.py": ROOT / "tools/packaged_client.py",
             "GammaArchipelagoConnect.py": ROOT / "tools/packaged_connect.py",
             "GAMMA-README.md": ROOT / "docs/portable-client.md",

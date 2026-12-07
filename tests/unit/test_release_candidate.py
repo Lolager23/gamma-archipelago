@@ -22,6 +22,7 @@ def candidate_source(tmp_path, monkeypatch):
     for name in (
         "README.md",
         "NOTICE.md",
+        "LICENSE.txt",
         "CHANGELOG.md",
         "docs/acceptance.md",
         "presets/mvp.yaml",
@@ -49,7 +50,8 @@ def test_candidate_is_reproducible_traceable_and_explicitly_unaccepted(tmp_path,
         assert manifest["source_commit"] == "a" * 40
         assert manifest["publication_approved"] is False
         assert manifest["engine_acceptance"] == "not_run"
-        assert manifest["owned_code_licence"] == "owner_decision_pending"
+        assert manifest["owned_code_licence"] == "MIT"
+        assert archive.read("LICENSE.txt") == b"candidate\n"
         for name, record in manifest["files"].items():
             data = archive.read(name)
             assert record == {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
