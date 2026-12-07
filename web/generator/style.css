@@ -860,9 +860,9 @@ footer {
 .reward-card[data-reward-category="rewards_loot_stashes"] .category-settings > :not(.reward-quantity) { grid-column: 1 / -1; }
 
 .story-checks { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
-.milestone-row { display:flex; gap:8px; margin:8px 0; align-items:center; }
-.milestone-row input { min-width:0; flex:1; }
-.milestone-row button { flex:none; }
+.milestone-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin:8px 0; align-items:stretch; }
+.category-settings .milestone-row input { min-width:0; width:100%; margin:0; }
+.milestone-row .secondary { width:auto; margin:0; white-space:nowrap; }
 .category-field select { width:100%; }
 .reward-budget.error { border-color:#e2a467; color:#ffe0b2; }
 @media(max-width:1100px) { .story-checks { grid-template-columns:1fr; } }
