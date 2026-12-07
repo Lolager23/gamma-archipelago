@@ -141,12 +141,14 @@ def metadata() -> dict[str, object]:
             dict(
                 key=key,
                 description=help_text[key],
-                label="Skill reward count"
-                if key == "stat_level_rewards"
-                else key.replace("_", " ").capitalize(),
+                label={
+                    "stat_level_rewards": "Skill reward count",
+                    "carry_capacity_rewards": "Carry capacity reward count",
+                }.get(key, key.replace("_", " ").capitalize()),
                 suggested_max=30 if key == "stat_level_rewards" else 50,
                 maximum=EXPANSION_LIMITS[key],
                 default=count,
+                requires_quantities=key != "carry_capacity_rewards",
                 category=None if REWARD_GROUPS[key][0] == "base" else REWARD_GROUPS[key][0],
             )
             for key, count in DEFAULT_COUNTS.items()
@@ -162,7 +164,18 @@ def metadata() -> dict[str, object]:
                 default=3,
                 category="rewards_stat_levels",
                 requires_quantities=False,
-            )
+            ),
+            dict(
+                key="carry_capacity_kg",
+                description=help_text["carry_capacity_kg"],
+                label="Kilograms per carry reward",
+                minimum=1,
+                suggested_max=20,
+                maximum=100,
+                default=5,
+                category="rewards_convenience",
+                requires_quantities=False,
+            ),
         ],
         "goals": [dict(value=i, key=key, label=GOAL_LABELS[i]) for i, key in enumerate(GOALS)],
         "assumptions": {

@@ -59,7 +59,7 @@ export function rewardExplanation(row, result, options, metadata) {
       metadata.discovery_types?.find(value => value.token === `faction:${row.faction}`)?.name ?? row.faction;
     lines.push(`Delivery: +${row.bonus} goodwill to ${recipient}, capped at ${row.cap} per faction. Repeated rewards can increase goodwill until those native caps.`);
   } else if (row.effect === "convenience") {
-    lines.push("Delivery: a cumulative carry-capacity bonus, bounded by the supported game contract.");
+    lines.push(`Delivery: +${options.carry_capacity_kg ?? 5} kg carry capacity per reward. Maximum cumulative AP bonus: +${(options.carry_capacity_rewards ?? 3) * (options.carry_capacity_kg ?? 5)} kg. This adds to other carry modifiers and spawns no item.`);
   } else lines.push("Delivery follows the category contract above; this catalogue is not a live receipt or placement report.");
   const repeatable = ["supply_package", "loot_stash", "skill", "reputation", "convenience", "artefact_reward"].includes(row.effect) || row.section;
   lines.push(repeatable ? "Each received copy applies separately. Native caps still apply to stat and goodwill rewards." :

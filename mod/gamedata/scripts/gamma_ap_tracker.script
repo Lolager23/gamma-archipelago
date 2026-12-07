@@ -181,7 +181,7 @@ function snapshot(state, total, problem, psi)
         progression_entry(result,"status","Progressive tools: "..gamma_ap_workshop.tools_level(state).."/3")
     end
     if options(state).rewards_convenience == 1 then
-        progression_entry(result,"status","AP carry permission: +"..gamma_ap_convenience.bonus(state).." kg (cap 15 kg)")
+        progression_entry(result,"status","AP carry permission: +"..gamma_ap_convenience.bonus(state).." kg (cap "..gamma_ap_convenience.cap(state).." kg)")
     end
     if result.delivery then progression_entry(result,"status",result.delivery) end
     local coordinates,claimed = 0,0

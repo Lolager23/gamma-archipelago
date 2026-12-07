@@ -123,7 +123,8 @@ export function categoryBadge(definition, metadata, options, result) {
   return {count, value:String(count), unit,
     description:`${count} reserved reward copies: ${required} required + ${extra} extra / convenience. ` +
       `${rows.length} eligible item types, not copies. ` +
-      (options.reward_quantities === 0 ? "Weighted optional rewards may add more; their final count is known only after generation." :
+      (key === "rewards_convenience" ? "Carry rewards are reserved here and never added as random spare-slot rewards." :
+        options.reward_quantities === 0 ? "Weighted optional rewards may add more; their final count is known only after generation." :
         "Spare-slot selection may add enabled filler variants; those copies are not included here.")};
 }
 

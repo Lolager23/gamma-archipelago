@@ -218,6 +218,7 @@ def defaults() -> dict[str, object]:
         varied_filler=1,
         combined_skill_rewards=1,
         skill_reward_levels=3,
+        carry_capacity_kg=5,
         quest_zone_logic=1,
         regional_progression=1,
         equipment_class_progression=1,
@@ -351,6 +352,8 @@ def build_configuration(values: Mapping[str, object]) -> SeedConfiguration:
     rewards = frozenset(name for name in REWARD_OPTIONS if _integer(values, name, 1))
     if _integer(values, "skill_reward_levels", 30) == 0:
         raise ConfigurationError("skill_reward_levels must be an integer from 1 to 30")
+    if _integer(values, "carry_capacity_kg", 100) == 0:
+        raise ConfigurationError("carry_capacity_kg must be an integer from 1 to 100")
     if not checks:
         raise ConfigurationError("Enable at least one check category")
     if (
@@ -472,6 +475,9 @@ def encode_configuration(
             lines.extend(f"threshold|{name}|{number}" for number in value)
         elif name == "skill_reward_levels" and value == 1:
             continue  # Older companions default the omitted level count to one.
+        elif name in {"carry_capacity_rewards", "carry_capacity_kg"}:
+            if value != EXPANSION_DEFAULTS[name]:
+                lines.append(f"option|{name}|{value}")
         elif (
             name
             in {

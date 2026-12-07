@@ -243,6 +243,22 @@ class SkillRewardLevels(Range):
     default = 3
 
 
+class CarryCapacityRewards(RepeatableCount):
+    """Carry rewards reserved in guaranteed-quantity mode; up to this count in weighted mode."""
+
+    display_name = "Carry capacity reward count"
+    default = 3
+
+
+class CarryCapacityKg(Range):
+    """Additional kilograms granted by each carry reward."""
+
+    display_name = "Kilograms per carry reward"
+    range_start = 1
+    range_end = 100
+    default = 5
+
+
 class CombinedSkillRewards(DefaultOnToggle):
     """Each reward improves all four skills. Disable for legacy named-skill rewards."""
 
@@ -441,7 +457,7 @@ class RewardsSupplyExpedition(Toggle):
 
 
 class RewardsConvenience(Toggle):
-    """Up to three bounded carry-capacity rewards using the supported keyed weight API."""
+    """Configurable carry-capacity rewards using the supported keyed weight API."""
 
     display_name = "Rewards: Convenience"
 
@@ -883,6 +899,8 @@ class GammaOptions(PerGameCommonOptions):
     extra_faction_goodwill: ExtraFactionGoodwill
     stat_level_rewards: StatLevelRewards
     skill_reward_levels: SkillRewardLevels
+    carry_capacity_rewards: CarryCapacityRewards
+    carry_capacity_kg: CarryCapacityKg
     combined_skill_rewards: CombinedSkillRewards
 
     content_progression: ContentProgression

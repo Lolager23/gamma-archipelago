@@ -480,6 +480,32 @@ test("reward explanations distinguish variable stashes, permission supplies and 
   } finally {globalThis.document=previous;}
 });
 
+test("carry controls keep count and kilograms independent and report reserved total capacity",()=>{
+  const previous=globalThis.document,doc=rewardDocument();globalThis.document=doc;
+  const category="rewards_convenience",name="Carry Capacity Increase";
+  const metadata={rewards:[{key:category,label:"Carry",count:1}],reward_quantities:[
+    {key:"carry_capacity_rewards",label:"Carry reward count",category,maximum:4000,suggested_max:50,requires_quantities:false},
+    {key:"carry_capacity_kg",label:"Kilograms per reward",category,minimum:1,maximum:100,suggested_max:20,requires_quantities:false},
+  ]};
+  const options={reward_quantities:0,[category]:1,carry_capacity_rewards:7,carry_capacity_kg:2};
+  const result={rewards:[{name,category}],filler_choices:[],pool_budget:{required_progression:{},required_copies:0,guaranteed_useful:{[name]:7},filler_slots:3,network_checks:10}};
+  try {
+    rewardControls(metadata,options,(key,value)=>{options[key]=value;syncRewardControls(metadata,options,null);});
+    syncRewardControls(metadata,options,result);
+    assert.match(doc.getElementById("carry-capacity-summary").textContent,/7 reserved × 2 kg = \+14 kg/);
+    assert.match(categoryBadge({key:category},metadata,options,result).description,/never added as random spare-slot rewards/);
+    const amount=doc.root.querySelector('[data-reward-number="carry_capacity_kg"]');
+    assert.equal(amount.disabled,false);
+    const count=doc.root.querySelector('[data-reward-number="carry_capacity_rewards"]');
+    assert.equal(count.disabled,false);
+    amount.value="4";amount.listeners.input();
+    assert.equal(options.carry_capacity_rewards,7);assert.equal(options.carry_capacity_kg,4);
+    syncRewardControls(metadata,options,result);
+    assert.match(doc.getElementById("carry-capacity-summary").textContent,/7 reserved × 4 kg = \+28 kg/);
+    assert.match(rewardExplanation({name,effect:"convenience"},result,options,metadata).join(" "),/\+4 kg.*\+28 kg/);
+  } finally {globalThis.document=previous;}
+});
+
 test("budget renders all-content requirements and filler restrictions, clears stale values and keeps raw JSON advanced",()=>{
   const previous=globalThis.document,doc=rewardDocument();globalThis.document=doc;
   for (const id of ["budget-preview","budget-json"]) {const node=doc.createElement("div");node.id=id;doc.root.append(node);}

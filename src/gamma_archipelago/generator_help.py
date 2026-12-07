@@ -260,6 +260,10 @@ ADVANCED = {
         "stops at its native cap; GAMMA caps at 30 and excess levels are not "
         "banked."
     ),
+    "carry_capacity_kg": (
+        "Additional carry capacity in kilograms per received reward, from 1 to 100. "
+        "The total bonus is bounded by the carry reward count times this amount."
+    ),
     "pda_tracker": (
         "Enable the in-game AP tracker for check status, progression, "
         "regional lists and supported chat/hint actions. This does not grant "
@@ -407,8 +411,9 @@ REWARDS = {
         "travel and survival supplies."
     ),
     "rewards_convenience": (
-        "Include cumulative carry-capacity rewards. The adapter reconciles "
-        "its own bounded capacity bonus through GAMMA's weight API."
+        "Include cumulative carry-capacity rewards. Choose the number of rewards "
+        "and kilograms per reward below. The adapter reconciles its own bounded "
+        "capacity bonus through GAMMA's weight API."
     ),
     "rewards_workshop_access": (
         "Include permissions for supported crafting, repair and upgrade "

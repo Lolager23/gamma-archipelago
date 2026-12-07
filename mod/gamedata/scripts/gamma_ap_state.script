@@ -22,6 +22,7 @@ function enabled_items(configuration)
                 and (gamma_ap_catalog.psi_helmet_revisions[id] == nil or (configuration
                     and configuration.options.psi_helmet_revision == gamma_ap_catalog.psi_helmet_revisions[id]))
                 and gamma_ap_goodwill_scope.enabled(configuration,id)
+                and gamma_ap_convenience.item_enabled(configuration,id)
                 and gamma_ap_tool_permissions.item_enabled(configuration,id)
                 and gamma_ap_equipment_classes.item_enabled(configuration,id)
                 and (not gamma_ap_catalog.tool_stash_levels[id] or (configuration and configuration.options.content_progression == 1))

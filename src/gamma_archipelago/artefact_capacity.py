@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING
 
 from .configuration import build_configuration
 from .discovery import configured_location_ids
-from .pool_budget import CARRY, protected_checks, required_counts
-from .reward_quantities import requested, useful_count
+from .pool_budget import protected_checks, required_counts
+from .reward_quantities import carry_reward_name, requested, useful_count
 
 if TYPE_CHECKING:
     from .configuration import SeedConfiguration
@@ -34,8 +34,13 @@ def resolve_capacity(
     ids = configured_location_ids(base)
     required = required_counts(base, ids, gifts)
     extras = requested(base) - (gifts - required_counts(base, ids, {}))
-    carry = max(0, 3 - gifts[CARRY]) if "rewards_convenience" in base.rewards else 0
-    nonfiller = useful_count(required + extras + Counter({CARRY: carry}) - depleted)
+    carry = carry_reward_name(base)
+    count = (
+        max(0, base.option("carry_capacity_rewards") - gifts[carry])
+        if "rewards_convenience" in base.rewards and not base.option("reward_quantities")
+        else 0
+    )
+    nonfiller = useful_count(required + extras + Counter({carry: count}) - depleted)
     ceiling = max(0, base.option("artefact_extra_ceiling") - 40)
     for extra in range(min(20, ceiling) + 1):
         candidate = build_configuration({**values, "artefact_overflow_count": extra})

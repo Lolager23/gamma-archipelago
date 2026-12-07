@@ -73,6 +73,8 @@ def mode_cases(full):
         "combined_skill_rewards": [0, 1],
         "stat_level_rewards": [0, 7],
         "skill_reward_levels": [1, 30],
+        "carry_capacity_rewards": [0, 12],
+        "carry_capacity_kg": [1, 100],
         "progressive_tool_receipts": [0, 1],
         "tool_use_permissions": [0, 1],
         "equipment_class_progression": [0, 1],

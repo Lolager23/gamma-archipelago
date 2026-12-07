@@ -73,7 +73,7 @@ Independent goal, starting-location and quality-of-life settings remain visible.
 This changes presentation only; configuration validation and AP rules are unchanged.
 
 The badge regression audit compares all 22 check categories and 19 reward
-categories against the canonical manifest and reserved pool in 193 configurations:
+categories against the canonical manifest and reserved pool in 197 configurations:
 all presets, each category on/off, combined and split story switches, discovery
 quotas/exclusions, custom milestones, starting tiers, goodwill/skill/tool modes,
 package quantities, weighted rewards and artefact overflow. It verifies that check
@@ -137,6 +137,15 @@ faction/skill/carry rewards. Repeatable rewards have a slider plus an exact coun
 field. Suggested ranges are 0-50, or 0-30 for skill levels. Manual input may go
 above that range, subject to the existing 4,000 count limit and available checks.
 Turning a category off retains its draft quantity for later re-enabling.
+Carry capacity has separate **Carry capacity reward count** (0–4,000, subject
+to available checks) and **Kilograms per carry reward** (1–100 kg) controls.
+The card shows reserved copies × kg and the maximum cumulative AP bonus,
+including starting rewards. Both settings remain editable in weighted mode:
+guaranteed quantities reserve the exact requested carry count, while weighted
+mode fits up to that count into reliable slots. Carry rewards do not appear as
+random spare-slot extras. Existing defaults remain three +5 kg rewards.
+The amount changes the game-side effect as well as the preview/YAML; custom
+amounts require a newly generated seed and matching updated add-on bundle.
 Disabled check and reward categories can be expanded to inspect their descriptions
 and retained settings. Their settings are read-only until enabled; inspection does
 not add checks, reserve rewards or change the draft.

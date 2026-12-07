@@ -132,6 +132,7 @@ def advanced_options() -> list[dict[str, object]]:
             "artefact_overflow_count",
             "supply_ammo_calibre",
             "skill_reward_levels",
+            "carry_capacity_kg",
             "random_starting_unlock",
             "starting_faction",
             *DEFAULT_COUNTS,

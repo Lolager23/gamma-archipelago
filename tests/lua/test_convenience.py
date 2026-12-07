@@ -5,11 +5,13 @@ from .test_workshop import poll, state_of, tool_game
 CARRY = 28051911
 
 
-def carry_game(lua, items=(CARRY,) * 4):
+def carry_game(lua, items=(CARRY,) * 4, **options):
     game, engine, configuration = tool_game(
-        lua, items, rewards_progressive_tools=0, rewards_convenience=1
+        lua, items, rewards_progressive_tools=0, rewards_convenience=1, **options
     )
-    assert state_of(lua, game).received_count == 0
+    assert state_of(lua, game).received_count == (
+        1 if options.get("carry_capacity_rewards") == 0 else 0
+    )
     lua.execute("""
         engine.weights={other=7}; engine.weight_calls=0
         weight={add_weight=function(key,amount,force)
@@ -87,3 +89,42 @@ def test_invalid_reward_unsupported_api_and_unbound_state_do_not_acknowledge(lua
     state.configuration = None
     assert module.receive(state, CARRY)[0] is False
     assert state_of(lua, game).received_count == 0
+
+
+@pytest.mark.parametrize("count,amount", [(7, 2), (0, 100), (1, 100)])
+def test_custom_carry_amount_count_cap_tracker_and_restore(lua, count, amount):
+    item = 28051912
+    game, engine, _ = carry_game(
+        lua, (item,) * 9, carry_capacity_rewards=count, carry_capacity_kg=amount
+    )
+    for received in range(1, 10):
+        poll(game, engine)
+        expected = min(received, count) * amount
+        assert (engine.weights.gamma_archipelago_carry or 0) == expected
+        assert engine.weights.other == 7
+    state = state_of(lua, game)
+    assert state.received_count == 9
+    assert state.allowed_items[item] and not state.allowed_items[CARRY]
+    assert any(
+        f"cap {count * amount} kg" in text for text in game.tracker_view().progression.values()
+    )
+    module = lua.globals().gamma_ap_convenience
+    module.reset()
+    assert module.poll(state) is True
+    assert (engine.weights.gamma_archipelago_carry or 0) == count * amount
+    assert module.item_enabled(None, item) is False
+    assert module.item_enabled(state.configuration, CARRY) is False
+
+
+@pytest.mark.parametrize("amount", [0, 101])
+def test_game_configuration_rejects_invalid_carry_amount(lua, amount):
+    from gamma_archipelago.configuration import encode_configuration
+
+    from .test_loadout import KEY
+
+    _, _, configuration = carry_game(lua, carry_capacity_kg=2)
+    packet = encode_configuration(KEY, configuration, expanded=True).replace(
+        "option|carry_capacity_kg|2", f"option|carry_capacity_kg|{amount}"
+    )
+    result = lua.globals().gamma_ap_configuration.parse(packet, KEY, configuration.digest)
+    assert result[0] is None

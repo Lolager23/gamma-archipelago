@@ -10,6 +10,7 @@ from .equipment_classes import enabled as classes_enabled
 from .equipment_classes import item_enabled as class_item_enabled
 from .equipment_classes import required_copies as class_copies
 from .goodwill import ALLIED_ID, SHARED_ID, selected_id
+from .reward_quantities import carry_reward_name
 from .tool_permissions import TOOL_ITEM_IDS, enabled
 from .tool_permissions import generic as generic_tools
 from .tool_permissions import level as permission_level
@@ -51,6 +52,7 @@ def archived_item_ids(configuration: "SeedConfiguration") -> frozenset[int]:
         if row.get("skill") == "all"
         or row.get("faction") == "allied"
         or row.get("psi_helmet_revision", 0) > 0
+        or row.get("name") == "Carry Capacity Increase"
     }
 
 
@@ -58,6 +60,11 @@ def configured_item_ids(configuration: "SeedConfiguration") -> frozenset[int]:
     ids = enabled_item_ids(configuration.rewards, configuration.gear)
     ids -= {row["id"] for row in PSI_REWARDS.values()} - {psi_reward(configuration)["id"]}
     ids -= {SHARED_ID, ALLIED_ID} - {selected_id(configuration)}
+    ids -= {
+        row["id"]
+        for row in _data["items"]
+        if row.get("effect") == "convenience" and row["name"] != carry_reward_name(configuration)
+    }
     ids -= frozenset(
         row["id"]
         for row in _data["items"]

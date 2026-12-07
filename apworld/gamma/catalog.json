@@ -1474,6 +1474,14 @@
       "copies": 3
     },
     {
+      "id": 28051912,
+      "name": "Carry Capacity Increase",
+      "category": "rewards_convenience",
+      "classification": "useful",
+      "effect": "convenience",
+      "copies": 3
+    },
+    {
       "id": 28051202,
       "name": "Progression Stash: Basic Tools",
       "classification": "progression",

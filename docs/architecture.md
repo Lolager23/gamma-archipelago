@@ -170,6 +170,9 @@ an owned, reproducibly generated rainbow texture and retain distinct text hints.
 from applied receipts and reconcile one namespaced entry through the active GAMMA
 weight API. Their local cache tracks engine application only; it does not own
 progression or replace the native modifier system.
+The seed binds the reward count and kg per receipt, with a cumulative count × kg
+cap. The original +5 kg item keeps its identity; other amounts use a separately
+published generic carry reward selected by both Python and Lua manifests.
 
 [Regional activity logic](regional-activity-logic.md) supplies catalogue-backed source
 regions and cumulative story routes to both the AP world and PDA. Distinct quotas
