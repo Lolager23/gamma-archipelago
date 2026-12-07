@@ -17,6 +17,7 @@ export function categoryCard(definition, options, change, kind) {
   const enabled = options[definition.key] === 1;
   const card = node("section", `category-card ${kind}-card`);
   card.dataset.categoryCard = definition.key;
+  card.dataset.categoryLabel = definition.label;
   const header = node("div", "category-card-header");
   const label = node("label", "category-label");
   label.title = definition.description ?? "";
@@ -26,9 +27,9 @@ export function categoryCard(definition, options, change, kind) {
   input.checked = enabled;
   input.addEventListener("change", () => change(definition.key, Number(input.checked)));
   label.append(input, node("span", "", definition.label));
-  const count = node("span", "category-count", String(definition.count));
+  const count = node("span", "category-count", enabled ? "—" : "Off");
   count.dataset.count = definition.key;
-  count.title = kind === "reward" ? "Eligible reward types; copies are configured below." : "Candidate checks in this category.";
+  count.title = enabled ? "Waiting for the configured settings preview." : "Disabled in this draft.";
   const button = node("button", "category-expand");
   button.type = "button";
   button.disabled = false;
@@ -69,6 +70,8 @@ export function syncCategoryPanels(options, root = document) {
     const open = enabled && card.dataset.enabled !== "true" || button.getAttribute("aria-expanded") === "true";
     card.dataset.enabled = String(enabled);
     body.disabled = !enabled;
+    card.querySelector(".category-label span").textContent = key === "checks_story_milestones" && options.content_progression === 0
+      ? "Combined story checks (all three chains)" : card.dataset.categoryLabel;
     card.querySelector(".category-inactive").hidden = enabled;
     card.querySelector(".category-enable").hidden = enabled;
     const label = card.querySelector(".category-label span").textContent;

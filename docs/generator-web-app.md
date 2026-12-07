@@ -39,8 +39,15 @@ Full Story enables all three chains and ends at the Operation Afterglow finale.
 Existing drafts and exports retain their selected goal until a preset is reapplied.
 
 Hover a setting label, picker heading or section/table heading for an explanation
-of its effect and activation conditions. Disabled check categories keep their
-candidate counts; enabled categories show resolved preview counts. Discovery
+of its effect and activation conditions. Check badges count configured network
+checks after exclusions, quotas and optional-check policy. Reward badges count
+reserved copies (required progression plus guaranteed extras/convenience), rather
+than distinct eligible item types. Hover a badge for its breakdown. Random or
+weighted spare-slot selections are additional and are known only after generation.
+Always-on base supplies, such as extra Basic Toolkits, are outside category badges.
+Disabled categories show **Off**; pending or failed previews show **—** rather
+than stale or static catalogue counts. In combined story mode, the first story
+card explicitly includes and counts all three chains. Discovery
 exclusions toggle with an ordinary click, including clearing the only selected
 type by clicking it again. Native keyboard and Ctrl/Shift selection remain available.
 
@@ -50,19 +57,29 @@ after the count collapses or expands settings without disabling the category.
 Collapse state survives other edits and preview refreshes. Disabling closes the
 area, and re-enabling restores its values and opens it again.
 
-Disabled categories keep their toggle and count but hide their configuration.
+Disabled categories keep their toggle and Off badge. Their settings can be
+expanded for read-only inspection, with an explicit button to enable the category.
 Reward sliders, skill/goodwill settings, discovery modes/quotas, exclusions,
-threshold fields and zone-unlock travel appear only for their enabled categories.
+threshold fields and zone-unlock travel live within their category's settings.
 Shared controls live in **Shared settings & pacing**, and reward-pool policies
 have their own subsection. They remain visible while any of their consumers is
 enabled. Each discovery category owns its own exclusion picker, retaining other
-groups’ exclusions. Initial equipment tiers live in the Equipment permissions
-reward card; ordinary starting omissions and quantities stay in Starting loadout. Generic
+groups’ exclusions. Initial equipment tiers live in Starting loadout, linked from
+the Equipment permissions reward card. Generic
 discovery quotas/tails also hide in per-type mode; exact reward counts hide in
 weighted mode, while skill levels per reward remain available. Hidden choices
 are preserved and return when re-enabled, including excluded discovery types.
 Independent goal, starting-location and quality-of-life settings remain visible.
 This changes presentation only; configuration validation and AP rules are unchanged.
+
+The badge regression audit compares all 22 check categories and 19 reward
+categories against the canonical manifest and reserved pool in 193 configurations:
+all presets, each category on/off, combined and split story switches, discovery
+quotas/exclusions, custom milestones, starting tiers, goodwill/skill/tool modes,
+package quantities, weighted rewards and artefact overflow. It verifies that check
+badges sum to network checks and that reward badges plus base supplies reconcile
+with reserved copies. This verifies planning counts, not generated random totals
+or in-game compatibility.
 
 Ordinary trader purchase checks and the random starting unlock have been retired
 for new generation. AP shop contracts remain a separate supported category.

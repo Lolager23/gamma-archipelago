@@ -21,7 +21,7 @@
 .reward-budget { padding: 16px 18px; margin: 20px 0 28px; border: 1px solid #586c42; border-radius: 7px; background: #25311f; color: #e0f2c9; font-size: .9rem; line-height: 1.6; }
 .reward-group { margin: 28px 0; }
 .reward-group h3 { margin: 0 0 14px; font-size: 1rem; font-weight: 600; }
-.reward-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.reward-cards { display: grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap: 14px; align-items: start; }
 .reward-card[data-reward-category="rewards_loot_stashes"] { grid-column: 1 / -1; }
 .reward-disabled { border-style: dashed; }
 .reward-disabled .reward-rule, .reward-disabled .reward-quantity { opacity: .6; }
@@ -846,8 +846,10 @@ footer {
 .category-card:has(.category-label input:checked) { border-color: #4a6240; }
 .category-card-header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 9px; align-items: start; }
 .category-label { display: flex; align-items: flex-start; gap: 9px; min-width: 0; font-weight: 600; line-height: 1.4; padding-top: 4px; }
+.category-label span { min-width:0; overflow-wrap:anywhere; }
 .category-label input[type="checkbox"] { flex: 0 0 17px; width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--accent); }
-.category-count { padding: 4px 6px; margin-top: 2px; font-size: .75rem; border-radius: 4px; color: var(--accent); background: #29362b; }
+.category-count { display:grid; gap:2px; text-align:center; padding:4px 6px; margin-top:2px; font-size:.875rem; line-height:1.2; border-radius:4px; color:var(--accent); background:#29362b; }
+.category-count .count-unit { font-size:.75rem; color:var(--muted); }
 .category-expand { width: 28px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--accent); font-size: 1rem; cursor: pointer; }
 .category-expand:disabled { cursor: default; opacity: .3; }
 .category-settings { min-width: 0; margin-top: 13px; padding-top: 2px; border-top: 1px solid var(--line); }
@@ -855,11 +857,11 @@ footer {
 .category-settings > label { margin-top: 15px; }
 .category-settings select, .category-settings input:not([type="checkbox"]) { margin-top: 7px; }
 .category-settings small { display: block; margin-top: 7px; line-height: 1.5; }
-.option-grid { align-items: start; }
+.option-grid { align-items: start; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); }
 .reward-card[data-reward-category="rewards_loot_stashes"] .category-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0 20px; }
 .reward-card[data-reward-category="rewards_loot_stashes"] .category-settings > :not(.reward-quantity) { grid-column: 1 / -1; }
 
-.story-checks { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.story-checks { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr)); gap: 12px; }
 .milestone-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin:8px 0; align-items:stretch; }
 .category-settings .milestone-row input { min-width:0; width:100%; margin:0; }
 .milestone-row .secondary { width:auto; margin:0; white-space:nowrap; }

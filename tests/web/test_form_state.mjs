@@ -23,6 +23,7 @@ import {
   rewardQuantityState,
   skillRewardWarning,
   categoryCount,
+  categoryBadge,
   restoreOptions,
 } from "../../web/generator/form_state.js";
 import { orderedMilestones, profileMilestones, milestoneControls } from "../../web/generator/milestone_controls.js";
@@ -191,7 +192,7 @@ test("old browser drafts inherit the old shared values while explicit independen
 test("excluding every quest type shows zero enabled checks instead of the full candidate count", () => {
   const definition={key:"checks_quest_types",count:12};
   const options={checks_quest_types:1,quest_type_exclusions:Array.from({length:12},(_,i)=>String(i))};
-  assert.equal(categoryCount(definition,{},options,null),0);
+  assert.equal(categoryCount(definition,{},options,null),null);
   assert.equal(categoryCount(definition,{},options,{check_counts:{},reward_counts:{}}),0);
 });
 
@@ -629,7 +630,7 @@ test("reward inputs stay synchronized without shrinking a dragged range or losin
     assert.equal(doc.root.querySelector('[data-reward-configuration="rewards_supply_medical"]').disabled,true);
     assert.equal(doc.root.querySelector('[data-reward-quantity="medical_packages"]').hidden,false);
     assert.notEqual(doc.root.querySelector('[data-reward-category="rewards_supply_medical"]').children[0].hidden,true);
-    assert.equal(doc.root.querySelector('[data-count="rewards_supply_medical"]').textContent,"7");
+    assert.equal(doc.root.querySelector('[data-count="rewards_supply_medical"]').textContent,"—");
     options.rewards_supply_medical=1;syncRewardControls(metadata,options,null);
     assert.equal(number.disabled,false);assert.equal(number.value,20);
     assert.equal(doc.root.querySelector('[data-reward-configuration="rewards_supply_medical"]').hidden,false);
@@ -760,19 +761,57 @@ test("clicking the only excluded discovery again clears it without Ctrl", () => 
   assert.equal(changes.length,3);assert.equal(focused,3);
 });
 
-test("disabled categories keep candidate counts and configured discovery quotas", () => {
+test("disabled and pending categories never substitute static candidate counts", () => {
   const definition={key:"checks_mutant_first_kills",count:25};
   const metadata={discovery_types:[{group:"mutant",token:"mutant:dog"},{group:"mutant",token:"mutant:boar"}]};
   const options={checks_mutant_first_kills:0,mutant_discovery_mode:1,mutant_discovery_count:15,discovery_exclusions:[]};
   const result={check_counts:{checks_mutant_first_kills:0},reward_counts:{}};
-  assert.equal(categoryCount(definition,metadata,options,result),15);
+  assert.equal(categoryCount(definition,metadata,options,result),0);
   assert.equal(categoryCount(definition,metadata,{...options,checks_mutant_first_kills:1},result),0);
-  assert.equal(categoryCount(definition,metadata,{...options,mutant_discovery_mode:0,discovery_exclusions:["mutant:dog"]},result),1);
-  assert.equal(categoryCount(definition,metadata,{...options,mutant_discovery_count:0},null),2);
-  assert.equal(categoryCount({key:"checks_maps",count:33},metadata,{},result),33);
-  assert.equal(categoryCount({key:"checks_kill_milestones",count:4},metadata,{kill_milestones:[5,15]},null),2);
-  assert.equal(categoryCount({key:"checks_artefacts",count:66},{discovery_types:[]},{artefact_discovery_mode:1,artefact_discovery_count:60,content_progression:1},null),40);
-  assert.equal(categoryCount({key:"rewards_stat_levels",count:1},metadata,{},result),1);
+  assert.equal(categoryCount(definition,metadata,{...options,mutant_discovery_mode:0,discovery_exclusions:["mutant:dog"]},result),0);
+  assert.equal(categoryCount(definition,metadata,{...options,checks_mutant_first_kills:1,mutant_discovery_count:0},null),null);
+  assert.equal(categoryCount({key:"checks_maps",count:33},metadata,{},result),0);
+  assert.equal(categoryCount({key:"checks_kill_milestones",count:4},metadata,{checks_kill_milestones:1,kill_milestones:[5,15]},null),null);
+  assert.equal(categoryCount({key:"checks_artefacts",count:66},{discovery_types:[]},{checks_artefacts:1,artefact_discovery_mode:1,artefact_discovery_count:60,content_progression:1},null),null);
+  assert.equal(categoryCount({key:"rewards_stat_levels",count:1},metadata,{},result),0);
+  assert.equal(categoryBadge(definition,metadata,options,result).value,"Off");
+  assert.equal(categoryBadge(definition,metadata,{...options,checks_mutant_first_kills:1},null).value,"—");
+});
+
+test("reward badges count reserved copies independently of eligible types, levels and spare-slot randomness",()=>{
+  const definition={key:"rewards_faction_reputation",label:"Faction goodwill",count:10};
+  const result={rewards:[
+    ...Array.from({length:8},(_,i)=>({name:`Faction ${i}`,category:definition.key})),
+    {name:"Allied",category:definition.key}, {name:"Other",category:"rewards_stat_levels"},
+  ],pool_budget:{required_progression:{Allied:12,"Faction 5":5,"Faction 6":5,"Faction 7":5},guaranteed_useful:{}}};
+  const options={[definition.key]:1,reward_quantities:1};
+  const badge=categoryBadge(definition,{},options,result);
+  assert.equal(badge.count,27);assert.equal(badge.unit,"reserved");
+  assert.match(badge.description,/27 reserved reward copies: 27 required \+ 0 extra/);
+  assert.match(badge.description,/9 eligible item types, not copies/);
+  result.pool_budget.guaranteed_useful={Allied:4,Other:100};
+  assert.equal(categoryCount(definition,{},options,result),31);
+  assert.equal(categoryCount(definition,{},options,{...result,pool_budget:undefined}),null);
+  assert.equal(categoryCount(definition,{},options,{...result,rewards:undefined}),null);
+  const weighted=categoryBadge(definition,{}, {...options,reward_quantities:0},
+    {...result,pool_budget:{...result.pool_budget,guaranteed_useful:{}}});
+  assert.equal(weighted.count,27);assert.match(weighted.description,/final count is known only after generation/);
+  const skills={key:"rewards_stat_levels",label:"Skills",count:1};
+  result.pool_budget.guaranteed_useful={Other:4};
+  assert.equal(categoryCount(skills,{}, {rewards_stat_levels:1,skill_reward_levels:30},result),4);
+});
+
+test("configured check badges follow actual exclusions and overflow, while combined story ownership never loses locations",()=>{
+  const checks=[{category:"checks_artefacts"}, {category:"checks_artefacts"},
+    {category:"checks_story_milestones",display_category:"checks_story_milestones"},
+    {category:"checks_story_milestones",display_category:"checks_mortal_sin"},
+    {category:"checks_story_milestones",display_category:"checks_operation_afterglow"}];
+  const result={checks,check_counts:{checks_artefacts:66},check_display_counts:{checks_artefacts:40}};
+  const options={checks_artefacts:1,checks_story_milestones:1,checks_mortal_sin:0,checks_operation_afterglow:0,content_progression:0};
+  assert.equal(categoryCount({key:"checks_artefacts",count:66},{},options,result),2);
+  assert.equal(categoryCount({key:"checks_story_milestones",count:20},{},options,result),3);
+  assert.equal(categoryCount({key:"checks_mortal_sin",count:22},{},options,result),0);
+  assert.equal(categoryCount({key:"checks_story_milestones",count:20},{},{...options,content_progression:1},result),1);
 });
 
 test("static control explanations apply to headings and words above entries", () => {
@@ -1097,7 +1136,7 @@ test("reward collapse survives quantity updates and re-enabling restores the ret
     assert.equal(button.disabled,false);assert.equal(body.disabled,true);assert.equal(number.value,7);
     options.rewards_supply_medical=1;syncRewardControls(metadata,options,null);
     assert.equal(body.hidden,false);assert.equal(number.value,7);
-    assert.equal(doc.root.querySelector('[data-count="rewards_supply_medical"]').textContent,"7");
+    assert.equal(doc.root.querySelector('[data-count="rewards_supply_medical"]').textContent,"—");
   } finally {globalThis.document=previous;}
 });
 

@@ -575,12 +575,13 @@ FIELDS = {
     ),
     "checks": (
         "Choose which supported accomplishments award AP checks. Each "
-        "generated network check holds one reward; disabled categories still "
-        "show their candidate counts."
+        "generated network check holds one reward. Badges show configured "
+        "checks after exclusions; disabled categories show Off."
     ),
     "rewards": (
         "Choose reward categories and quantities. Required progression is "
-        "budgeted first, then requested useful copies, then filler."
+        "budgeted first, then requested useful copies, then filler. Badges "
+        "count reserved copies; random spare-slot rewards are additional."
     ),
     "loadout": (
         "Choose starting gear permissions, supplied quantities and initial "
