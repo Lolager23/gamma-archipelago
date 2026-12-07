@@ -84,7 +84,7 @@ export function advancedOptions(metadata, options, change) {
   $("loadout-class-options")?.replaceChildren();
   $("advanced-options").replaceChildren(
     ...metadata.advanced.filter(({key}) =>
-      !["reward_quantities", "varied_filler", "randomized_stash_loot"].includes(key)).map(({ key, label, maximum, choices, choice_values }) => {
+      !["reward_quantities", "varied_filler", "randomized_stash_loot", "stash_cash_rubles"].includes(key)).map(({ key, label, maximum, choices, choice_values }) => {
       const row = element("label", label, "", metadata.help?.[key]);
       row.dataset.config = key;
       const input = document.createElement(choices ? "select" : "input");

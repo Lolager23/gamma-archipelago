@@ -103,6 +103,21 @@ export function rewardControls(metadata, options, change) {
     row.append(toggle(key, label, options, change), element("p", description));
     policy.append(row);
   }
+  const cash = metadata.advanced?.find(row => row.key === "stash_cash_rubles");
+  if (cash) {
+    const row = element("div", "", "reward-policy stash-cash-policy");
+    const label = element("label", cash.label);
+    const input = document.createElement("input");
+    input.type = "number"; input.min = 0; input.max = cash.maximum; input.step = 1;
+    input.value = options.stash_cash_rubles;
+    input.id = "stash-cash-rubles"; label.htmlFor = input.id;
+    input.dataset.option = "stash_cash_rubles"; input.dataset.advanced = "true";
+    input.setAttribute("aria-label", cash.label);
+    input.addEventListener("input", () => change("stash_cash_rubles", input.value === "" ? null : Number(input.value)));
+    const help = element("p", metadata.help?.stash_cash_rubles);
+    help.id = "stash-cash-help"; input.setAttribute("aria-describedby", help.id);
+    row.append(label, input, help); policy.append(row);
+  }
   root.append(element("h3", "Reward pool settings", "", metadata.help?.rewards), policy);
   const budget = element("div", "", "reward-budget");
   budget.id = "reward-budget-summary";

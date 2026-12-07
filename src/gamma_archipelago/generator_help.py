@@ -264,6 +264,12 @@ ADVANCED = {
         "Additional carry capacity in kilograms per received reward, from 1 to 100. "
         "The total bonus is bounded by the carry reward count times this amount."
     ),
+    "stash_cash_rubles": (
+        "Roubles paid once when each AP loot or progression stash package is claimed. "
+        "Zero disables cash. This is separate from stash loot value and is per AP "
+        "reward package, even when several packages share one physical container. "
+        "Previously saved cash plans keep their frozen amount."
+    ),
     "pda_tracker": (
         "Enable the in-game AP tracker for check status, progression, "
         "regional lists and supported chat/hint actions. This does not grant "

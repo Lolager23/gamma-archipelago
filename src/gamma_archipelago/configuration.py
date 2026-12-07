@@ -215,6 +215,7 @@ def defaults() -> dict[str, object]:
         tool_use_permissions=1,
         reward_quantities=1,
         randomized_stash_loot=1,
+        stash_cash_rubles=5000,
         varied_filler=1,
         combined_skill_rewards=1,
         skill_reward_levels=3,
@@ -475,7 +476,7 @@ def encode_configuration(
             lines.extend(f"threshold|{name}|{number}" for number in value)
         elif name == "skill_reward_levels" and value == 1:
             continue  # Older companions default the omitted level count to one.
-        elif name in {"carry_capacity_rewards", "carry_capacity_kg"}:
+        elif name in {"carry_capacity_rewards", "carry_capacity_kg", "stash_cash_rubles"}:
             if value != EXPANSION_DEFAULTS[name]:
                 lines.append(f"option|{name}|{value}")
         elif (

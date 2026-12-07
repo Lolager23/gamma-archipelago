@@ -163,6 +163,15 @@ class VariedFiller(DefaultOnToggle):
     display_name = "Varied supply filler"
 
 
+class StashCashRubles(Range):
+    """Cash per claimed AP loot/progression stash package; zero disables the cash bonus."""
+
+    display_name = "Cash per AP stash (RU)"
+    range_start = 0
+    range_end = 1000000
+    default = 5000
+
+
 class ArtefactExtraCeiling(Range):
     """Maximum distinct artefact check number; 41–60 appear only for non-filler demand."""
 
@@ -886,6 +895,7 @@ class GammaOptions(PerGameCommonOptions):
     basic_toolkits: BasicToolkits
     reward_quantities: RewardQuantities
     randomized_stash_loot: RandomizedStashLoot
+    stash_cash_rubles: StashCashRubles
     varied_filler: VariedFiller
     artefact_extra_ceiling: ArtefactExtraCeiling
     artefact_overflow_count: ArtefactOverflowCount

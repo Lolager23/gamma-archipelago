@@ -64,6 +64,7 @@ S.T.A.L.K.E.R. GAMMA:
   shared_faction_goodwill: 2
   varied_filler: 1
   randomized_stash_loot: 1
+  stash_cash_rubles: 5000
   progressive_sphere_pacing: 1
   regional_progression: 1
   artefact_rewards: 4

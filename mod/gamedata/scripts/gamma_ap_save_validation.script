@@ -30,7 +30,7 @@ local function valid_check(id)
             gamma_ap_catalog.side_task_milestone_base+gamma_ap_catalog.side_task_milestone_maximum)
 end
 
-local function valid_stashes(stashes, received, key)
+local function valid_stashes(stashes, received, key, configuration)
     if stashes == nil then return true end
     if type(stashes) ~= "table" then return false end
     if type(stashes.order) ~= "table" or type(stashes.records) ~= "table" then return false end
@@ -45,7 +45,7 @@ local function valid_stashes(stashes, received, key)
             or not expected_level or expected_level ~= record.level
             or type(record.actions) ~= "table" or #record.actions ~= #sections
             or not integer(record.next_action, 1, #sections+1) then return false end
-        if not gamma_ap_stash_rewards.valid(record) then return false end
+        if not gamma_ap_stash_rewards.valid(record,configuration) then return false end
         local pending = record.inventory_notice_pending
         if pending ~= nil and type(pending) ~= "boolean" then return false end
         if pending and (not gamma_ap_catalog.protected_stash_items[record.item_id]
@@ -115,6 +115,6 @@ function validate(state)
         end
         if key == nil and next(state.unlocks) then return false, "AP save permissions are missing their session identity" end
     end
-    if not valid_stashes(state.stashes, state.received_count, key) then return false, "AP save stash plans are invalid" end
+    if not valid_stashes(state.stashes, state.received_count, key,state.configuration) then return false, "AP save stash plans are invalid" end
     return true
 end

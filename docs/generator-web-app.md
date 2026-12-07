@@ -137,6 +137,12 @@ faction/skill/carry rewards. Repeatable rewards have a slider plus an exact coun
 field. Suggested ranges are 0-50, or 0-30 for skill levels. Manual input may go
 above that range, subject to the existing 4,000 count limit and available checks.
 Turning a category off retains its draft quantity for later re-enabling.
+**Cash per AP stash (RU)** lives in Reward pool settings and accepts 0–1,000,000
+whole roubles (default 5,000). It applies to every claimed AP loot/progression
+reward package and is separate from contents/value, copy counts and quantity
+policy. Zero disables the cash bonus. Reward explorer details show the amount
+and payment trigger. The amount exports with the seed; existing saved stash
+plans retain their frozen payout. Custom amounts need the matching updated add-on.
 Carry capacity has separate **Carry capacity reward count** (0–4,000, subject
 to available checks) and **Kilograms per carry reward** (1–100 kg) controls.
 The card shows reserved copies × kg and the maximum cumulative AP bonus,

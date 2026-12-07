@@ -467,6 +467,8 @@ test("reward explanations distinguish variable stashes, permission supplies and 
   assert.match(explain("Basic Loot Stash: Supplies",{randomized_stash_loot:1}),/physical stash.*not a guaranteed roll.*Fixed-layout reference/);
   assert.doesNotMatch(explain("Basic Loot Stash: Supplies",{randomized_stash_loot:0}),/not a guaranteed roll/);
   assert.match(explain("Psi Helmet: Uncalibrated"),/Cordon.*Sakharov/);
+  assert.match(explain("Basic Loot Stash: Supplies",{stash_cash_rubles:12345}),/12,345 RU, paid once/);
+  assert.match(explain("Psi Helmet: Uncalibrated",{stash_cash_rubles:0}),/Cash bonus: disabled/);
   assert.match(explain("Equipment Unlock: PDA",{permission_supplies:0}),/access only/);
   assert.match(explain("Tool Use: Basic Tools",{permission_supplies:0}),/Included supplies: 1 × Basic Toolkit/);
   assert.match(explain("Progressive Firearm Class"),/use permission by one tier.*does not supply/);
@@ -477,6 +479,25 @@ test("reward explanations distinguish variable stashes, permission supplies and 
     const safe=rewardDetails({name:"<img src=x>",effect:"supply_package",supplies:["<script>bad</script>"]},result,{},usabilityMetadata);
     assert.match(treeText(safe),/<script>bad<\/script>/i);
     assert.equal(safe.children.every(node=>["summary","p"].includes(node.tag)),true);
+  } finally {globalThis.document=previous;}
+});
+
+test("stash cash is editable independently of reward quantities and describes claim-time payment",()=>{
+  const previous=globalThis.document,doc=rewardDocument();globalThis.document=doc;
+  const metadata={rewards:[],reward_quantities:[],advanced:[{key:"stash_cash_rubles",label:"Cash per AP stash (RU)",maximum:1000000}],
+    help:{stash_cash_rubles:"Paid once per claimed AP package. Zero disables cash."}};
+  const options={reward_quantities:0,stash_cash_rubles:5000};
+  const edits=[];
+  try {
+    rewardControls(metadata,options,(key,value)=>{options[key]=value;edits.push([key,value]);});
+    const input=doc.getElementById("stash-cash-rubles");
+    assert.equal(input.min,0);assert.equal(input.max,1000000);assert.equal(input.value,5000);
+    assert.match(doc.getElementById("stash-cash-help").textContent,/claimed AP package.*Zero/);
+    input.value="12345";input.listeners.input();
+    input.value="0";input.listeners.input();
+    input.value="";input.listeners.input();
+    assert.deepEqual(edits,[["stash_cash_rubles",12345],["stash_cash_rubles",0],["stash_cash_rubles",null]]);
+    assert.equal(options.reward_quantities,0);
   } finally {globalThis.document=previous;}
 });
 

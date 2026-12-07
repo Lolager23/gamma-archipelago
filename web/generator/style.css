@@ -20,6 +20,8 @@
 .reward-policy p, .reward-rule { margin: 9px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
 .reward-budget { padding: 16px 18px; margin: 20px 0 28px; border: 1px solid #586c42; border-radius: 7px; background: #25311f; color: #e0f2c9; font-size: .9rem; line-height: 1.6; }
 .reward-group { margin: 28px 0; }
+.stash-cash-policy { grid-column:1 / -1; }
+.stash-cash-policy input { max-width:230px; margin-top:8px; }
 .reward-group h3 { margin: 0 0 14px; font-size: 1rem; font-weight: 600; }
 .reward-cards { display: grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap: 14px; align-items: start; }
 .reward-card[data-reward-category="rewards_loot_stashes"] { grid-column: 1 / -1; }

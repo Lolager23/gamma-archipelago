@@ -92,6 +92,7 @@ CHOICES = {
 
 
 LABELS = {
+    "stash_cash_rubles": "Cash per AP stash (RU)",
     "weapon_check_condition": "Weapon condition (%)",
     "armour_check_condition": "Armour / helmet condition (%)",
     "pda_tracker": "PDA tracker",

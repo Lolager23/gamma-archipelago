@@ -32,6 +32,9 @@ export function rewardExplanation(row, result, options, metadata) {
   if (row.effect === "loot_stash" || row.effect === "progression_stash") {
     lines.push("Delivery: an AP-marked physical stash. Travel to it and collect its contents; receiving this reward does not put the contents straight into inventory.");
     if (row.protect_psi) lines.push("The psi-device stash is in Cordon. Claim the device, then use Sakharov’s native calibration task in Yantar.");
+    const cash = options.stash_cash_rubles ?? 5000;
+    lines.push(cash === 0 ? "Cash bonus: disabled for this stash package." :
+      `Cash bonus: ${cash.toLocaleString()} RU, paid once when this AP stash package is claimed. This is separate from its loot value.`);
     const variable = row.effect === "loot_stash" && options.randomized_stash_loot === 1;
     if (variable) lines.push("Contents vary within the named stash tier and calibre. Assigned contents stay fixed across reloads. The fixed layout below is a reference, not a guaranteed roll.");
     lines.push(`${variable ? "Fixed-layout reference" : "Contents"}: ${contentList(row.contents ?? [], result.rewards).join(", ") || "See the category contract above"}.`);
