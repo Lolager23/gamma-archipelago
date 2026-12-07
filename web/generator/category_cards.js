@@ -49,7 +49,7 @@ export function categoryCard(definition, options, change, kind) {
   header.append(label, count, button);
   if (definition.description) panel.append(node("p", "category-description", definition.description));
   const notice = node("p", "category-inactive", "Not included in this draft. Settings below are read-only until enabled.");
-  const enable = node("button", "category-enable", `Enable ${definition.label}`);
+  const enable = node("button", "secondary category-enable", `Enable ${definition.label}`);
   enable.type = "button";
   enable.addEventListener("click", () => { input.checked = true; change(definition.key, 1); });
   notice.hidden = enable.hidden = enabled;
