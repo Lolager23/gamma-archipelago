@@ -39,7 +39,7 @@ def prepare() -> Path:
     if not isinstance(version, str) or not re.fullmatch(r"[0-9A-Za-z.]+", version):
         raise SystemExit("Candidate version must be a filename-safe project version")
     payloads = {name: require_safe_child(ROOT, "dist/" + name).read_bytes() for name in PACKAGES}
-    for name in ("README.md", "NOTICE.md", "CHANGELOG.md"):
+    for name in ("README.md", "NOTICE.md", "LICENSE.txt", "CHANGELOG.md"):
         payloads[name] = require_safe_child(ROOT, name).read_text(encoding="utf-8").encode("utf-8")
     for folder, suffix in (("docs", ".md"), ("presets", ".yaml")):
         directory = require_safe_child(ROOT, folder)
@@ -50,13 +50,13 @@ def prepare() -> Path:
             )
     manifest = {
         "version": version,
-        "status": "unaccepted_private_candidate",
+        "status": "unaccepted_prerelease_candidate",
         "source_commit": revision,
         "archipelago_commit": AP_COMMIT,
         "python": "3.12",
         "engine_acceptance": "not_run",
         "publication_approved": False,
-        "owned_code_licence": "owner_decision_pending",
+        "owned_code_licence": "MIT",
         "files": {
             name: {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
             for name, data in sorted(payloads.items())

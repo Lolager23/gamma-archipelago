@@ -1,5 +1,7 @@
 # Documentation
 
+Current distribution: [v0.2.0-beta.1 release and upgrade guide](releases/v0.2.0-beta.1.md).
+
 Start with the [project overview](../README.md). Players should use the
 [portable setup guide](portable-client.md) and [local generator guide](generator/generator-web-app.md).
 Contributors should read the [architecture](architecture.md),

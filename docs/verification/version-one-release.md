@@ -26,7 +26,7 @@ The preparer performs only local file operations and Git reads.
 | Per-merge engine checks, two MVP playthroughs and every alternate goal | Not run for expanded scope |
 | Engine performance and mod interactions | Not run |
 | Independent human review | Not run |
-| Owner's public licence decision | Pending |
+| Owner's public licence decision | MIT selected on 7 December 2026; separate icon licence retained |
 | Publication approval, v1 tag and GitHub release | Not requested or performed |
 
 The implementation and candidate are concrete while these acceptance rows stay

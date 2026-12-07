@@ -1,6 +1,8 @@
 # GAMMA Archipelago
 
-Private **1.0.0rc1 candidate** for S.T.A.L.K.E.R. Anomaly with G.A.M.M.A.
+Experimental **0.2.0b1 prerelease** for S.T.A.L.K.E.R. Anomaly with G.A.M.M.A.
+The GitHub release tag is `v0.2.0-beta.1`; see the
+[release and upgrade guide](docs/releases/v0.2.0-beta.1.md).
 The thirty core increments and local generator have been individually reviewed
 and merged. The [merge audit](docs/history/merge-review-record.md) records fixes and checks.
 Engine acceptance
@@ -91,4 +93,5 @@ separate future work.
 [Optional AP shop contracts](docs/rewards/shop-purchases.md) add twelve named checks bought
 with game money at Sidorovich, Barman, Sakharov and Beard. Enable `checks_shop_purchases` for a new seed.
 The official Archipelago icon carries its separate CC BY-NC 4.0 attribution in
-the mod package; it does not select a licence for this project's owned code.
+the mod package. Owned code and documentation are [MIT licensed](LICENSE.txt);
+the icon retains its own noncommercial terms described in [NOTICE.md](NOTICE.md).
