@@ -67,6 +67,24 @@ def test_dirty_source_is_refused_before_build_or_packaging(tmp_path, monkeypatch
     assert not list((tmp_path / "dist").glob("*.zip"))
 
 
+def test_nested_guides_and_presets_are_included_with_original_paths(tmp_path, monkeypatch):
+    candidate_source(tmp_path, monkeypatch)
+    payloads = {
+        "docs/rewards/supply-packages.md": "# Supply packages\n",
+        "docs/generator/generator-web-app.md": "# Local generator\n",
+        "presets/review/living-legend.yaml": "name: Review\n",
+    }
+    for name, content in payloads.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    with ZipFile(release.prepare()) as archive:
+        manifest = json.loads(archive.read("release-manifest.json"))
+        for name, content in payloads.items():
+            assert archive.read(name) == content.encode("utf-8")
+            assert name in manifest["files"]
+
+
 @pytest.mark.parametrize("version", ['"../unsafe"', "123"])
 def test_invalid_candidate_version_cannot_escape_output_directory(tmp_path, monkeypatch, version):
     candidate_source(tmp_path, monkeypatch)

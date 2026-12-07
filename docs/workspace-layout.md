@@ -27,6 +27,8 @@ Keep contributor entry points and the packaged `docs/portable-client.md` stable.
 Rebase relative links when moving a document. Keep APWorld-hosted documentation
 inside `apworld/gamma/docs/`; external project documents do not replace those
 package requirements. Generate catalogue copies through `tools/build.py`.
+The release preparer collects guides and presets recursively, preserving their
+repository-relative paths so the documentation index remains usable in a bundle.
 
 ## Local tooling workspace
 
