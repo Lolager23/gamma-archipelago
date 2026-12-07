@@ -22,7 +22,7 @@ has no explicit X18 shutdown dependency.
 
 ## Tools, melter and equipment
 
-Fresh seeds use [tool-use permissions and free kits](tool-use-permissions.md).
+Fresh seeds use [tool-use permissions and free kits](../rewards/tool-use-permissions.md).
 Basic/Advanced/Expert use remains progressive; Drug-making, Gunsmithing and Melter
 permissions are independent. Ordinary acquisition never grants permission and
 is not blocked. The reward delivers its free kit directly, without a Cordon

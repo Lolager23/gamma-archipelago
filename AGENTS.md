@@ -10,6 +10,10 @@ Start with `git status --short` and preserve existing user changes. Read the cod
 standard, Git workflow and architecture before changing code. Use the remaining
 documents for the part of the task they own:
 
+Browse the [documentation index](docs/README.md) for checks, rewards, progression,
+interfaces and historical records. Follow the [workspace layout](docs/workspace-layout.md)
+when organising source or private tooling; preserve active paths and verified evidence.
+
 | Document | Use it for |
 |---|---|
 | [Coding standard](docs/coding-standard.md) | Structure, clarity, regression tests and coverage |

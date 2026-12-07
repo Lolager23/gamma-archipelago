@@ -43,7 +43,7 @@ def prepare() -> Path:
         payloads[name] = require_safe_child(ROOT, name).read_text(encoding="utf-8").encode("utf-8")
     for folder, suffix in (("docs", ".md"), ("presets", ".yaml")):
         directory = require_safe_child(ROOT, folder)
-        for path in sorted(directory.glob("*" + suffix)):
+        for path in sorted(directory.rglob("*" + suffix)):
             safe = require_safe_child(ROOT, path.relative_to(ROOT).as_posix())
             payloads[path.relative_to(ROOT).as_posix()] = safe.read_text(encoding="utf-8").encode(
                 "utf-8"

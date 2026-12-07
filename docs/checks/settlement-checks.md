@@ -11,7 +11,7 @@ Rostok, Freedom Base, Sakharov Bunker, Mercenary Base, Sin Mine Barracks,
 Monolith Cultural Center, Skadovsk, Yanov Station, Hermann Bunker and Laundromat.
 Faction hostility does not silently remove a hub from the generated roster.
 
-New generations apply [settlement reputation access](settlement-reputation.md):
+New generations apply [settlement reputation access](../progression/settlement-reputation.md):
 supported hostile bases require goodwill for AP placement, and unsupported routes
 are filler-only. Physical entry completes any enabled settlement check regardless
 of hostility or goodwill; the runtime does not enforce AP placement assumptions.

@@ -3,7 +3,7 @@
 Fresh seeds also use `progressive_tool_receipts=1`: three identical Progressive
 Tools rewards supply and permit Basic, then Advanced, then Expert. Named tier
 rewards and their geographic placement rules below describe the retained
-`progressive_tool_receipts=0` contract. See [equipment classes](equipment-classes.md).
+`progressive_tool_receipts=0` contract. See [equipment classes](../progression/equipment-classes.md).
 
 New seeds use `content_progression=1` and `tool_use_permissions=1`. AP rewards
 unlock use of the six supported GAMMA toolkits and deliver one free physical kit
@@ -59,7 +59,7 @@ Ordinary inventory repair consumables are exempt from AP tool/workshop access,
 including the legacy generic Tools restriction. Native `IsItem("repair", section)`
 recognition controls the exemption; it is not a fixed list of oils or sewing kits.
 The six AP toolkits remain permission-gated even if another mod marks them as
-repair items. See [inventory repair](inventory-repair-permissions.md).
+repair items. See [inventory repair](../progression/inventory-repair-permissions.md).
 
 ## Delivery and compatibility
 

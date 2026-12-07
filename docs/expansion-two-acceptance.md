@@ -71,7 +71,7 @@ On 19 November 2026 Owen reported an opening-tracker crash on deployed `8d92818`
 The DEV log reaches the native child update. The focused
 [row-lifetime correction](https://github.com/Lolager23/gamma-archipelago/pull/54)
 and garbage-collection regressions are documented in the
-[tracker notes](pda-tracker.md). Automated correction does not change this native
+[tracker notes](interfaces/pda-tracker.md). Automated correction does not change this native
 failure into a pass; Owen's re-verification remains pending.
 
 For each merged increment, first follow the development guide's verified full
