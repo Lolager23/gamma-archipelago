@@ -147,6 +147,37 @@ def test_final_sphere_collision_can_use_earlier_non_progression_checks():
     assert all(not row.locked and not pacing._progressive(row, {1}) for row in destinations)
 
 
+def test_unused_chain_spheres_are_tried_before_moving_a_collision_to_a_nearer_sphere():
+    multi = filled()
+    world = multi.worlds[1]
+    trace = pacing._trace(multi, {1})
+    source = trace.collisions[0][4][0]
+    near, far = pacing._candidates(world, trace, {1}, source, "network", 1)[:2]
+    mapping = dict.fromkeys(multi.get_filled_locations(), 2)
+    mapping[source], mapping[far] = 1, 4
+    # The nearer sphere already contains another receipt of this chain. A farther
+    # unused sphere can separate it without first moving the collision around.
+    simulated = pacing.Trace(
+        {"network": mapping, "upstream": mapping}, [], trace.valid, trace.state
+    )
+    choices = pacing._candidates(world, simulated, {1}, source, "network", 1)
+    assert choices.index(far) < choices.index(near)
+
+
+@pytest.mark.parametrize("name", ["living_legend", "full_story", "full_labs"])
+def test_valid_preset_seed_692_repairs_within_the_original_trace_budget(name, monkeypatch):
+    multi = filled(692, name)
+    before = inventory(multi)
+    budget = pacing.RepairBudget()
+    assert budget.remaining == 256
+    monkeypatch.setattr(pacing, "RepairBudget", lambda: budget)
+    pacing.pace(multi)
+    pacing.validate(multi)
+    assert pacing._trace(multi, {1}).score == 0
+    assert 0 <= budget.remaining < 256
+    assert inventory(multi) == before
+
+
 def test_new_option_is_bound_and_missing_saved_option_keeps_legacy_wire_and_digest():
     values = presets()["living_legend"]
     assert values["progressive_sphere_pacing"] == 1

@@ -17,6 +17,9 @@
 - Make the APWorld standalone, correct AP core/option/item-link contracts and
   bound progressive-sphere repair with rollback. Preserve byte-reproducible
   packaging across tested Python patch versions.
+- Prefer unused progressive-chain spheres during bounded repair, avoiding wasted
+  trials on moving collisions between occupied spheres. Retain the same trace
+  limit, access/recipe validation and full 1,000-seed-per-preset release checks.
 - Group documentation, retain nested guides in release bundles and add a local
   workspace retention policy. Include MIT licensing for owned code in every
   component, with the Archipelago icon's separate CC BY-NC 4.0 notice retained.

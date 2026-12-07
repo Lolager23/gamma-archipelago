@@ -1,6 +1,6 @@
 """Bounded placement repair using existing access rules, never invented check gates."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
@@ -171,12 +171,26 @@ def _candidates(
             continue
         if row.can_fill(trace.state, item, False) and source.can_fill(trace.state, row.item, False):
             candidates.append(row)
+    occupied = {
+        model: Counter(
+            wave
+            for row, wave in mapping.items()
+            if row is not source
+            and row.address is not None
+            and row.item
+            and (row.item.player, row.item.name) == (item.player, item.name)
+        )
+        for model, mapping in trace.waves.items()
+    }
     world.random.shuffle(candidates)
     # Prefer delaying a copy, but a collision in the final sphere can only be
     # repaired by moving one copy earlier. Trial tracing still rejects broken
     # access, another tier collision or an early-recipe violation.
     candidates.sort(
         key=lambda row: (
+            # Try an unused sphere for this chain before spending a full trace
+            # on merely moving its collision. Both views still need validation.
+            sum(counts[trace.waves[view].get(row, 0)] for view, counts in occupied.items()),
             trace.waves[model][row] < number,
             abs(trace.waves[model][row] - number),
         )

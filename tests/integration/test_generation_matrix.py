@@ -38,7 +38,10 @@ def assert_seed(options, seed):
 @pytest.mark.generation
 def test_one_thousand_seeds_for_each_documented_preset(name, options):
     for seed in range(1000):
-        assert_seed(options, seed)
+        try:
+            assert_seed(options, seed)
+        except (OptionError, AssertionError) as error:
+            raise AssertionError(f"Preset {name}, seed {seed} failed generation") from error
 
 
 @pytest.mark.generation
@@ -50,6 +53,7 @@ def test_each_category_and_every_pair_generate_without_implicit_dependency_chang
             "rewards_progressive_tools",
             "rewards_workshop_access",
             "rewards_recipe_access",
+            "rewards_faction_reputation",
         } & set(selected):
             with pytest.raises(OptionError, match="cannot hold"):
                 setup_multiworld(GammaWorld, seed=seed, options=options)
@@ -64,7 +68,7 @@ def test_each_category_and_every_pair_generate_without_implicit_dependency_chang
             "rewards_stat_levels",
         }:
             # Explicit default counts exceed the maps-only pool after 32 keys.
-            with pytest.raises(OptionError, match="quantities"):
+            with pytest.raises(OptionError, match=r"Guaranteed rewards need \d+ of \d+ slots"):
                 setup_multiworld(GammaWorld, seed=seed, options=options)
             continue
         if "rewards_starting_gear_unlocks" in selected:
