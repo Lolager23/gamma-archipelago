@@ -72,4 +72,4 @@ or extracted native sources; hashes remain in the local verification evidence:
 
 These are source observations, not native play-test evidence. The new reward
 contract and old-seed compatibility are described in
-[Psi helmet reward](progression-stash-rewards.md).
+[Psi helmet reward](rewards/progression-stash-rewards.md).

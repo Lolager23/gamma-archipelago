@@ -86,9 +86,9 @@ Stage 2 implements weather checks, split story goals, tiered physical tool stash
 melter access, late equipment check gates and opt-in stamina. See
 [content progression](content-progression.md) for exact contracts and native limits.
 Increment 3 adds conditional artefact overflow, quantity controls and paced reports;
-see [generator quantities](generator-quantities.md).
+see [generator quantities](../generator/generator-quantities.md).
 
-The later [tool-use follow-up](tool-use-permissions.md) changes fresh tool rewards
+The later [tool-use follow-up](../rewards/tool-use-permissions.md) changes fresh tool rewards
 to permissions plus a free kit, retaining ordinary kit acquisition. It adds
 independent Drug-making/Gunsmithing permissions and matches repair-grade checks
 to Basic/Advanced/Expert capability. Earlier orange-stash contracts remain valid

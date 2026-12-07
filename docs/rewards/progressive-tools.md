@@ -1,7 +1,7 @@
 # Step 34: progressive tool permissions
 
 Historical increment: fresh contracts now use generic receipts with guaranteed free
-kits under [equipment classes](equipment-classes.md). The permission-only behaviour
+kits under [equipment classes](../progression/equipment-classes.md). The permission-only behaviour
 below remains supported for configurations omitting those new contract flags.
 
 Stacks on discovery PR #42. APWorld `rewards_progressive_tools` is off by default.
@@ -24,7 +24,7 @@ stripped. Disabling the option leaves ordinary native actions unrestricted.
 Inventory maintenance items recognised by Anomaly's native repair-item registry
 are exempt from tool/workshop permissions. Gun oil, cleaning and sewing kits
 therefore retain ordinary native use without Basic Tools. The six AP toolkits are
-never exempt. See [inventory repair](inventory-repair-permissions.md).
+never exempt. See [inventory repair](../progression/inventory-repair-permissions.md).
 
 The AP solver and PDA require Basic before aggregate installation-count checks:
 several one-chevron upgrades, including upgrades on different items, can satisfy
@@ -74,7 +74,7 @@ reached 100% measured executable lines. Lua branch coverage is not measured.
 
 ## Fresh content progression
 
-The later [content contract](content-progression.md) introduced named physical
+The later [content contract](../progression/content-progression.md) introduced named physical
 tool stashes. Fresh seeds now use [tool-use permissions and free kits](tool-use-permissions.md),
 including independent specialist kits. The rules above remain the compatibility
 contract for older content_progression=0 sessions; content_progression=1 with

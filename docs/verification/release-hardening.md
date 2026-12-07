@@ -52,7 +52,7 @@ with no developer `PYTHONPATH`, and runs the packaged launcher's help command.
 Package sources reject links, hardlinks and unexpected file types before writing
 an archive, preventing accidental save/binary inclusion. No game assets are packed.
 
-The [portable companion guide](portable-client.md) describes clean installation,
+The [portable companion guide](../portable-client.md) describes clean installation,
 upgrade and rollback. Uninstalling from an active gated campaign is unsupported;
 use a clean non-AP save or restore the full pre-AP folder backup. None of these
 tests deploys to the game or changes the protected installation.
@@ -70,7 +70,7 @@ inspection, receipt history, scouting and snapshot sizes. The 6,000-seed matrix
 and real-server cases run separately from tracing. These are operation bounds
 and transport/generation evidence, not measured engine frame-time or load-time
 performance. Engine performance, all post-merge game acceptance and independent
-human code review remain **not run**. See [licence review](licence-review.md) for
+human code review remain **not run**. See [licence review](../licence-review.md) for
 the remaining owner decision before public distribution.
 
 The complete verifier passes 653 covered tests plus 16 untraced cases (6,000

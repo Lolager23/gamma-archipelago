@@ -2,7 +2,7 @@
 
 Private **1.0.0rc1 candidate** for S.T.A.L.K.E.R. Anomaly with G.A.M.M.A.
 The thirty core increments and local generator have been individually reviewed
-and merged. The [merge audit](docs/merge-review-record.md) records fixes and checks.
+and merged. The [merge audit](docs/history/merge-review-record.md) records fixes and checks.
 Engine acceptance
 belongs to Owen after each merge; this is not an accepted or publicly released v1.
 
@@ -16,18 +16,18 @@ belongs to Owen after each merge; this is not an accepted or publicly released v
 | Recovery | Seed/slot binding, ordered receipts, durable checks, notice recovery and malformed-save refusal |
 
 See the [implementation/PR index](docs/implementation-status.md),
-[presets](docs/configuration-and-balance.md), and
-[remaining engine acceptance](docs/multiworld-acceptance.md).
+[presets](docs/progression/configuration-and-balance.md), and
+[remaining engine acceptance](docs/verification/multiworld-acceptance.md).
 The current Full Story preset has 255 network checks. Local progression events are separate.
 
 ## Seed workbench
 
-The [local generator web app](docs/generator-web-app.md) provides preset/category
+The [local generator web app](docs/generator/generator-web-app.md) provides preset/category
 controls, exact check and reward catalogues, adjustable playtime estimates, player
 YAML downloads and real seed ZIP generation. Run `python tools/run_generator_web.py`
 after preparing its separate runtime as documented, then open
 `http://127.0.0.1:38290`. It does not launch the game or deploy the mod.
-The [generator feature audit](docs/generator-feature-audit.md) traces every setting
+The [generator feature audit](docs/generator/generator-feature-audit.md) traces every setting
 to its consumer and distinguishes active, conditional, fixed and retired controls.
 
 ## Development and acceptance
@@ -70,22 +70,25 @@ python tools/prepare_release.py
 ```
 
 This creates a local candidate, source/file manifest and checksums. It never
-merges, tags or publishes. See [v1 preparation](docs/version-one-release.md) for
+merges, tags or publishes. See [v1 preparation](docs/verification/version-one-release.md) for
 remaining acceptance, review and owner licence decisions.
 
 ## Documents
 
-- [Agent instructions](AGENTS.md), [coding standard](docs/coding-standard.md), [Git workflow](docs/git-workflow.md), [architecture](docs/architecture.md).
-- [Execution plan](docs/execution-plan.md), [expanded checklist](docs/expansion-plan.md), [branch roadmap](docs/branch-roadmap.md), [randomisation goals](docs/randomisation-plan.md).
-- [Primary resources](docs/resources.md), [verification record](docs/verification-record.md), [callback probes](docs/callback-probes.md), [hardening](docs/release-hardening.md).
-- [Change log](CHANGELOG.md), [licence review](docs/licence-review.md), [notice](NOTICE.md).
+Use the [documentation index](docs/README.md) to browse checks, rewards,
+progression, generator controls, interfaces and verification. Earlier pilot and
+merge records are grouped under [history](docs/README.md#historical-investigations-and-merge-records).
+
+- [Agent instructions](AGENTS.md), [architecture](docs/architecture.md), [coding standard](docs/coding-standard.md) and [Git workflow](docs/git-workflow.md).
+- [Workspace layout](docs/workspace-layout.md), [testing policy](docs/testing-policy.md) and [primary resources](docs/resources.md).
+- [Change log](CHANGELOG.md), [licence review](docs/licence-review.md) and [notice](NOTICE.md).
 
 Anomaly/GAMMA game files, assets, credentials and personal saves are not distributed. Install
 Anomaly/GAMMA through official instructions. No affiliation with their owners or
 Archipelago is implied. In-world multiplayer and exploratory stretch goals remain
 separate future work.
 
-[Optional AP shop contracts](docs/shop-purchases.md) add twelve named checks bought
+[Optional AP shop contracts](docs/rewards/shop-purchases.md) add twelve named checks bought
 with game money at Sidorovich, Barman, Sakharov and Beard. Enable `checks_shop_purchases` for a new seed.
 The official Archipelago icon carries its separate CC BY-NC 4.0 attribution in
 the mod package; it does not select a licence for this project's owned code.

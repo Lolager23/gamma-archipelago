@@ -80,7 +80,7 @@ use Living Legend unless another tier is explicitly requested.
 Short, standard (initial selection) and extended presets add protected openings.
 The tracker/discovery/pacing controls expose hints, next-reward previews, distinct
 quotas, exclusions and independent access/combat/grind assumptions. See
-[generation pacing](generation-pacing.md) for limits and the actual-seed report.
+[generation pacing](../progression/generation-pacing.md) for limits and the actual-seed report.
 Milestones are individually editable rows, sorted by increasing total. Configuration
 validation and catalogue projection call the same Python core as the APWorld;
 the browser does not maintain a second generation model. Invalid or undersized
@@ -161,7 +161,7 @@ settings, so their automatic minima cannot be removed with a slider. Separate
 switches control exact quantities, varied spare-slot rewards and varied stash
 contents. In weighted optional mode exact count controls are inactive. Invalid
 counts or insufficient check capacity block YAML/seed export and clear stale
-budget figures. See [reward variety](reward-variety-and-controls.md) for content,
+budget figures. See [reward variety](../rewards/reward-variety-and-controls.md) for content,
 legacy compatibility and delivery limits.
 
 ## Generate and use
@@ -261,7 +261,7 @@ is upgraded to allied mode, while an existing archive retains its old contract.
 
 The pending allied-goodwill and helmet-armour changes are integrated in this
 stack. Native acceptance and deployment remain separate. See the
-[feature audit](generator-feature-audit.md) and [guarded repair](goodwill-repair.md).
+[feature audit](generator-feature-audit.md) and [guarded repair](../interfaces/goodwill-repair.md).
 
 Beard is included in the AP Shop category: twelve contracts, 100,000 RU total. The internal shop catalogue revision is hidden; old nine-contract seeds remain readable and are not expanded retroactively.
 
@@ -270,4 +270,4 @@ The **Psi helmet (uncalibrated)** reward category contains one reward: a protect
 Cordon stash delivering the bad/uncalibrated native device. Sakharov calibration
 is required before full psi protection and native X16 access; it does not itself
 disable the Miracle Machine. Tool rewards remain separate. Existing archives
-retain their calibrated reward. See [psi helmet rewards](progression-stash-rewards.md).
+retain their calibrated reward. See [psi helmet rewards](../rewards/progression-stash-rewards.md).

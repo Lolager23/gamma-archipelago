@@ -4,12 +4,12 @@
 
 The 30-step candidate now implements expanded checks/rewards, options, permissions
 and alternate goals. Start with the [implementation index](implementation-status.md)
-and [preset matrix](configuration-and-balance.md). Owen performs engine acceptance
+and [preset matrix](progression/configuration-and-balance.md). Owen performs engine acceptance
 after each merge; do not launch/load the game automatically. Always use the
 isolated development MO2 launcher for actual playtests.
 
 For baseline script failures, use the dated
-[GAMMA compatibility investigation](gamma-compatibility-investigation.md) and
+[GAMMA compatibility investigation](verification/gamma-compatibility-investigation.md) and
 `tools/inspect_probe_sources.py`. Candidate presence and source compilation do not
 establish the engine's loaded winner or in-game compatibility.
 
@@ -98,7 +98,7 @@ On an explicitly published GitHub release, both full verification jobs must pass
 before the release job attaches `gamma.apworld` and its SHA-256 file. This creates
 the stable direct download required by the external world index. PRs and ordinary
 pushes never upload release assets, and existing assets are not overwritten.
-See [index verification](index-verification.md) for its separate core/fuzz checks.
+See [index verification](verification/index-verification.md) for its separate core/fuzz checks.
 
 The separately packaged `dist/gamma-archipelago-probes.zip` contains only the
 opt-in diagnostic add-on. See [callback probes](callback-probes.md) for deployment,

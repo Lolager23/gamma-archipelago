@@ -15,7 +15,7 @@ pool counts, complete placement, beatability and reachability. These are solver
 tests, not evidence of a pleasant difficulty curve or in-game spawn availability.
 The large repeated matrix runs without tracing after the covered regression pass;
 every case still runs in the full release verifier on both CI platforms. Normal
-PRs use [affected verification](testing-policy.md). No owned
+PRs use [affected verification](../testing-policy.md). No owned
 runtime module or coverage gate is excluded.
 
 ## Story tiers

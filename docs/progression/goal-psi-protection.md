@@ -10,7 +10,7 @@ saved and monotonic after later item loss/reload.
 The solver models ordinary calibrated acquisition as a local Yantar/Sakharov
 event. Fresh AP psi rewards first require the protected Cordon claim and then
 Sakharov’s native calibration; legacy calibrated-stash seeds retain their direct
-claim route. See [psi helmet rewards](progression-stash-rewards.md). Local events have
+claim route. See [psi helmet rewards](../rewards/progression-stash-rewards.md). Local events have
 no network IDs and consume no item slots. Ordinary acquisition assumes normal
 earnable money and completing calibration; the add-on does not bypass that task.
 Configured seeds use outgoing protocol 3, bound to the validated configuration
@@ -18,7 +18,7 @@ digest before checks or victory are accepted. Legacy pilot protocol 1 retains
 its three-map validation. An alternate victory can be reported without pilot
 checks; stale or mismatched configurations are rejected. Upgrade companion and
 add-on together; existing saved receipts are unchanged. See the
-[bridge protocol](bridge-protocol.md) for compatibility and snapshot ordering.
+[bridge protocol](../interfaces/bridge-protocol.md) for compatibility and snapshot ordering.
 
 Zone keys now use ordinary AP fill in expanded regional pools, including multiworlds,
 while psi-access prerequisites remain enforced. Only sparse exploration

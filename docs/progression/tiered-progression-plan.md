@@ -29,7 +29,7 @@ unchanged. Native acceptance belongs to Owen; agents do not launch the game.
 Each increment needs meaningful regressions, affected-component verification,
 focused real AP generation/server passes, current-head Windows/Linux CI and retained
 package hashes. The complete suite and exhaustive seed matrix are release checks
-under the [testing policy](testing-policy.md). PRs remain draft while native acceptance is open.
+under the [testing policy](../testing-policy.md). PRs remain draft while native acceptance is open.
 
 ## Placement model
 
@@ -62,4 +62,4 @@ is therefore stronger than owning a calibrated helmet. Source evidence and New
   deployment/new playable session. Current archives cannot be repaired in place.
 
 See [equipment classes](equipment-classes.md), [regional story balance](regional-story-balance.md)
-and the [verification record](verification-record.md) for behaviour and evidence.
+and the [verification record](../verification-record.md) for behaviour and evidence.

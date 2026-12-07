@@ -12,7 +12,7 @@ without closing native acceptance or public-release gates.
 Implementation update: the [PR/status index](implementation-status.md) records the
 thirty merged implementation steps and remaining engine acceptance. Owen later
 explicitly authorized sequential review/fixes/merges, completed for PRs #2–#35;
-PR #36 reconciles this status. See the [merge audit](merge-review-record.md).
+PR #36 reconciles this status. See the [merge audit](history/merge-review-record.md).
 The planning text below is retained as the original specification and milestone
 history, including its earlier prohibition on unrequested merges. Public release
 and native acceptance remain separate decisions.
@@ -116,7 +116,7 @@ Keep the current session, installed panel and normal game untouched; no deployme
 
 ## Practical progression expansion
 
-The [playability expansion](playability-expansion.md) records the next three
+The [playability expansion](progression/playability-expansion.md) records the next three
 stacked increments after #69: practical combat/rank/equipment and paid shops;
 weather/story/tools/artefacts and optional stamina; then reward quantities and
 step analysis in the generator. Each has its own PR and exact-head evidence.
@@ -124,7 +124,7 @@ Current game/session files remain unchanged and native acceptance stays with Owe
 
 ## Equipment classes and quest-safe progression
 
-The [tiered progression plan](tiered-progression-plan.md) records three stacked
+The [tiered progression plan](progression/tiered-progression-plan.md) records three stacked
 increments after #76: native quest travel; cumulative equipment permissions and
 creation/condition/tool handling; then regional mutant quotas, story readiness
 and artefact rewards. Each retains legacy seed interpretation, has its own PR and

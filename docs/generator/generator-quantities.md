@@ -10,7 +10,7 @@ default to four and extra faction goodwill to zero. Disabled categories contribu
 Physical Basic Toolkit copies have a separate count, defaulting to zero.
 The optional artefact reward category supplies physical non-quest artefacts;
 explicit quantity mode defaults to four when enabled. The Full Story preset
-enables it. See [regional story balance](regional-story-balance.md) for container
+enables it. See [regional story balance](../progression/regional-story-balance.md) for container
 selection, delivery limits and native acceptance still required.
 
 New presets omit the retired ordinary trader-purchase checks and random starting
@@ -78,7 +78,7 @@ With regional progression and playability logic enabled, newly generated worlds
 reserve every enabled recipe permission within the first three paced steps. This
 guarantee uses actual placements and the same activity limits as the report.
 Starting recipes count as already received. See
-[generation pacing](generation-pacing.md#recipe-opening) for common-option conflicts
+[generation pacing](../progression/generation-pacing.md#recipe-opening) for common-option conflicts
 and the unchanged behaviour of existing archives.
 
 Generate with a preview enabled and extract its _gamma_preview.json from the ZIP.
