@@ -209,7 +209,7 @@
               <details><summary>Advanced: raw settings preview JSON</summary><pre id="budget-json"></pre></details>
             </details>
             <details><summary data-help="steps">Actual seed step calculator</summary>
-              <p class="section-note">Enable a generation preview, generate the seed, then select its _gamma_preview.json from the ZIP. Placement-spoiler mode includes check and reward names. Paced steps are a planning assumption, separate from the AP solver.</p>
+              <p class="section-note">Enable a generation preview, generate the seed, then select its _gamma_preview.json from the server ZIP. In standalone mode that ZIP stays in the local generator session folder. Placement-spoiler mode includes check and reward names. Paced steps are a planning assumption, separate from the AP solver.</p>
               <label data-help="step-file">Seed preview JSON <input id="step-file" type="file" accept=".json,application/json" /></label>
               <p id="step-status" role="status"></p><div id="step-report"></div>
             </details>
@@ -239,28 +239,24 @@
             >
               Checking settings…
             </div>
-            <button data-help="generate" id="generate" class="primary" disabled>
-              Generate seed ZIP</button
-            ><button data-help="export" id="export" class="secondary" disabled>
+            <label class="mode-picker" for="play-mode" title="Both modes use the same Archipelago placement rules. Choose where your progress is stored.">
+              Play mode
+              <select id="play-mode" aria-describedby="mode-description">
+                <option value="archipelago" selected>Archipelago · Server</option>
+                <option value="standalone">Standalone · Solo</option>
+              </select>
+            </label>
+            <p id="mode-description" class="section-note" aria-live="polite"></p>
+            <button id="generate" class="primary" disabled>Generate seed ZIP</button>
+            <button data-help="export" id="export" class="secondary" disabled>
               Download player YAML
             </button>
-            <p class="section-note">
-              Generates one GAMMA player using the local AP runtime. For
-              mixed-game sessions, add this YAML alongside your friends’ player
-              files in Archipelago.
-            </p>
             <div id="generation-status" role="status" aria-live="polite"></div>
           </section>
           <section class="boundary-note">
             <span class="eyebrow">DEVELOPMENT ONLY</span>
-            <p>
-              Generation creates a seed archive. Start its server and companion
-              separately, then launch GAMMA Dev through Mod Organizer.
-            </p>
-            <p>
-              Keep world, client and add-on versions together. Use a fresh Loner
-              in Cordon.
-            </p>
+            <p id="mode-setup"></p>
+            <p>Use matching mod and generator versions. Start a fresh character for each new seed.</p>
           </section>
         </aside>
       </div>

@@ -15,6 +15,20 @@ The body hash identifies the playthrough and detects accidental corruption.
 It does not authenticate files from third parties. Addressless goal events
 stay local. Item links and multiple slots require normal Archipelago mode.
 
+## Generate and install
+
+1. [Prepare and open the local workbench](generator/generator-web-app.md#start).
+   Choose a preset, player name, seed and game options.
+2. Under **Your expedition**, set **Play mode** to **Standalone · Solo** and
+   select **Generate standalone mod ZIP**. Keep the downloaded ZIP.
+3. In a separate MO2 profile install the matching **gamma-archipelago-mo2.zip**
+   and the downloaded **GAMMA-Standalone-…zip** as two separate mods. Give the
+   seed mod a distinctive name. Earlier releases without standalone support
+   cannot load the seed. Disable all other standalone seed mods in this profile.
+4. Launch through MO2 and create a fresh character. Check the Archipelago
+   connection status in MCM. It should say **Standalone**. If the game asks
+   for a companion, stop and check the mod version and seed file placement.
+
 ## Playing and resuming
 
 Enable the GAMMA Archipelago game mod and exactly one matching standalone
