@@ -216,3 +216,51 @@ def test_invalid_or_conflicting_saved_order_is_refused(lua):
         poll(game, engine)
         assert not game.tracker_view().bound, kind
         assert len(engine.created) == 1
+
+
+def test_seed_roster_and_backlog_are_correct_before_the_first_poll_and_after_rollback(lua):
+    game, engine, config = start(lua, starting=[BANDAGE], checks_shop_purchases=1)
+    expected = configured_location_ids(config)
+    for first in (True, False):
+        if not first:
+            game.load_state(lua.table())
+        view = game.tracker_view()
+        assert {row.id for row in view.rows.values()} == expected
+        assert view.pending == 1
+        assert not engine.created[1]
+    older = saved_state(lua, game)
+    enter_world(engine)
+    poll(game, engine)
+    poll(game, engine)
+    assert game.tracker_view().applied == 2
+    game.load_state(older)
+    assert game.tracker_view().pending == 1
+    assert game.tracker_view().applied == 0
+
+
+def test_standalone_blocks_protected_game_data_even_with_a_separate_appdata(lua):
+    game, engine, _ = start(lua)
+    lua.execute("""
+        getFS=function() return {update_path=function(_,alias)
+            if alias=="$game_data$" then return "D:/Anomaly/bin/../gamedata/" end
+            return engine.root
+        end} end
+    """)
+    engine.files["D:/Anomaly/bin/../gamedata/configs\\gamma_ap_standalone.txt"] = engine.files[PATH]
+    game.on_game_start()
+    poll(game, engine)
+    assert not game.tracker_view().bound
+    assert len(engine.created) == 0
+
+
+def test_no_trailing_slash_on_game_data_does_not_select_the_companion(lua):
+    game, engine, _ = start(lua)
+    lua.execute("""
+        getFS=function() return {update_path=function(_,alias)
+            if alias=="$game_data$" then return "D:/AnomalyAP/gamedata" end
+            return engine.root
+        end} end
+    """)
+    engine.files[r"D:/AnomalyAP/gamedata\configs\gamma_ap_standalone.txt"] = engine.files[PATH]
+    game.on_game_start()
+    assert game.tracker_view().standalone

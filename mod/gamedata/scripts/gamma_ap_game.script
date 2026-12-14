@@ -156,6 +156,13 @@ local function sync_messages(now)
     return room_ready,room_error
 end
 
+local function install_configuration(configuration,enabled)
+    state.expanded = configuration and configuration.expanded or false
+    state.enabled_checks = enabled
+    state.allowed_items = gamma_ap_state.enabled_items(configuration)
+    state.configuration = gamma_ap_configuration.copy(configuration)
+end
+
 function actor_on_update()
     if suspended or seed_error then return end
     if not db.actor or not db.actor:alive() then return end
@@ -199,10 +206,7 @@ function actor_on_update()
     known_receipts = #incoming.items
     local ready, loadout_error = gamma_ap_loadout.apply(state, configuration)
     if not ready then report_error(loadout_error); return end
-    state.expanded = configuration and configuration.expanded or false
-    state.enabled_checks = enabled
-    state.allowed_items = gamma_ap_state.enabled_items(configuration)
-    state.configuration = gamma_ap_configuration.copy(configuration)
+    install_configuration(configuration,enabled)
     if not seed then
         local migrated,migration_error = gamma_ap_goodwill_migration.poll(state)
         if not migrated then report_error(migration_error); return end
@@ -348,10 +352,14 @@ local function mismatch(saved)
     return conflict
 end
 
-local function bind_new_game()
+-- Standalone is bound before the first actor poll. Derive the roster from
+-- the verified seed and the pending count from this save, including on rollback.
+local function bind_standalone()
     if not seed then return end
     state.session_key,state.configuration_key = seed.key,seed.config.digest
-    state.standalone = {order={},hints={},announced=0}
+    state.standalone = state.standalone or {order={},hints={},announced=0}
+    install_configuration(seed.config,gamma_ap_state.enabled_locations(seed.config))
+    known_receipts = #seed.start + #state.standalone.order
 end
 
 function load_state(data)
@@ -389,8 +397,8 @@ function load_state(data)
     end
     if not data.gamma_archipelago_v1 then
         state.configuration, state.quest_pending = configuration, pending
-        bind_new_game()
     end
+    bind_standalone()
     next_poll = 0
     last_error = nil
 end
@@ -409,7 +417,7 @@ function on_game_start()
     suspended = nil
     seed,seed_error = gamma_ap_standalone.read(getFS(),io.open)
     if seed_error then report_error(seed_error) end
-    bind_new_game()
+    bind_standalone()
     local incoming = read_incoming()
     if incoming and incoming.configuration_key then
         local configuration, reason = read_configuration(incoming)
