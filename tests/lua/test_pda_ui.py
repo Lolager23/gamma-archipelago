@@ -313,3 +313,17 @@ def test_dxml_adds_one_tab_without_replacing_existing_tabs_and_is_idempotent(lua
     module.patch("ui/pda_16.xml", lua.globals().xml)
     lua.execute("RegisterScriptCallback=function(name,callback) assert(name=='on_xml_read') end")
     module.on_xml_read()
+
+
+def test_wrong_standalone_seed_shows_recovery_instead_of_a_server_prompt(lua):
+    module = load_ui(lua)
+    state = state_for(lua)
+    state.session_key = None
+    current = view(lua, state)
+    current.standalone = True
+    current.problem = "Enable the matching standalone seed mod to resume this save"
+    lua.globals().gamma_ap_game = lua.table(tracker_view=lambda: current)
+    window = module.get_ui()
+    assert current.problem in panel_text(window.summary)
+    assert not window.chat_input.IsShown(window.chat_input)
+    assert not window.buttons.send_chat.IsEnabled(window.buttons.send_chat)

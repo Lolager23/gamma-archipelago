@@ -55,6 +55,10 @@ local function device_crafting_reason(state,row)
     if config.rewards_workshop_access == 1 and not state.unlocks.workshop_craft then return "Workshop Access: Crafting required for devices" end
 end
 
+function check_name(id)
+    return definition(id).name
+end
+
 local function blocked(state, row, regions, psi, id)
     local config = options(state)
     if row.requires_calibrated_psi and psi ~= true then

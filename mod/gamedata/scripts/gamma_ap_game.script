@@ -6,6 +6,7 @@ local next_poll = 0
 local last_error = nil
 local task_hook_registered = false
 local known_receipts = 0
+local seed,seed_error,suspended
 
 local function register_task_hook()
     if not task_hook_registered and gamma_ap_tasks.hook_available() then
@@ -45,6 +46,8 @@ local function bridge_path(filename)
 end
 
 local function read_incoming()
+    if suspended or seed_error then return nil,seed_error or last_error end
+    if seed then return gamma_ap_standalone.snapshot(seed,state) end
     local path, reason = bridge_path("incoming.txt")
     if not path then return nil, reason end
     local file = io.open(path, "rb")
@@ -66,6 +69,7 @@ local function write_outgoing()
 end
 
 local function read_confirmed(key, allowed)
+    if seed then return {} end
     local path, reason = bridge_path("confirmed_checks.txt")
     if not path then return nil, reason end
     local file = io.open(path, "rb")
@@ -77,6 +81,7 @@ local function read_confirmed(key, allowed)
 end
 
 local function read_configuration(incoming)
+    if seed then return seed.config end
     if not incoming.configuration_key then return nil end
     local path, reason = bridge_path("configuration.txt")
     if not path then return nil, reason end
@@ -135,7 +140,31 @@ local function apply_reward(section)
     return grant_reward(section)
 end
 
+local function sync_messages(now)
+    if seed then return gamma_ap_solo_tracker.notify(seed,state) end
+    local written, write_error = write_outgoing()
+    if not written then return false,write_error end
+    local migration_notice,migration_notice_error = gamma_ap_goodwill_migration.notice(state)
+    if not migration_notice then return false,migration_notice_error end
+    local notified, notice_error = gamma_ap_notifications.poll(state)
+    if not notified then return false,notice_error end
+    local joined, join_error = gamma_ap_communication.poll(state,time_continual())
+    local room_ready,room_error = gamma_ap_room.poll(state,now)
+    local scouted, scout_error = gamma_ap_scouting.write_requests(state)
+    if not scouted then return false,scout_error end
+    if not joined then return false,join_error end
+    return room_ready,room_error
+end
+
+local function install_configuration(configuration,enabled)
+    state.expanded = configuration and configuration.expanded or false
+    state.enabled_checks = enabled
+    state.allowed_items = gamma_ap_state.enabled_items(configuration)
+    state.configuration = gamma_ap_configuration.copy(configuration)
+end
+
 function actor_on_update()
+    if suspended or seed_error then return end
     if not db.actor or not db.actor:alive() then return end
     local stamina_ok,stamina_error = gamma_ap_stamina.poll(state)
     if not stamina_ok then report_error(stamina_error); return end
@@ -177,14 +206,13 @@ function actor_on_update()
     known_receipts = #incoming.items
     local ready, loadout_error = gamma_ap_loadout.apply(state, configuration)
     if not ready then report_error(loadout_error); return end
-    state.expanded = configuration and configuration.expanded or false
-    state.enabled_checks = enabled
-    state.allowed_items = gamma_ap_state.enabled_items(configuration)
-    state.configuration = gamma_ap_configuration.copy(configuration)
-    local migrated,migration_error = gamma_ap_goodwill_migration.poll(state)
-    if not migrated then report_error(migration_error); return end
-    local repaired,repair_error = gamma_ap_goodwill_repair.poll(state)
-    if not repaired then report_error(repair_error); return end
+    install_configuration(configuration,enabled)
+    if not seed then
+        local migrated,migration_error = gamma_ap_goodwill_migration.poll(state)
+        if not migrated then report_error(migration_error); return end
+        local repaired,repair_error = gamma_ap_goodwill_repair.poll(state)
+        if not repaired then report_error(repair_error); return end
+    end
     local start_valid,start_error = gamma_ap_start.validate(state)
     if not start_valid then report_error(start_error); return end
     local zone_valid, zone_reason = gamma_ap_zone_keys.validate_start(state)
@@ -210,20 +238,15 @@ function actor_on_update()
     if not quests then report_error(quest_error); return end
     local zones, zone_problem = gamma_ap_zone_keys.poll(state)
     local stashed, stash_error = gamma_ap_stashes.poll(state)
+    if seed then
+        incoming,reason = read_incoming()
+        if not incoming then report_error(reason); return end
+        known_receipts = #incoming.items
+    end
     local success, delivery_error = gamma_ap_state.apply_pending(state, incoming, apply_reward)
-    local written, write_error = write_outgoing()
-    if not written then report_error(write_error); return end
-    local migration_notice,migration_notice_error = gamma_ap_goodwill_migration.notice(state)
-    if not migration_notice then report_error(migration_notice_error); return end
-    local notified, notice_error = gamma_ap_notifications.poll(state)
-    if not notified then report_error(notice_error); return end
-    local joined, join_error = gamma_ap_communication.poll(state,time_continual())
-    local room_ready,room_error = gamma_ap_room.poll(state,now)
-    local scouted, scout_error = gamma_ap_scouting.write_requests(state)
-    if not scouted then report_error(scout_error); return end
+    local synced,sync_error = sync_messages(now)
     if not success then report_error(delivery_error)
-    elseif not joined then report_error(join_error)
-    elseif not room_ready then report_error(room_error)
+    elseif not synced then report_error(sync_error)
     elseif not permitted then report_error(permission_error)
     elseif not zones then report_error(zone_problem)
     elseif not stashed then report_error(stash_error)
@@ -309,11 +332,39 @@ function actor_on_task_callback(object, status, manager, id)
 end
 
 function save_state(data)
+    if suspended or seed_error then data.gamma_archipelago_v1 = suspended; return end
     data.gamma_archipelago_v1 = gamma_ap_state.copy_state(state)
+end
+
+local function mismatch(saved)
+    if seed_error then return seed_error end
+    if not saved then return nil end
+    if not seed then
+        if saved.standalone then return "Enable the matching standalone seed mod to resume this save" end
+        return nil
+    end
+    if not saved.standalone or saved.session_key ~= seed.key or saved.configuration_key ~= seed.config.digest then
+        return "Standalone seed mismatch. Restore the matching seed mod or start a new game"
+    end
+    local incoming,reason = gamma_ap_standalone.snapshot(seed,saved)
+    if not incoming then return reason end
+    local _,conflict = gamma_ap_state.bind_session(saved,incoming)
+    return conflict
+end
+
+-- Standalone is bound before the first actor poll. Derive the roster from
+-- the verified seed and the pending count from this save, including on rollback.
+local function bind_standalone()
+    if not seed then return end
+    state.session_key,state.configuration_key = seed.key,seed.config.digest
+    state.standalone = state.standalone or {order={},hints={},announced=0}
+    install_configuration(seed.config,gamma_ap_state.enabled_locations(seed.config))
+    known_receipts = #seed.start + #state.standalone.order
 end
 
 function load_state(data)
     gamma_ap_readiness.reset()
+    suspended = nil
     if data.gamma_archipelago_v1 ~= nil then
         local ran, valid, reason = pcall(gamma_ap_save_validation.validate, data.gamma_archipelago_v1)
         if not ran or not valid then
@@ -332,6 +383,14 @@ function load_state(data)
         report_error("AP save structure is incompatible; restore a valid backup")
         return
     end
+    local conflict = mismatch(data.gamma_archipelago_v1 and restored)
+    if conflict then
+        suspended = data.gamma_archipelago_v1
+        state = gamma_ap_state.new_state()
+        state.refused_save = true
+        report_error(conflict)
+        return
+    end
     state = restored
     if not data.gamma_archipelago_v1 and prepared then
         state.loadout_prepared, state.configuration_key = true, configuration_key
@@ -339,6 +398,7 @@ function load_state(data)
     if not data.gamma_archipelago_v1 then
         state.configuration, state.quest_pending = configuration, pending
     end
+    bind_standalone()
     next_poll = 0
     last_error = nil
 end
@@ -354,6 +414,10 @@ function on_game_start()
     next_poll = 0
     last_error = nil
     task_hook_registered = false
+    suspended = nil
+    seed,seed_error = gamma_ap_standalone.read(getFS(),io.open)
+    if seed_error then report_error(seed_error) end
+    bind_standalone()
     local incoming = read_incoming()
     if incoming and incoming.configuration_key then
         local configuration, reason = read_configuration(incoming)
@@ -413,8 +477,11 @@ function preview_unlock_travel()
 end
 
 function reroll_lost_signal()
-    local path,reason = bridge_path("incoming.txt")
-    if not path then report_error(reason); return false,reason end
+    if suspended or seed_error then return false,last_error end
+    if not seed then
+        local path,reason = bridge_path("incoming.txt")
+        if not path then report_error(reason); return false,reason end
+    end
     local ok,message,where = gamma_ap_lost_signal.reroll(state)
     return ok,signal_notice(message,where)
 end
@@ -429,18 +496,20 @@ function tracker_view()
         return helmet ~= nil and helmet:condition() > 0 and helmet:condition() <= 1
     end)
     local view = gamma_ap_tracker.snapshot(state,known_receipts,last_error,ok and psi)
+    view.previews = gamma_ap_scouting.previews(state)
+    view.scouting_enabled = state.configuration and (state.configuration.options.scouting_mode or 0) > 0
+    if seed or suspended or seed_error then return gamma_ap_solo_tracker.present(seed,state,view) end
     local scouting = gamma_ap_scouting.view(state,time_global())
     view.scouted,view.scouting_status = scouting.rewards,scouting.status
-    view.previews = gamma_ap_scouting.previews(state)
     view.hints = gamma_ap_hints.view(state,time_continual())
     view.connection_status = view.hints.status
-    view.scouting_enabled = state.configuration and (state.configuration.options.scouting_mode or 0) > 0
     return view
 end
 
 function request_scout(id)
     local queued,reason = gamma_ap_scouting.request(state,id)
     if not queued then return false,reason end
+    if seed then return true,"Standalone reward revealed" end
     local written,error = gamma_ap_scouting.write_requests(state)
     return written,written and reason or error
 end
@@ -458,6 +527,10 @@ end
 function shop_view()
     local view = gamma_ap_shop.snapshot(state)
     if #view.rows>0 and state.configuration and ((state.configuration.options.scouting_mode or 0)>0 or state.configuration.options.playability_logic == 1) then
+        if seed then
+            for _,row in ipairs(view.rows) do row.reward = gamma_ap_solo_tracker.reward(seed,row.id) end
+            return view
+        end
         local scouting = gamma_ap_scouting.view(state,time_global())
         for _,row in ipairs(view.rows) do row.reward = scouting.rewards[row.id] end
     end
@@ -480,6 +553,7 @@ function buy_shop_check(id, session_key, npc_id)
     if not confirmed then return false,problem end
     gamma_ap_state.merge_confirmed(state,confirmed)
     local paid,message = gamma_ap_shop.purchase(state,id,session_key,npc_id)
+    if paid and seed then return true,"Purchase saved. Local reward queued." end
     if paid then
         local written,error = write_outgoing()
         if not written then
@@ -491,18 +565,24 @@ function buy_shop_check(id, session_key, npc_id)
 end
 
 function print_connection_status()
+    if seed or suspended or seed_error then
+        return true,signal_notice(last_error or "Standalone mode. Progress is stored in this save.")
+    end
     return gamma_ap_communication.print_status(state)
 end
 
 function send_ap_message(text)
+    if seed or suspended or seed_error then return false,"Chat requires Archipelago multiplayer" end
     return gamma_ap_communication.say(state,text)
 end
 
 function request_hint(item)
+    if seed or suspended or seed_error then return gamma_ap_solo_tracker.hint(seed,state,item) end
     return gamma_ap_hints.request(state,item)
 end
 
 function flush_ap_messages()
+    if seed or suspended or seed_error then return true end
     return gamma_ap_communication.flush(state,time_continual())
 end
 

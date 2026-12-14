@@ -52,7 +52,7 @@ function ap_tracker_window:__init() super()
     self.hint_input = self.xml:InitEditBox("hints_page:input",self.hints_page)
     self.hint_budget = self.xml:InitScrollView("hints_page:budget",self.hints_page)
     self.hints = self.xml:InitScrollView("hints_page:replies",self.hints_page)
-    self.xml:InitTextWnd("hints_page:chat_label",self.hints_page)
+    self.chat_label = self.xml:InitTextWnd("hints_page:chat_label",self.hints_page)
     self.chat_input = self.xml:InitEditBox("hints_page:chat_input",self.hints_page)
     self:Register(self.chat_input,"chat_input")
     self:AddCallback("chat_input",ui_events.EDIT_TEXT_COMMIT,function() self:send_chat() end,self)
@@ -284,9 +284,14 @@ function ap_tracker_window:refresh()
     self:render_text("hint_budget",{view.hints and view.hints.budget or label("hints_unavailable","Waiting for companion hint information")})
     self:render_text("hints",view.hints and view.hints.lines or {label("hints_empty","No server hint replies yet. Select Show my hints.")})
     for _,name in ipairs({"checks","progression","discoveries","refresh","region","status","hints","request_hint","refresh_hints","send_chat"}) do self.buttons[name]:Enable(ready) end
-    self.chat_input:Enable(ready)
+    self.buttons.send_chat:Show(not view.standalone)
+    self.chat_input:Show(not view.standalone)
+    self.chat_label:Show(not view.standalone)
+    self.buttons.send_chat:Enable(ready and not view.standalone)
+    self.chat_input:Enable(ready and not view.standalone)
     if not ready then
-        self:render_text("summary",{view.enabled and label("unbound","Start a matching AP session") or label("disabled","Tracker disabled by this seed")})
+        local reason = view.enabled and label("unbound","Start a matching AP session") or label("disabled","Tracker disabled by this seed")
+        self:render_text("summary",{view.standalone and view.problem or reason})
         for _,name in ipairs({"details","selection","progress","notice","hints","hint_budget",
             "discovery_artefact","discovery_faction","discovery_mutant",
             "discovery_artefact_summary","discovery_faction_summary","discovery_mutant_summary"}) do self[name]:Clear(); self.drawn[name]=nil end

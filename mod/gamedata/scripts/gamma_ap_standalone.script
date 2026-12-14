@@ -1,0 +1,117 @@
+-- The seed is immutable. Only the game save owns progress and receipt order.
+local function hex(value)
+    return value and #value == 64 and not value:find("[^0-9a-f]")
+end
+
+local function placements(seed, records)
+    local allowed = gamma_ap_state.enabled_items(seed.config)
+    local missing = gamma_ap_state.enabled_locations(seed.config)
+    local number = gamma_ap_protocol.canonical_number
+    local previous,count = 0,0
+    for line in records:gmatch("([^\n]*)\n") do
+        count = count+1
+        if count > 4000 then return false end
+        local start = number(line:match("^start|(%d+)$"))
+        if start and previous == 0 and allowed[start] then
+            seed.start[#seed.start+1] = start
+        else
+            local location,reward = line:match("^check|(%d+)|(%d+)$")
+            local id,item = number(location),number(reward)
+            if not missing[id] or not allowed[item] or id <= previous then return false end
+            missing[id],seed.rewards[id],previous = nil,item,id
+        end
+    end
+    return next(missing) == nil
+end
+
+function parse(text)
+    if type(text) ~= "string" or #text > 262144 then return nil,"Empty or oversized standalone seed" end
+    local key = text:match("^sha256|([0-9a-f]+)\n")
+    local body = text:sub(73)
+    if not hex(key) or not bit or gamma_ap_seed_hash.sha256(body) ~= key then
+        return nil,"Standalone seed checksum failed"
+    end
+    local identity = body:match("^solo|1|([0-9a-f]+)\n")
+    local split = body:find("\nGAMMA_AP_CONFIG|2\n",1,true)
+    local config = split and body:sub(split+1)
+    local digest = config and config:match("\ndigest|([0-9a-f]+)\n")
+    if not hex(identity) or not hex(digest) then return nil,"Unsupported standalone seed" end
+    local parsed,reason = gamma_ap_configuration.parse(config,string.rep("0",64),digest)
+    if not parsed then return nil,reason end
+    local seed = {key=key,config=parsed,start={},rewards={}}
+    if not placements(seed,body:sub(73,split)) then return nil,"Invalid standalone placements" end
+    return seed
+end
+
+local function safe_root(path)
+    local root = gamma_ap_paths.appdata_root(path,true)
+    return root and not root:lower():match("^d:/anomaly/") and not root:lower():match("^d:/gamma/")
+end
+
+function read(fs,open)
+    local game_root = fs:update_path("$game_data$", "")
+    if not safe_root(game_root) or not safe_root(fs:update_path("$app_data_root$","")) then
+        return nil,"Standalone seed refused in this installation"
+    end
+    local separator = game_root:match("[/\\]$") and "" or "\\"
+    local path = game_root..separator.."configs\\gamma_ap_standalone.txt"
+    local file,reason,code = open(path,"rb")
+    if not file then
+        if code == 2 or not reason then return nil end
+        return nil,"Cannot read the standalone seed"
+    end
+    local content = file:read(262145)
+    if not file:close() then return nil,"Standalone seed read failed" end
+    return parse(content)
+end
+
+function copy(data)
+    if not data then return nil end
+    local result = {order={},hints={},announced=data.announced}
+    for index,id in ipairs(data.order) do result.order[index] = id end
+    for id in pairs(data.hints) do result.hints[id] = true end
+    return result
+end
+
+function valid(state)
+    local data = state.standalone
+    if type(data) ~= "table" or not state.session_key or type(data.order) ~= "table"
+        or type(data.hints) ~= "table" or type(data.announced) ~= "number"
+        or data.announced < 0 or data.announced%1 ~= 0 or data.announced > state.received_count then return false end
+    local seen,count = {},0
+    for index,id in pairs(data.order) do
+        count = count+1
+        if type(index) ~= "number" or index%1 ~= 0 or index < 1 or index > #data.order
+            or not state.checks[id] or seen[id] then return false end
+        seen[id] = true
+    end
+    return count == #data.order
+end
+
+-- Checks may arrive in callbacks between polls. Sort only the new batch, since
+-- inserting a lower ID into the delivered prefix would replay or change rewards.
+function snapshot(seed,state)
+    local data = state.standalone or {order={},hints={},announced=0}
+    local result = {session_key=seed.key,configuration_key=seed.config.digest,items={}}
+    local seen,added = {},{}
+    for _,item in ipairs(seed.start) do result.items[#result.items+1] = item end
+    for _,id in ipairs(data.order) do
+        seen[id] = true
+        result.items[#result.items+1] = seed.rewards[id]
+    end
+    for id in pairs(state.checks) do
+        if not seed.rewards[id] then return nil,"Unknown standalone check" end
+        if not seen[id] then added[#added+1] = id end
+    end
+    for id in pairs(data.hints) do
+        if not seed.rewards[id] then return nil,"Unknown standalone hint" end
+    end
+    if state.received_count > #result.items then return nil,"Incomplete standalone history" end
+    table.sort(added)
+    for _,id in ipairs(added) do
+        data.order[#data.order+1] = id
+        result.items[#result.items+1] = seed.rewards[id]
+    end
+    if state.session_key then state.standalone = data end
+    return result
+end

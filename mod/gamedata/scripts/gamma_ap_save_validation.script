@@ -77,6 +77,9 @@ function validate(state)
     if key == nil and (state.received_count > 0 or next(state.checks) or state.goal_complete == true) then
         return false, "AP save progress is missing its session identity"
     end
+    if state.standalone ~= nil and not gamma_ap_standalone.valid(state) then
+        return false,"Invalid standalone receipt history"
+    end
     for index=1,state.received_count do
         if not gamma_ap_catalog.item_effects[state.applied_items[index]] then return false, "AP save contains an unknown reward" end
     end
