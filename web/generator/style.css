@@ -947,3 +947,12 @@ fieldset.category-settings { border:0; padding:0; margin:12px 0 0; min-width:0; 
   .preset-guide { padding:18px; }
   .reward-explanation { min-width:0; }
 }
+
+.mode-picker {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  font-weight: 600;
+}
+.mode-picker select { width: 100%; min-width: 0; }
+#mode-description { margin: 10px 0 16px; line-height: 1.5; }

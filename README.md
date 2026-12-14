@@ -24,6 +24,11 @@ The current Full Story preset has 255 network checks. Local progression events a
 
 ## Seed workbench
 
+Choose **Archipelago** for server play or **[Standalone](docs/standalone.md)**
+to play solo with a local save. Both use the same placement logic. For solo
+play install the generated seed ZIP as a separate MO2 mod alongside the matching
+GAMMA Archipelago game mod. Disable the seed mod before returning to multiplayer.
+
 The [local generator web app](docs/generator/generator-web-app.md) provides preset/category
 controls, exact check and reward catalogues, adjustable playtime estimates, player
 YAML downloads and real seed ZIP generation. Run `python tools/run_generator_web.py`

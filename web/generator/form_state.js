@@ -136,3 +136,21 @@ export function restoreOptions(defaults, saved) {
     if (!(key in saved)) options[key] = saved.grind_profile ?? defaults[key];
   return options;
 }
+
+// Output format belongs to this browser draft, never to the APWorld options.
+export function playMode(value) {
+  if (value === "standalone") return {
+    mode: "standalone",
+    button: "Generate standalone mod ZIP",
+    description: "One player. Progress lives in your game save. No server or companion needed during play.",
+    setup: "Install the ZIP as a separate MO2 mod alongside GAMMA Archipelago. Enable only one seed at a time. Keep it enabled when resuming that save.",
+    downloaded: "Install this seed ZIP in MO2 alongside the matching game mod, then start a new character.",
+  };
+  return {
+    mode: "archipelago",
+    button: "Generate seed ZIP",
+    description: "Generate one player’s server ZIP, or download YAML to combine with friends’ player files in Archipelago.",
+    setup: "Disable any standalone seed mod. Start the server and companion separately, then launch GAMMA through Mod Organizer.",
+    downloaded: "The ZIP contains the seed and spoiler. No game or server was started.",
+  };
+}

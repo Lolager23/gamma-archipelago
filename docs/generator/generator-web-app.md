@@ -13,6 +13,24 @@ or the companion, change saves, or deploy anything into either game installation
 
 The requested scope is local-only. No hosted copy or external account is required.
 
+## Choose a play mode
+
+The **Play mode** selector under **Your expedition** defaults to Archipelago.
+Use the server ZIP with a companion, or export player YAML for multiplayer.
+Old drafts and requests without a mode retain this behaviour.
+
+Choose **Standalone · Solo** to generate a single-player seed mod. The local
+generator still needs the same Python and AP runtime. After generation,
+install the downloaded ZIP alongside the matching GAMMA Archipelago mod in
+MO2. The game needs neither Python nor a server. Start a fresh character and
+keep the same seed enabled to resume that save. See [standalone setup and
+recovery](../standalone.md) for mode switching, local hints and backups.
+
+Changing play mode preserves gameplay settings and stays in this tab's draft.
+The output choice is never added to a player's APWorld YAML. The standalone
+download includes only the seed data. If generation previews are enabled, the
+step calculator JSON is in the server ZIP in the local job's output folder.
+
 ## Start
 
 From this branch's checkout, with the documented Python 3.12 environment:

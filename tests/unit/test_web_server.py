@@ -253,3 +253,28 @@ def test_reward_controls_preserve_exact_exports_and_refuse_over_capacity_generat
         assert status == 400 and "reliable checks" in json.loads(data)["error"]
     options["basic_loot_stashes"] = 4
     assert request("POST", "/api/preview", body)[0] == 200
+
+
+def test_standalone_export_is_explicit_and_never_changes_the_player_document(web):
+    request, generator = web
+    calls = []
+
+    def generate(document, seed, *, standalone=False):
+        calls.append((document, seed, standalone))
+        if standalone:
+            return "GAMMA-Standalone-123.zip", b"solo archive"
+        return "AP_123.zip", b"network archive"
+
+    generator.generate = generate
+    body = {"options": defaults(), "name": "Owen", "seed": "123"}
+    for mode in (None, "archipelago", "standalone"):
+        payload = body if mode is None else {**body, "mode": mode}
+        status, headers, content = request("POST", "/api/generate", payload)
+        assert status == 200
+        assert content == (b"solo archive" if mode == "standalone" else b"network archive")
+        assert ("Standalone" in headers["Content-Disposition"]) == (mode == "standalone")
+    assert [call[2] for call in calls] == [False, False, True]
+    assert all(call[:2] == calls[0][:2] for call in calls)
+    for mode in ("", "solo", None, True, ["archipelago"]):
+        assert request("POST", "/api/generate", {**body, "mode": mode})[0] == 400
+    assert len(calls) == 3

@@ -158,7 +158,15 @@ def make_handler(assets: Path, generator: SeedGenerator) -> type[BaseHTTPRequest
                             "gamma-player.yaml",
                         )
                     else:
-                        name, archive = generator.generate(document, request.get("seed"))
+                        mode = request.get("mode", "archipelago")
+                        if mode == "standalone":
+                            name, archive = generator.generate(
+                                document, request.get("seed"), standalone=True
+                            )
+                        elif mode == "archipelago":
+                            name, archive = generator.generate(document, request.get("seed"))
+                        else:
+                            raise ValueError("Select Archipelago or standalone mode")
                         self._send(200, archive, "application/zip", name)
             except GenerationBusy as error:
                 self._json(409, {"error": str(error)})

@@ -19,6 +19,7 @@ import { rewardControls, syncRewardControls } from "./reward_controls.js";
 import { milestoneControls, milestoneGroups, profileMilestones } from "./milestone_controls.js";
 import {
   DraftConfiguration,
+  playMode,
   playerNameError,
   validSeed,
   restoreOptions,
@@ -57,6 +58,7 @@ function body() {
 function enableActions() {
   const nameError = playerNameError($("player").value);
   const seedValid = validSeed($("seed").value);
+  $("play-mode").disabled = generating;
   $("export").disabled = !form.canGenerate || nameError || generating;
   $("generate").disabled =
     !form.canGenerate || nameError || !seedValid || generating;
@@ -95,7 +97,7 @@ async function refresh(expected) {
 }
 
 function persistDraft() {
-  const error = saveDraft({...body(), preset: appliedPreset});
+  const error = saveDraft({...body(), preset: appliedPreset, mode: $("play-mode").value});
   $("draft-status").textContent = error;
   $("draft-status").hidden = !error;
 }
@@ -182,8 +184,21 @@ function renderConfiguration() {
   schedule();
 }
 
+function selectMode(value) {
+  const output = playMode(value);
+  $("play-mode").value = output.mode;
+  $("generate").textContent = output.button;
+  $("generate").title = output.setup;
+  $("mode-description").textContent = output.description;
+  $("mode-setup").textContent = output.setup;
+  $("export").hidden = output.mode === "standalone";
+  $("generation-status").textContent = "";
+}
+
 async function download(path) {
   const snapshot = structuredClone(body());
+  const output = playMode($("play-mode").value);
+  if (path.endsWith("generate")) snapshot.mode = output.mode;
   generating = true;
   enableActions();
   $("generation-status").textContent = path.endsWith("generate")
@@ -205,7 +220,7 @@ async function download(path) {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     $("generation-status").textContent =
-      `Downloaded ${filename}. ${path.endsWith("generate") ? "The ZIP contains the seed and spoiler. No game or server was started." : "Add it to an Archipelago player-files folder to generate a session."}`;
+      `Downloaded ${filename}. ${path.endsWith("generate") ? output.downloaded : "Add it to an Archipelago player-files folder to generate a session."}`;
   } catch (error) {
     $("generation-status").textContent = error.message;
   } finally {
@@ -215,6 +230,10 @@ async function download(path) {
 }
 
 function bindControls() {
+  $("play-mode").addEventListener("change", () => {
+    selectMode($("play-mode").value);
+    persistDraft();
+  });
   $("undo-settings").addEventListener("click", () => {
     const previousPreset = form.history.at(-1)?.preset;
     if (form.undo()) {
@@ -308,6 +327,7 @@ async function start() {
     showPresetComparison(metadata);
     previewPreset = presetPreviewer(metadata, async options =>
       (await request("/api/preview", {options, assumptions})).json());
+    selectMode(saved.draft?.mode);
     bindControls();
     if (saved.draft) {
       const draft = saved.draft;

@@ -18,6 +18,7 @@ import { configurationOwner, configurationVisible, discoveryEnabled, mergeDiscov
 import { rewardControls, syncRewardControls } from "../../web/generator/reward_controls.js";
 import {
   DraftConfiguration,
+  playMode,
   playerNameError,
   validSeed,
   rewardQuantityState,
@@ -1431,4 +1432,20 @@ test('story explorer filters separate all chains despite the shared native categ
   assert.equal(matchingChecks(result,metadata,{category:'checks_mortal_sin'}).length,1);
   assert.equal(matchingChecks(result,metadata,{category:'checks_story_milestones'}).length,0);
   assert.deepEqual(checkFacets(result,metadata).categories,[metadata.checks[1]]);
+});
+
+test("standalone is an explicit output choice and survives explorer navigation", () => {
+  assert.equal(playMode().mode, "archipelago");
+  assert.equal(playMode("unknown").mode, "archipelago");
+  let saved;
+  const storage = {setItem: (_, text) => {saved = text;}, getItem: () => saved};
+  const options = {goal: 1, kill_milestones: [], side_task_milestones: [], discovery_exclusions: []};
+  saveDraft({mode: "standalone", name: "Owen", seed: "1", preset: "standard", assumptions: {}, options}, storage);
+  const {draft} = loadDraft(storage);
+  const solo = playMode(draft.mode);
+  assert.equal(solo.mode, "standalone");
+  assert.deepEqual(draft.options, options);
+  assert.match(solo.setup, /MO2/);
+  assert.match(solo.button, /standalone/);
+  assert.match(playMode("archipelago").setup, /Disable any standalone/);
 });
