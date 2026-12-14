@@ -20,7 +20,9 @@ class SeedGenerator:
         self.source, self.runtime, self.storage = source, runtime, storage
         self.lock = threading.Lock()
 
-    def generate(self, document: dict[str, object], seed: object) -> tuple[str, bytes]:
+    def generate(
+        self, document: dict[str, object], seed: object, *, standalone: bool = False
+    ) -> tuple[str, bytes]:
         if not isinstance(seed, str) or not seed.isascii() or not seed.isdecimal():
             raise ValueError("Seed must contain 1–20 decimal digits")
         if not 1 <= len(seed) <= 20 or int(seed) > 2**64 - 1:
@@ -28,11 +30,11 @@ class SeedGenerator:
         if not self.lock.acquire(blocking=False):
             raise GenerationBusy("A seed is already generating; wait for it to finish")
         try:
-            return self._run(document, seed)
+            return self._run(document, seed, standalone)
         finally:
             self.lock.release()
 
-    def _run(self, document: dict[str, object], seed: str) -> tuple[str, bytes]:
+    def _run(self, document: dict[str, object], seed: str, standalone: bool) -> tuple[str, bytes]:
         self._check_runtime()
         self.storage.mkdir(parents=True, exist_ok=True)
         job = require_safe_child(self.storage, uuid.uuid4().hex)
@@ -44,7 +46,7 @@ class SeedGenerator:
         command = [
             sys.executable,
             str(self.source / "tools/run_ap.py"),
-            "generate",
+            "standalone" if standalone else "generate",
             "--ap-root",
             str(self.runtime),
             "--player_files_path",
@@ -76,13 +78,15 @@ class SeedGenerator:
             raise ValueError(
                 "Archipelago rejected this seed; inspect generation.log in the session folder"
             )
-        archives = list(require_safe_child(job, "output").glob("*.zip"))
+        pattern = "standalone.zip" if standalone else "*.zip"
+        archives = list(require_safe_child(job, "output").glob(pattern))
         if len(archives) != 1:
             raise ValueError("Generation did not produce exactly one seed archive")
         archive = require_safe_child(job, archives[0].relative_to(job).as_posix())
         if archive.stat().st_size > 16 * 1024 * 1024:
             raise ValueError("Generated archive exceeds the 16 MiB download limit")
-        return archive.name, archive.read_bytes()
+        name = f"GAMMA-Standalone-{seed}.zip" if standalone else archive.name
+        return name, archive.read_bytes()
 
     def _check_runtime(self) -> None:
         if not require_safe_child(self.runtime, "Generate.py").is_file():

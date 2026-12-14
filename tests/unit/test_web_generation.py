@@ -23,6 +23,8 @@ def generator(tmp_path, monkeypatch):
         output = Path(command[command.index("--outputpath") + 1])
         output.mkdir()
         (output / "AP_123.zip").write_bytes(b"archive")
+        if "standalone" in command:
+            (output / "standalone.zip").write_bytes(b"seed-only")
         return SimpleNamespace(returncode=0)
 
     monkeypatch.setattr(web_generation.subprocess, "run", run)
@@ -80,3 +82,11 @@ def test_missing_or_mismatched_runtime_is_refused(generator, mismatch):
     with pytest.raises(ValueError, match="runtime|catalogue"):
         generator.generate({}, "1")
     assert not generator.storage.exists()
+
+
+def test_solo_download_selects_only_the_seed_mod_and_leaves_normal_output_alone(generator):
+    assert generator.generate({}, "123", standalone=True) == (
+        "GAMMA-Standalone-123.zip",
+        b"seed-only",
+    )
+    assert generator.generate({}, "123") == ("AP_123.zip", b"archive")
