@@ -49,7 +49,25 @@ def test_configured_carry_rewards_generate_exact_copies_with_matching_identity(c
     assert world.can_beat_game()
 
 
+def test_maps_only_cannot_silently_drop_two_guaranteed_carry_rewards():
+    options = dict(rewards_convenience=1, rewards_zone_keys=1)
+    with pytest.raises(OptionError, match="Guaranteed rewards need 35 of 33 slots"):
+        setup_multiworld(GammaWorld, options=options)
+
+
 @pytest.mark.generation
-def test_convenience_and_progression_share_a_bounded_pool():
+@pytest.mark.parametrize(
+    "settings,expected",
+    [
+        (dict(reward_quantities=0), 1),
+        (dict(carry_capacity_rewards=1), 1),
+        (dict(checks_settlements=1), 3),
+    ],
+)
+def test_convenience_and_progression_share_a_bounded_pool(settings, expected):
+    # 32 keys leave one map slot. Extra checks allow all three guaranteed copies.
+    options = dict(rewards_convenience=1, rewards_zone_keys=1, **settings)
+    world = setup_multiworld(GammaWorld, options=options)
+    assert sum(item.name == "Carry Capacity +5 kg" for item in world.itempool) == expected
     for seed in range(50):
-        assert_seed(dict(rewards_convenience=1, rewards_zone_keys=1), seed)
+        assert_seed(options, seed)

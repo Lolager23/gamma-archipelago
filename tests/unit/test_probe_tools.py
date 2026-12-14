@@ -6,7 +6,7 @@ import pytest
 from tools import deploy_mod, inspect_probe_sources, report_probes
 
 
-@pytest.mark.parametrize("component,count", [("pilot", 73), ("probes", 3)])
+@pytest.mark.parametrize("component,count", [("pilot", 76), ("probes", 3)])
 def test_deployer_copies_each_component_to_a_separate_mod(tmp_path, monkeypatch, component, count):
     monkeypatch.setattr(deploy_mod, "DEFAULT_MO2_ROOT", tmp_path)
     monkeypatch.setattr(sys, "argv", ["deploy_mod.py", "--component", component])
@@ -27,6 +27,13 @@ def test_deployer_copies_each_component_to_a_separate_mod(tmp_path, monkeypatch,
         )
     else:
         assert all("gamma_ap_probe_" not in path.name for path in installed)
+        names = {path.name for path in installed}
+        assert names == {path.name for path in (source_root / "gamedata/scripts").glob("*.script")}
+        assert {
+            "gamma_ap_seed_hash.script",
+            "gamma_ap_solo_tracker.script",
+            "gamma_ap_standalone.script",
+        } <= names
 
 
 @pytest.mark.parametrize("name", ["../normal.log", "D:\\normal.log", "normal\\x.log", "data.txt"])

@@ -4,11 +4,10 @@ A randomiser for **S.T.A.L.K.E.R. Anomaly with G.A.M.M.A.** Explore the Zone,
 complete tasks and collect artefacts to earn shuffled rewards. A first visit to
 a settlement might unlock your next region or send a friend a supply package.
 
-**Standalone is available on `main`.** The published
-[v0.2.0-beta.1 prerelease](https://github.com/Lolager23/gamma-archipelago/releases/tag/v0.2.0-beta.1)
-predates standalone support. For solo play, [build from source](#build-and-open-the-generator)
-or use a matching game mod and seed from someone who has done so. For an existing
-server campaign, keep its matching versions and follow the [upgrade guide](docs/releases/v0.2.0-beta.1.md).
+[**Download v0.3.0-beta.1**](https://github.com/Lolager23/gamma-archipelago/releases/tag/v0.3.0-beta.1)
+for standalone or server play. To make your own seed, follow the
+[generator setup](#build-and-open-the-generator). To keep an existing campaign,
+read the [upgrade guide](docs/releases/v0.3.0-beta.1.md) before changing versions.
 
 ## Choose how to play
 
@@ -114,7 +113,7 @@ contract to earn its check. Ordinary purchases do not count.
 ## Build and open the generator
 
 To build the current version on Windows, install Git and Python 3.12.
-[Download the main branch](https://github.com/Lolager23/gamma-archipelago/archive/refs/heads/main.zip)
+[Download the matching source](https://github.com/Lolager23/gamma-archipelago/archive/refs/tags/v0.3.0-beta.1.zip)
 and extract it, or use a Git checkout. Run both PowerShell blocks in the same
 window from the folder containing `pyproject.toml`. The workbench currently uses
 `D:\GAMMAAPTools` for its private runtime and generated sessions. These are
