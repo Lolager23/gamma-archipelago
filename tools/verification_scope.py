@@ -16,9 +16,9 @@ NETWORK_TESTS = {
 }
 SERVER_TESTS = {"test_live_server.py", "test_expanded_server.py", "test_goal_release.py"}
 RELEASE_ONLY_TESTS = {
-    "test_expansion_two_matrix.py",
-    "test_preview_archive.py",
-    "test_web_generation.py",
+    "tests/integration/test_expansion_two_matrix.py",
+    "tests/integration/test_preview_archive.py",
+    "tests/integration/test_web_generation.py",
 }
 TOOL_TESTS = {
     "test_cli_source.py",

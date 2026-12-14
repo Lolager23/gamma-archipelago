@@ -36,7 +36,7 @@ def verify(arguments: argparse.Namespace) -> None:
     changed = changed_paths(arguments.base)
     scope = plan(ROOT, changed)
     covered_tests = [
-        p for p in scope.tests if Path(p).name not in SERVER_TESTS | RELEASE_ONLY_TESTS
+        p for p in scope.tests if Path(p).name not in SERVER_TESTS and p not in RELEASE_ONLY_TESTS
     ]
     server_tests = [p for p in scope.tests if Path(p).name in SERVER_TESTS]
     output = ROOT / "artifacts"
