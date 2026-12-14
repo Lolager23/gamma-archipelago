@@ -92,6 +92,7 @@ CHOICES = {
 
 
 LABELS = {
+    "stash_cash_rubles": "Cash per AP stash (RU)",
     "weapon_check_condition": "Weapon condition (%)",
     "armour_check_condition": "Armour / helmet condition (%)",
     "pda_tracker": "PDA tracker",
@@ -132,6 +133,7 @@ def advanced_options() -> list[dict[str, object]]:
             "artefact_overflow_count",
             "supply_ammo_calibre",
             "skill_reward_levels",
+            "carry_capacity_kg",
             "random_starting_unlock",
             "starting_faction",
             *DEFAULT_COUNTS,

@@ -84,19 +84,48 @@ export function skillRewardWarning(options) {
 
 export function categoryCount(definition, metadata, options, result) {
   const key = definition.key;
-  if (result && options[key] === 1)
-    return result.check_display_counts?.[key] ?? result.check_counts?.[key] ?? result.reward_counts?.[key] ?? 0;
-  const group = {checks_mutant_first_kills:"mutant", checks_faction_first_kills:"faction", checks_artefacts:"artefact"}[key];
-  if (group) {
-    const excluded = new Set(options.discovery_exclusions ?? []);
-    const qualifying = metadata.discovery_types.filter(row => row.group === group && !excluded.has(row.token)).length;
-    if (options[`${group}_discovery_mode`] !== 1) return qualifying;
-    const count = options[`${group}_discovery_count`] || qualifying;
-    return group === "artefact" && options.content_progression === 1 ? Math.min(40, count) : count;
+  if (options[key] !== 1) return 0;
+  // A pending/failed preview has no trustworthy configured counts. Do not fall
+  // back to static catalogue sizes or duplicate Python's quota/capacity rules.
+  if (!result) return null;
+  if (key.startsWith("checks_")) {
+    if (result.checks) return result.checks.filter(row => checkCountOwner(row, options) === key).length;
+    return result.check_display_counts?.[key] ?? result.check_counts?.[key] ?? 0;
   }
-  const thresholds = {checks_kill_milestones:"kill_milestones", checks_side_task_milestones:"side_task_milestones"}[key];
-  if (key === "checks_quest_types") return definition.count - (options.quest_type_exclusions?.length ?? 0);
-  return thresholds ? options[thresholds].length : definition.count;
+  if (!result.pool_budget || !result.rewards) return null;
+  const names = new Set(result.rewards.filter(row => row.category === key).map(row => row.name));
+  return [result.pool_budget.required_progression, result.pool_budget.guaranteed_useful]
+    .reduce((total, counts) => total + Object.entries(counts ?? {})
+      .reduce((sum, [name, copies]) => sum + (names.has(name) ? copies : 0), 0), 0);
+}
+
+export function checkCountOwner(row, options) {
+  // The combined contract lets the first story switch include all three arcs.
+  // Explorer facets still describe the chronological arc of each location.
+  if (options.content_progression === 0 && options.checks_story_milestones === 1 &&
+      row.category === "checks_story_milestones") return row.category;
+  return row.display_category ?? row.category;
+}
+
+export function categoryBadge(definition, metadata, options, result) {
+  const key = definition.key, reward = key.startsWith("rewards_");
+  const count = categoryCount(definition, metadata, options, result);
+  const unit = reward ? "reserved" : count === 1 ? "check" : "checks";
+  if (options[key] !== 1)
+    return {count, value:"Off", unit:"", description:"Disabled: contributes no checks or reserved reward copies to this draft."};
+  if (count === null)
+    return {count, value:"—", unit, description:"Waiting for a current settings preview. No static catalogue count is substituted."};
+  if (!reward) return {count, value:String(count), unit,
+    description:`${count} configured network ${count === 1 ? "check" : "checks"}, after exclusions, story grouping, discovery quotas and optional-check policy. Each holds one reward.`};
+  const rows = result.rewards.filter(row => row.category === key);
+  const required = rows.reduce((sum, row) => sum + (result.pool_budget.required_progression?.[row.name] ?? 0), 0);
+  const extra = count - required;
+  return {count, value:String(count), unit,
+    description:`${count} reserved reward copies: ${required} required + ${extra} extra / convenience. ` +
+      `${rows.length} eligible item types, not copies. ` +
+      (key === "rewards_convenience" ? "Carry rewards are reserved here and never added as random spare-slot rewards." :
+        options.reward_quantities === 0 ? "Weighted optional rewards may add more; their final count is known only after generation." :
+        "Spare-slot selection may add enabled filler variants; those copies are not included here.")};
 }
 
 export function restoreOptions(defaults, saved) {

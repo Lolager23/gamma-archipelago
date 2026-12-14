@@ -1,6 +1,10 @@
 -- A stash's saved absolute cash target permits retries without repeated payouts.
 local LIMIT=2147483647
 
+local function cash_amount(configuration)
+    return configuration and configuration.options.stash_cash_rubles or 5000
+end
+
 local function balance()
     local ok,value=pcall(function() return db.actor:money() end)
     if not ok or type(value) ~= "number" or value ~= math.floor(value) or value < 0 or value > LIMIT then
@@ -26,12 +30,13 @@ function upgrade(state, record, receipt)
     if not sections then return false,"Cannot fit the AP stash's doubled value into a bounded loot plan" end
     -- Preserve existing objects and add a varied bonus; unique quest items stay single.
     for index=#record.actions+1,#sections do record.actions[index]={section=sections[index]} end
-    record.loot_value,record.cash_amount,record.cash_paid=value,5000,false
+    record.loot_value,record.cash_amount,record.cash_paid=value,cash_amount(state.configuration),false
     return true
 end
 
 function pay(record)
     if not record.claimed or not record.cash_amount or record.cash_paid then return true end
+    if record.cash_amount == 0 then record.cash_target,record.cash_paid=0,true; return true end
     local current,problem=balance()
     if current == nil then return false,problem end
     if not record.cash_target then
@@ -49,11 +54,14 @@ function pay(record)
     return true
 end
 
-function valid(record)
+function valid(record, configuration)
     if record.cash_amount == nil then return record.loot_value == nil and record.cash_target == nil and record.cash_paid == nil end
-    if record.cash_amount ~= 5000 or type(record.cash_paid) ~= "boolean" then return false end
+    local amount = record.cash_amount
+    if type(amount) ~= "number" or amount ~= math.floor(amount) or amount < 0
+        or amount > gamma_ap_catalog.config_limits.stash_cash_rubles
+        or amount ~= cash_amount(configuration) or type(record.cash_paid) ~= "boolean" then return false end
     if type(record.loot_value) ~= "table" then return false end
     local target=record.cash_target
-    if target ~= nil and (type(target) ~= "number" or target ~= math.floor(target) or target < 5000 or target > LIMIT) then return false end
+    if target ~= nil and (type(target) ~= "number" or target ~= math.floor(target) or target < amount or target > LIMIT) then return false end
     return not record.cash_paid or (record.claimed == true and target ~= nil)
 end

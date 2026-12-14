@@ -8,6 +8,7 @@ EXPANSION_LIMITS = {
     "shared_faction_goodwill": 2,
     "varied_filler": 1,
     "randomized_stash_loot": 1,
+    "stash_cash_rubles": 1000000,
     "progressive_sphere_pacing": 1,
     "regional_progression": 1,
     "artefact_rewards": 4000,
@@ -38,6 +39,8 @@ EXPANSION_LIMITS = {
     "extra_faction_goodwill": 4000,
     "stat_level_rewards": 4000,
     "skill_reward_levels": 30,
+    "carry_capacity_rewards": 4000,
+    "carry_capacity_kg": 100,
     "combined_skill_rewards": 1,
     "content_progression": 1,
     "infinite_stamina": 1,
@@ -68,6 +71,9 @@ EXPANSION_LIMITS = {
 }
 EXPANSION_DEFAULTS = dict.fromkeys(EXPANSION_LIMITS, 0)
 EXPANSION_DEFAULTS["skill_reward_levels"] = 1
+EXPANSION_DEFAULTS["carry_capacity_rewards"] = 3
+EXPANSION_DEFAULTS["carry_capacity_kg"] = 5
+EXPANSION_DEFAULTS["stash_cash_rubles"] = 5000
 EXPANSION_DEFAULTS.update(
     weapon_check_condition=101,
     armour_check_condition=101,

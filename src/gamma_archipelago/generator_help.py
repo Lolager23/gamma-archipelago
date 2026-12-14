@@ -260,6 +260,16 @@ ADVANCED = {
         "stops at its native cap; GAMMA caps at 30 and excess levels are not "
         "banked."
     ),
+    "carry_capacity_kg": (
+        "Additional carry capacity in kilograms per received reward, from 1 to 100. "
+        "The total bonus is bounded by the carry reward count times this amount."
+    ),
+    "stash_cash_rubles": (
+        "Roubles paid once when each AP loot or progression stash package is claimed. "
+        "Zero disables cash. This is separate from stash loot value and is per AP "
+        "reward package, even when several packages share one physical container. "
+        "Previously saved cash plans keep their frozen amount."
+    ),
     "pda_tracker": (
         "Enable the in-game AP tracker for check status, progression, "
         "regional lists and supported chat/hint actions. This does not grant "
@@ -407,8 +417,9 @@ REWARDS = {
         "travel and survival supplies."
     ),
     "rewards_convenience": (
-        "Include cumulative carry-capacity rewards. The adapter reconciles "
-        "its own bounded capacity bonus through GAMMA's weight API."
+        "Include cumulative carry-capacity rewards. Choose the number of rewards "
+        "and kilograms per reward below. The adapter reconciles its own bounded "
+        "capacity bonus through GAMMA's weight API."
     ),
     "rewards_workshop_access": (
         "Include permissions for supported crafting, repair and upgrade "
@@ -575,12 +586,13 @@ FIELDS = {
     ),
     "checks": (
         "Choose which supported accomplishments award AP checks. Each "
-        "generated network check holds one reward; disabled categories still "
-        "show their candidate counts."
+        "generated network check holds one reward. Badges show configured "
+        "checks after exclusions; disabled categories show Off."
     ),
     "rewards": (
         "Choose reward categories and quantities. Required progression is "
-        "budgeted first, then requested useful copies, then filler."
+        "budgeted first, then requested useful copies, then filler. Badges "
+        "count reserved copies; random spare-slot rewards are additional."
     ),
     "loadout": (
         "Choose starting gear permissions, supplied quantities and initial "

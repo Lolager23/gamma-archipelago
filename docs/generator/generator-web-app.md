@@ -39,8 +39,15 @@ Full Story enables all three chains and ends at the Operation Afterglow finale.
 Existing drafts and exports retain their selected goal until a preset is reapplied.
 
 Hover a setting label, picker heading or section/table heading for an explanation
-of its effect and activation conditions. Disabled check categories keep their
-candidate counts; enabled categories show resolved preview counts. Discovery
+of its effect and activation conditions. Check badges count configured network
+checks after exclusions, quotas and optional-check policy. Reward badges count
+reserved copies (required progression plus guaranteed extras/convenience), rather
+than distinct eligible item types. Hover a badge for its breakdown. Random or
+weighted spare-slot selections are additional and are known only after generation.
+Always-on base supplies, such as extra Basic Toolkits, are outside category badges.
+Disabled categories show **Off**; pending or failed previews show **—** rather
+than stale or static catalogue counts. In combined story mode, the first story
+card explicitly includes and counts all three chains. Discovery
 exclusions toggle with an ordinary click, including clearing the only selected
 type by clicking it again. Native keyboard and Ctrl/Shift selection remain available.
 
@@ -50,19 +57,29 @@ after the count collapses or expands settings without disabling the category.
 Collapse state survives other edits and preview refreshes. Re-enabling restores
 retained values and opens the area again.
 
-Disabled categories can be expanded for read-only inspection, with an explicit
-enable button. Reward sliders, skill/goodwill settings, discovery modes/quotas,
-exclusions, threshold fields and zone-unlock travel stay with their category.
+Disabled categories keep their toggle and Off badge. Their settings can be
+expanded for read-only inspection, with an explicit button to enable the category.
+Reward sliders, skill/goodwill settings, discovery modes/quotas, exclusions,
+threshold fields and zone-unlock travel live within their category's settings.
 Shared controls live in **Shared settings & pacing**, and reward-pool policies
 have their own subsection. They remain visible while any of their consumers is
 enabled. Each discovery category owns its own exclusion picker, retaining other
-groups’ exclusions. Initial equipment tiers, starting omissions and quantities
-live in Starting loadout. Generic
+groups’ exclusions. Initial equipment tiers live in Starting loadout, linked from
+the Equipment permissions reward card. Generic
 discovery quotas/tails also hide in per-type mode; exact reward counts hide in
 weighted mode, while skill levels per reward remain available. Hidden choices
 are preserved and return when re-enabled, including excluded discovery types.
 Independent goal, starting-location and quality-of-life settings remain visible.
 This changes presentation only; configuration validation and AP rules are unchanged.
+
+The badge regression audit compares all 22 check categories and 19 reward
+categories against the canonical manifest and reserved pool in 197 configurations:
+all presets, each category on/off, combined and split story switches, discovery
+quotas/exclusions, custom milestones, starting tiers, goodwill/skill/tool modes,
+package quantities, weighted rewards and artefact overflow. It verifies that check
+badges sum to network checks and that reward badges plus base supplies reconcile
+with reserved copies. This verifies planning counts, not generated random totals
+or in-game compatibility.
 
 Ordinary trader purchase checks and the random starting unlock have been retired
 for new generation. AP shop contracts remain a separate supported category.
@@ -121,6 +138,21 @@ faction/skill/carry rewards. Repeatable rewards have a slider plus an exact coun
 field. Suggested ranges are 0-50, or 0-30 for skill levels. Manual input may go
 above that range, subject to the existing 4,000 count limit and available checks.
 Turning a category off retains its draft quantity for later re-enabling.
+**Cash per AP stash (RU)** lives in Reward pool settings and accepts 0–1,000,000
+whole roubles (default 5,000). It applies to every claimed AP loot/progression
+reward package and is separate from contents/value, copy counts and quantity
+policy. Zero disables the cash bonus. Reward explorer details show the amount
+and payment trigger. The amount exports with the seed; existing saved stash
+plans retain their frozen payout. Custom amounts need the matching updated add-on.
+Carry capacity has separate **Carry capacity reward count** (0–4,000, subject
+to available checks) and **Kilograms per carry reward** (1–100 kg) controls.
+The card shows reserved copies × kg and the maximum cumulative AP bonus,
+including starting rewards. Both settings remain editable in weighted mode:
+guaranteed quantities reserve the exact requested carry count, while weighted
+mode fits up to that count into reliable slots. Carry rewards do not appear as
+random spare-slot extras. Existing defaults remain three +5 kg rewards.
+The amount changes the game-side effect as well as the preview/YAML; custom
+amounts require a newly generated seed and matching updated add-on bundle.
 Disabled check and reward categories can be expanded to inspect their descriptions
 and retained settings. Their settings are read-only until enabled; inspection does
 not add checks, reserve rewards or change the draft.
@@ -141,7 +173,7 @@ remains under an advanced disclosure.
 
 Stash details distinguish ordinary container loot from protected psi-device
 delivery into inventory on opening, and describe the varied value bonus and
-5,000 RU payout. Equipment permissions identify their guaranteed baseline item
+configurable payout (5,000 RU by default). Equipment permissions identify their guaranteed baseline item
 separately from optional supplies. Progressive tools and carry capacity explain
 their caps. Generation rules, published identities and save formats are unchanged.
 Native game acceptance remains for Owen; no game deployment is part of this change.

@@ -2,12 +2,25 @@
 local KEY = "gamma_archipelago_carry"
 local owned, last_actor, last_bonus = false,nil,nil
 
+function cap(state)
+    local options = state.configuration and state.configuration.options or {}
+    return (options.carry_capacity_rewards or 3)*(options.carry_capacity_kg or 5)
+end
+
+function item_enabled(configuration,id)
+    if gamma_ap_catalog.item_effects[id] ~= "convenience" then return true end
+    if not configuration then return false end
+    local amount = configuration.options.carry_capacity_kg or 5
+    return (id == 28051911 and amount == 5) or (id == 28051912 and amount ~= 5)
+end
+
 function bonus(state)
     local count = 0
     for _,id in ipairs(state.applied_items) do
         if gamma_ap_catalog.item_effects[id] == "convenience" then count=count+1 end
     end
-    return math.min(3,count)*5
+    local options = state.configuration and state.configuration.options or {}
+    return math.min(cap(state),count*(options.carry_capacity_kg or 5))
 end
 
 local function apply(amount)
@@ -35,7 +48,7 @@ function receive(state, id)
         or not state.allowed_items[id] or gamma_ap_catalog.item_effects[id] ~= "convenience" then
         return false,"Carry reward is disabled for this receipt"
     end
-    return apply(math.min(15,bonus(state)+5))
+    return apply(math.min(cap(state),bonus(state)+(state.configuration.options.carry_capacity_kg or 5)))
 end
 
 function reset()

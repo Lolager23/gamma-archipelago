@@ -163,6 +163,15 @@ class VariedFiller(DefaultOnToggle):
     display_name = "Varied supply filler"
 
 
+class StashCashRubles(Range):
+    """Cash per claimed AP loot/progression stash package; zero disables the cash bonus."""
+
+    display_name = "Cash per AP stash (RU)"
+    range_start = 0
+    range_end = 1000000
+    default = 5000
+
+
 class ArtefactExtraCeiling(Range):
     """Maximum distinct artefact check number; 41–60 appear only for non-filler demand."""
 
@@ -259,6 +268,22 @@ class SkillRewardLevels(Range):
     range_start = 1
     range_end = 30
     default = 3
+
+
+class CarryCapacityRewards(RepeatableCount):
+    """Carry rewards reserved in guaranteed-quantity mode; up to this count in weighted mode."""
+
+    display_name = "Carry capacity reward count"
+    default = 3
+
+
+class CarryCapacityKg(Range):
+    """Additional kilograms granted by each carry reward."""
+
+    display_name = "Kilograms per carry reward"
+    range_start = 1
+    range_end = 100
+    default = 5
 
 
 class CombinedSkillRewards(DefaultOnToggle):
@@ -473,7 +498,7 @@ class RewardsSupplyExpedition(Toggle):
 
 
 class RewardsConvenience(Toggle):
-    """Up to three bounded carry-capacity rewards using the supported keyed weight API."""
+    """Configurable carry-capacity rewards using the supported keyed weight API."""
 
     display_name = "Rewards: Convenience"
 
@@ -1000,6 +1025,7 @@ class GammaOptions(PerGameCommonOptions):
     basic_toolkits: BasicToolkits
     reward_quantities: RewardQuantities
     randomized_stash_loot: RandomizedStashLoot
+    stash_cash_rubles: StashCashRubles
     varied_filler: VariedFiller
     artefact_extra_ceiling: ArtefactExtraCeiling
     artefact_overflow_count: ArtefactOverflowCount
@@ -1013,6 +1039,8 @@ class GammaOptions(PerGameCommonOptions):
     extra_faction_goodwill: ExtraFactionGoodwill
     stat_level_rewards: StatLevelRewards
     skill_reward_levels: SkillRewardLevels
+    carry_capacity_rewards: CarryCapacityRewards
+    carry_capacity_kg: CarryCapacityKg
     combined_skill_rewards: CombinedSkillRewards
 
     content_progression: ContentProgression

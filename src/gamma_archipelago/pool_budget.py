@@ -16,7 +16,7 @@ from .goodwill import shared, shared_name
 from .opening import opening_checks, opening_permissions
 from .playability import fragile_ids
 from .playability import protected as practical_protected
-from .reward_quantities import requested, useful_count
+from .reward_quantities import carry_reward_name, requested, useful_count
 from .settlement_access import protected_settlements, required_reputation
 from .starting import starting_level
 
@@ -166,23 +166,30 @@ def budget_pool(
             "The selected check pool cannot hold required progression rewards in reliable checks"
         )
     convenience = 0
-    if "rewards_convenience" in configuration.rewards:
+    carry = carry_reward_name(configuration)
+    if "rewards_convenience" in configuration.rewards and not configuration.option(
+        "reward_quantities"
+    ):
         convenience = min(
-            max(0, 3 - gifts[CARRY]),
+            max(0, configuration.option("carry_capacity_rewards") - gifts[carry]),
             slots - required.total(),
-            eligible - remaining_required + depleted[CARRY],
+            eligible - remaining_required + depleted[carry],
         )
-        if convenience == 0 and not collected[CARRY]:
+        if (
+            convenience == 0
+            and configuration.option("carry_capacity_rewards")
+            and not collected[carry]
+        ):
             raise ValueError("Convenience rewards need a reliable check after required progression")
     extras = requested(configuration) - (gifts - required_counts(configuration, check_ids, {}))
-    guaranteed = required + Counter({CARRY: convenience}) + extras
+    guaranteed = required + Counter({carry: convenience}) + extras
     if any(count > guaranteed[name] for name, count in depleted.items()):
         raise ValueError("Starting-from-pool requests must fit guaranteed permission/carry copies")
     extra_slots = extras.total()
-    total_useful = useful_count(required + extras + Counter({CARRY: convenience}) - depleted)
+    total_useful = useful_count(required + extras + Counter({carry: convenience}) - depleted)
     budget = PoolBudget(
         tuple(required.elements()),
-        (CARRY,) * convenience + tuple(extras.elements()),
+        (carry,) * convenience + tuple(extras.elements()),
         slots - required.total() - convenience - extra_slots,
         slots,
         eligible,

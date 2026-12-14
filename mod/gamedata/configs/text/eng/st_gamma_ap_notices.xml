@@ -1584,6 +1584,9 @@
     <string id="gamma_ap_reward_28051911">
         <text>Carry Capacity +5 kg</text>
     </string>
+    <string id="gamma_ap_reward_28051912">
+        <text>Carry Capacity Increase</text>
+    </string>
     <string id="gamma_ap_reward_28051920">
         <text>Army Medkit</text>
     </string>

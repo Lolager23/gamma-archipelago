@@ -23,6 +23,7 @@ import {
   rewardQuantityState,
   skillRewardWarning,
   categoryCount,
+  categoryBadge,
   restoreOptions,
 } from "../../web/generator/form_state.js";
 import { orderedMilestones, profileMilestones, milestoneControls } from "../../web/generator/milestone_controls.js";
@@ -191,7 +192,7 @@ test("old browser drafts inherit the old shared values while explicit independen
 test("excluding every quest type shows zero enabled checks instead of the full candidate count", () => {
   const definition={key:"checks_quest_types",count:12};
   const options={checks_quest_types:1,quest_type_exclusions:Array.from({length:12},(_,i)=>String(i))};
-  assert.equal(categoryCount(definition,{},options,null),0);
+  assert.equal(categoryCount(definition,{},options,null),null);
   assert.equal(categoryCount(definition,{},options,{check_counts:{},reward_counts:{}}),0);
 });
 
@@ -474,6 +475,8 @@ test("reward explanations distinguish variable stashes, permission supplies and 
   assert.match(explain("Equipment Unlock: PDA"),/Duplicate packets are ignored.*distinct equipment-permission receipts.*another baseline item/);
   assert.doesNotMatch(explain("Equipment Unlock: PDA"),/duplicate permissions do not grant/);
   assert.match(explain("Zone Key: Garbage",{permission_supplies:0}),/access only/);
+  assert.match(explain("Basic Loot Stash: Supplies",{stash_cash_rubles:12345}),/12,345 RU, paid once/);
+  assert.match(explain("Psi Helmet: Uncalibrated",{stash_cash_rubles:0}),/Cash bonus: disabled/);
   assert.match(explain("Tool Use: Basic Tools",{permission_supplies:0}),/Included supplies: 1 × Basic Toolkit/);
   assert.match(explain("Progressive Firearm Class"),/use permission by one tier.*does not supply/);
   assert.match(explain("Ammunition Supply Package"),/equipped weapon calibres.*three boxes/);
@@ -492,7 +495,7 @@ test("stash explorer explains protected delivery, value bonuses and older calibr
   const explain=name=>rewardExplanation(catalogue.items.find(row=>row.name===name),result,{},usabilityMetadata).join(" ");
   const ordinary=explain("Basic Loot Stash: Supplies");
   assert.match(ordinary,/open the container/);
-  assert.match(ordinary,/twice.*nominal loot value.*5,000 RU.*Unique progression items stay single/);
+  assert.match(ordinary,/twice.*nominal loot value.*Unique progression items stay single.*5,000 RU/);
   assert.doesNotMatch(ordinary,/directly to inventory/);
   const protectedReward=explain("Psi Helmet: Uncalibrated");
   assert.match(protectedReward,/Opening it delivers.*directly to inventory.*PDA notice/);
@@ -500,13 +503,58 @@ test("stash explorer explains protected delivery, value bonuses and older calibr
   const older=explain("Progression Stash: Calibrated Psi Helmet");
   assert.match(older,/older reward supplies the calibrated device/);
   assert.doesNotMatch(older,/Take the uncalibrated/);
-  assert.match(explain("Carry Capacity +5 kg"),/\+5 kg.*\+15 kg after three copies/);
+  assert.match(explain("Carry Capacity +5 kg"),/\+5 kg.*\+15 kg/);
   assert.match(explain("Progressive Tools"),/beyond it grant no additional tier or kit/);
   assert.match(explain("Artefact Melter"),/physical 1 × Artefact Melter to inventory/);
   assert.match(explain("Artefact: Ball"),/Contents: 1 × Artefact: Ball/);
   assert.doesNotMatch(explain("Zone Key: Garbage"),/Progressive copies/);
   for(const row of catalogue.items)
     assert.doesNotMatch(rewardExplanation(row,result,{},usabilityMetadata).join(" "),/Delivery follows the category contract/);
+});
+
+test("stash cash is editable independently of reward quantities and describes claim-time payment",()=>{
+  const previous=globalThis.document,doc=rewardDocument();globalThis.document=doc;
+  const metadata={rewards:[],reward_quantities:[],advanced:[{key:"stash_cash_rubles",label:"Cash per AP stash (RU)",maximum:1000000}],
+    help:{stash_cash_rubles:"Paid once per claimed AP package. Zero disables cash."}};
+  const options={reward_quantities:0,stash_cash_rubles:5000};
+  const edits=[];
+  try {
+    rewardControls(metadata,options,(key,value)=>{options[key]=value;edits.push([key,value]);});
+    const input=doc.getElementById("stash-cash-rubles");
+    assert.equal(input.min,0);assert.equal(input.max,1000000);assert.equal(input.value,5000);
+    assert.match(doc.getElementById("stash-cash-help").textContent,/claimed AP package.*Zero/);
+    input.value="12345";input.listeners.input();
+    input.value="0";input.listeners.input();
+    input.value="";input.listeners.input();
+    assert.deepEqual(edits,[["stash_cash_rubles",12345],["stash_cash_rubles",0],["stash_cash_rubles",null]]);
+    assert.equal(options.reward_quantities,0);
+  } finally {globalThis.document=previous;}
+});
+
+test("carry controls keep count and kilograms independent and report reserved total capacity",()=>{
+  const previous=globalThis.document,doc=rewardDocument();globalThis.document=doc;
+  const category="rewards_convenience",name="Carry Capacity Increase";
+  const metadata={rewards:[{key:category,label:"Carry",count:1}],reward_quantities:[
+    {key:"carry_capacity_rewards",label:"Carry reward count",category,maximum:4000,suggested_max:50,requires_quantities:false},
+    {key:"carry_capacity_kg",label:"Kilograms per reward",category,minimum:1,maximum:100,suggested_max:20,requires_quantities:false},
+  ]};
+  const options={reward_quantities:0,[category]:1,carry_capacity_rewards:7,carry_capacity_kg:2};
+  const result={rewards:[{name,category}],filler_choices:[],pool_budget:{required_progression:{},required_copies:0,guaranteed_useful:{[name]:7},filler_slots:3,network_checks:10}};
+  try {
+    rewardControls(metadata,options,(key,value)=>{options[key]=value;syncRewardControls(metadata,options,null);});
+    syncRewardControls(metadata,options,result);
+    assert.match(doc.getElementById("carry-capacity-summary").textContent,/7 reserved × 2 kg = \+14 kg/);
+    assert.match(categoryBadge({key:category},metadata,options,result).description,/never added as random spare-slot rewards/);
+    const amount=doc.root.querySelector('[data-reward-number="carry_capacity_kg"]');
+    assert.equal(amount.disabled,false);
+    const count=doc.root.querySelector('[data-reward-number="carry_capacity_rewards"]');
+    assert.equal(count.disabled,false);
+    amount.value="4";amount.listeners.input();
+    assert.equal(options.carry_capacity_rewards,7);assert.equal(options.carry_capacity_kg,4);
+    syncRewardControls(metadata,options,result);
+    assert.match(doc.getElementById("carry-capacity-summary").textContent,/7 reserved × 4 kg = \+28 kg/);
+    assert.match(rewardExplanation({name,effect:"convenience"},result,options,metadata).join(" "),/\+4 kg.*\+28 kg/);
+  } finally {globalThis.document=previous;}
 });
 
 test("budget renders all-content requirements and filler restrictions, clears stale values and keeps raw JSON advanced",()=>{
@@ -659,7 +707,7 @@ test("reward inputs stay synchronized without shrinking a dragged range or losin
     assert.equal(doc.root.querySelector('[data-reward-configuration="rewards_supply_medical"]').disabled,true);
     assert.equal(doc.root.querySelector('[data-reward-quantity="medical_packages"]').hidden,false);
     assert.notEqual(doc.root.querySelector('[data-reward-category="rewards_supply_medical"]').children[0].hidden,true);
-    assert.equal(doc.root.querySelector('[data-count="rewards_supply_medical"]').textContent,"7");
+    assert.equal(doc.root.querySelector('[data-count="rewards_supply_medical"]').textContent,"—");
     options.rewards_supply_medical=1;syncRewardControls(metadata,options,null);
     assert.equal(number.disabled,false);assert.equal(number.value,20);
     assert.equal(doc.root.querySelector('[data-reward-configuration="rewards_supply_medical"]').hidden,false);
@@ -790,19 +838,57 @@ test("clicking the only excluded discovery again clears it without Ctrl", () => 
   assert.equal(changes.length,3);assert.equal(focused,3);
 });
 
-test("disabled categories keep candidate counts and configured discovery quotas", () => {
+test("disabled and pending categories never substitute static candidate counts", () => {
   const definition={key:"checks_mutant_first_kills",count:25};
   const metadata={discovery_types:[{group:"mutant",token:"mutant:dog"},{group:"mutant",token:"mutant:boar"}]};
   const options={checks_mutant_first_kills:0,mutant_discovery_mode:1,mutant_discovery_count:15,discovery_exclusions:[]};
   const result={check_counts:{checks_mutant_first_kills:0},reward_counts:{}};
-  assert.equal(categoryCount(definition,metadata,options,result),15);
+  assert.equal(categoryCount(definition,metadata,options,result),0);
   assert.equal(categoryCount(definition,metadata,{...options,checks_mutant_first_kills:1},result),0);
-  assert.equal(categoryCount(definition,metadata,{...options,mutant_discovery_mode:0,discovery_exclusions:["mutant:dog"]},result),1);
-  assert.equal(categoryCount(definition,metadata,{...options,mutant_discovery_count:0},null),2);
-  assert.equal(categoryCount({key:"checks_maps",count:33},metadata,{},result),33);
-  assert.equal(categoryCount({key:"checks_kill_milestones",count:4},metadata,{kill_milestones:[5,15]},null),2);
-  assert.equal(categoryCount({key:"checks_artefacts",count:66},{discovery_types:[]},{artefact_discovery_mode:1,artefact_discovery_count:60,content_progression:1},null),40);
-  assert.equal(categoryCount({key:"rewards_stat_levels",count:1},metadata,{},result),1);
+  assert.equal(categoryCount(definition,metadata,{...options,mutant_discovery_mode:0,discovery_exclusions:["mutant:dog"]},result),0);
+  assert.equal(categoryCount(definition,metadata,{...options,checks_mutant_first_kills:1,mutant_discovery_count:0},null),null);
+  assert.equal(categoryCount({key:"checks_maps",count:33},metadata,{},result),0);
+  assert.equal(categoryCount({key:"checks_kill_milestones",count:4},metadata,{checks_kill_milestones:1,kill_milestones:[5,15]},null),null);
+  assert.equal(categoryCount({key:"checks_artefacts",count:66},{discovery_types:[]},{checks_artefacts:1,artefact_discovery_mode:1,artefact_discovery_count:60,content_progression:1},null),null);
+  assert.equal(categoryCount({key:"rewards_stat_levels",count:1},metadata,{},result),0);
+  assert.equal(categoryBadge(definition,metadata,options,result).value,"Off");
+  assert.equal(categoryBadge(definition,metadata,{...options,checks_mutant_first_kills:1},null).value,"—");
+});
+
+test("reward badges count reserved copies independently of eligible types, levels and spare-slot randomness",()=>{
+  const definition={key:"rewards_faction_reputation",label:"Faction goodwill",count:10};
+  const result={rewards:[
+    ...Array.from({length:8},(_,i)=>({name:`Faction ${i}`,category:definition.key})),
+    {name:"Allied",category:definition.key}, {name:"Other",category:"rewards_stat_levels"},
+  ],pool_budget:{required_progression:{Allied:12,"Faction 5":5,"Faction 6":5,"Faction 7":5},guaranteed_useful:{}}};
+  const options={[definition.key]:1,reward_quantities:1};
+  const badge=categoryBadge(definition,{},options,result);
+  assert.equal(badge.count,27);assert.equal(badge.unit,"reserved");
+  assert.match(badge.description,/27 reserved reward copies: 27 required \+ 0 extra/);
+  assert.match(badge.description,/9 eligible item types, not copies/);
+  result.pool_budget.guaranteed_useful={Allied:4,Other:100};
+  assert.equal(categoryCount(definition,{},options,result),31);
+  assert.equal(categoryCount(definition,{},options,{...result,pool_budget:undefined}),null);
+  assert.equal(categoryCount(definition,{},options,{...result,rewards:undefined}),null);
+  const weighted=categoryBadge(definition,{}, {...options,reward_quantities:0},
+    {...result,pool_budget:{...result.pool_budget,guaranteed_useful:{}}});
+  assert.equal(weighted.count,27);assert.match(weighted.description,/final count is known only after generation/);
+  const skills={key:"rewards_stat_levels",label:"Skills",count:1};
+  result.pool_budget.guaranteed_useful={Other:4};
+  assert.equal(categoryCount(skills,{}, {rewards_stat_levels:1,skill_reward_levels:30},result),4);
+});
+
+test("configured check badges follow actual exclusions and overflow, while combined story ownership never loses locations",()=>{
+  const checks=[{category:"checks_artefacts"}, {category:"checks_artefacts"},
+    {category:"checks_story_milestones",display_category:"checks_story_milestones"},
+    {category:"checks_story_milestones",display_category:"checks_mortal_sin"},
+    {category:"checks_story_milestones",display_category:"checks_operation_afterglow"}];
+  const result={checks,check_counts:{checks_artefacts:66},check_display_counts:{checks_artefacts:40}};
+  const options={checks_artefacts:1,checks_story_milestones:1,checks_mortal_sin:0,checks_operation_afterglow:0,content_progression:0};
+  assert.equal(categoryCount({key:"checks_artefacts",count:66},{},options,result),2);
+  assert.equal(categoryCount({key:"checks_story_milestones",count:20},{},options,result),3);
+  assert.equal(categoryCount({key:"checks_mortal_sin",count:22},{},options,result),0);
+  assert.equal(categoryCount({key:"checks_story_milestones",count:20},{},{...options,content_progression:1},result),1);
 });
 
 test("static control explanations apply to headings and words above entries", () => {
@@ -1127,7 +1213,7 @@ test("reward collapse survives quantity updates and re-enabling restores the ret
     assert.equal(button.disabled,false);assert.equal(body.disabled,true);assert.equal(number.value,7);
     options.rewards_supply_medical=1;syncRewardControls(metadata,options,null);
     assert.equal(body.hidden,false);assert.equal(number.value,7);
-    assert.equal(doc.root.querySelector('[data-count="rewards_supply_medical"]').textContent,"7");
+    assert.equal(doc.root.querySelector('[data-count="rewards_supply_medical"]').textContent,"—");
   } finally {globalThis.document=previous;}
 });
 

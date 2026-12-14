@@ -28,6 +28,7 @@ export function mountCategorySettings(metadata, options, change) {
   if (equipment && !equipment.querySelector("[data-loadout-link]")) {
     const link = document.createElement("button");
     link.type = "button"; link.dataset.loadoutLink = "";
+    link.className = "secondary";
     link.textContent = "Edit initial equipment tiers in Starting loadout";
     link.addEventListener("click", () => { $("tab-loadout").click(); $("tab-loadout").focus(); });
     equipment.append(link);

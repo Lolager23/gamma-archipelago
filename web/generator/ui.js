@@ -1,5 +1,5 @@
 import { categoryCard } from "./category_cards.js";
-import { categoryCount } from "./form_state.js";
+import { categoryBadge } from "./form_state.js";
 import { showBudget } from "./budget_view.js";
 import { rewardDetails } from "./reward_details.js";
 
@@ -84,7 +84,7 @@ export function advancedOptions(metadata, options, change) {
   $("loadout-class-options")?.replaceChildren();
   $("advanced-options").replaceChildren(
     ...metadata.advanced.filter(({key}) =>
-      !["reward_quantities", "varied_filler", "randomized_stash_loot"].includes(key)).map(({ key, label, maximum, choices, choice_values }) => {
+      !["reward_quantities", "varied_filler", "randomized_stash_loot", "stash_cash_rubles"].includes(key)).map(({ key, label, maximum, choices, choice_values }) => {
       const row = element("label", label, "", metadata.help?.[key]);
       row.dataset.config = key;
       const input = document.createElement(choices ? "select" : "input");
@@ -199,7 +199,11 @@ export function showSummary(result, metadata, options) {
     const definition = [...metadata.checks, ...metadata.rewards].find(
       (row) => row.key === key,
     );
-    node.textContent = categoryCount(definition, metadata, options, result);
+    const badge = categoryBadge(definition, metadata, options, result);
+    node.replaceChildren(element("span", badge.value, "count-value"));
+    if (badge.unit) node.append(element("span", badge.unit, "count-unit"));
+    node.title = badge.description;
+    node.setAttribute("aria-label", `${definition.label}: ${[badge.value, badge.unit].filter(Boolean).join(" ")}. ${badge.description}`);
   });
 }
 

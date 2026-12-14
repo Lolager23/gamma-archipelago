@@ -38,6 +38,79 @@ def test_new_stash_doubles_frozen_loot_and_pays_only_when_its_item_is_taken(lua)
     assert engine.money == 100  # Spending the payout never creates an entitlement again.
 
 
+@pytest.mark.parametrize("amount", [0, 12345, 1000000])
+def test_configured_cash_pays_once_and_survives_save_reload(lua, amount):
+    game, engine = stash_game(lua, stash_cash_rubles=amount)
+    poll(game, engine)
+    state = progress(lua, game)
+    record = state.stashes.records[1]
+    assert record.cash_amount == amount and not record.cash_paid
+    game.physic_object_on_use_callback(engine.boxes[record.cache_id], lua.globals().db.actor)
+    action = progress(lua, game).stashes.records[1].actions[1]
+    item = lua.table(
+        id=lambda *_: action.created_id,
+        name=lambda *_: action.created_name,
+        section=lambda *_: action.section,
+    )
+    game.actor_on_item_take(item)
+    assert engine.money == 1000 + amount
+    game.actor_on_item_take(item)
+    assert engine.money == 1000 + amount
+    game.load_state(saved_state(lua, game))
+    poll(game, engine)
+    restored = progress(lua, game)
+    assert not restored.refused_save and restored.stashes.records[1].cash_paid
+    assert engine.money == 1000 + amount
+    engine.money = 1
+    poll(game, engine)
+    assert engine.money == 1
+
+
+def test_zero_cash_never_calls_native_money_api(lua):
+    game, engine = stash_game(lua, stash_cash_rubles=0)
+    lua.execute(
+        "db.actor.money=function() error('cash disabled') end; "
+        "db.actor.give_money=function() error('cash disabled') end"
+    )
+    poll(game, engine)
+    state = progress(lua, game)
+    record = state.stashes.records[1]
+    record.claimed = True
+    assert lua.globals().gamma_ap_stash_rewards.pay(record) is True
+    assert record.cash_paid and record.cash_target == 0
+    assert lua.globals().gamma_ap_stash_rewards.valid(record, state.configuration) is True
+
+
+def test_custom_saved_cash_must_match_the_seed_and_preserve_frozen_plan(lua):
+    game, engine = stash_game(lua, stash_cash_rubles=12345)
+    poll(game, engine)
+    state = progress(lua, game)
+    record = state.stashes.records[1]
+    module = lua.globals().gamma_ap_stash_rewards
+    assert module.valid(record, state.configuration) is True
+    record.cash_amount = 12344
+    assert module.valid(record, state.configuration) is False
+    record.cash_amount = 12345
+    assert module.upgrade(state, record, 1) is True and record.cash_amount == 12345
+    saved = saved_state(lua, game)
+    saved.gamma_archipelago_v1.stashes.records[1].cash_amount = 12344
+    game.load_state(saved)
+    assert progress(lua, game).refused_save
+
+
+def test_protected_progression_stash_uses_the_configured_cash_amount(lua):
+    from .test_stash_inventory_notice import protected_stash
+
+    game, engine, box = protected_stash(lua, stash_cash_rubles=12345)
+    assert engine.money == 1000
+    game.physic_object_on_use_callback(box, lua.globals().db.actor)
+    record = progress(lua, game).stashes.records[1]
+    assert record.claimed and record.cash_paid and record.cash_amount == 12345
+    assert engine.money == 13345
+    game.physic_object_on_use_callback(box, lua.globals().db.actor)
+    assert engine.money == 13345
+
+
 def test_unclaimed_old_stash_upgrades_without_losing_created_item_identities(lua):
     game, engine = stash_game(lua)
     poll(game, engine)
@@ -62,9 +135,10 @@ def test_unclaimed_old_stash_upgrades_without_losing_created_item_identities(lua
 
 
 @pytest.mark.parametrize("failure", ["before", "after", "ignored"])
-def test_cash_failure_retries_the_absolute_target_without_double_payment(lua, failure):
+@pytest.mark.parametrize("amount", [5000, 12345])
+def test_cash_failure_retries_the_absolute_target_without_double_payment(lua, failure, amount):
     _, engine = stash_game(lua)
-    record = lua.table(claimed=True, cash_amount=5000, cash_paid=False, loot_version=3)
+    record = lua.table(claimed=True, cash_amount=amount, cash_paid=False, loot_version=3)
     lua.globals().failure = failure
     lua.execute("""
         db.actor.give_money=function(self,amount)
@@ -75,11 +149,11 @@ def test_cash_failure_retries_the_absolute_target_without_double_payment(lua, fa
     """)
     module = lua.globals().gamma_ap_stash_rewards
     assert module.pay(record)[0] is False
-    assert record.cash_target == 6000 and not record.cash_paid
+    assert record.cash_target == 1000 + amount and not record.cash_paid
     lua.globals().failure = "none"
     assert module.pay(record) is True
-    assert engine.money == 6000 and record.cash_paid
-    assert module.pay(record) is True and engine.money == 6000
+    assert engine.money == 1000 + amount and record.cash_paid
+    assert module.pay(record) is True and engine.money == 1000 + amount
 
 
 @pytest.mark.parametrize("value", [-1, 0.5, "bad", 2147483648])

@@ -36,7 +36,10 @@ export function rewardExplanation(row, result, options, metadata) {
   if (row.effect === "loot_stash" || row.effect === "progression_stash") {
     lines.push("Delivery: an AP-marked physical stash. Travel to it and open the container to claim the reward.");
     if (row.protect_psi) lines.push(`The psi-device stash is in Cordon. Opening it delivers its protected contents directly to inventory, with a PDA notice. ${row.psi_helmet_revision === 1 ? "Take the uncalibrated device to Sakharov’s native calibration task in Yantar." : "This older reward supplies the calibrated device."}`);
-    lines.push("Each stash adds a varied bonus targeting twice its original nominal loot value, plus 5,000 RU on claim. Unique progression items stay single; resale prices can differ. The listed base contents exclude that bonus.");
+    lines.push("Each stash adds a varied bonus targeting twice its original nominal loot value. Unique progression items stay single; resale prices can differ. The listed base contents exclude that bonus.");
+    const cash = options.stash_cash_rubles ?? 5000;
+    lines.push(cash === 0 ? "Cash bonus: disabled for this stash package." :
+      `Cash bonus: ${cash.toLocaleString("en-GB")} RU, paid once when this AP stash package is claimed. This is separate from its loot value.`);
     const variable = row.effect === "loot_stash" && options.randomized_stash_loot === 1;
     if (variable) lines.push("Contents vary within the named stash tier and calibre. Assigned contents stay fixed across reloads. The fixed layout below is a reference, not a guaranteed roll.");
     lines.push(`${variable ? "Fixed-layout reference" : "Base contents"}: ${contentList(row.contents ?? [], result.rewards).join(", ") || "See the category contract above"}.`);
@@ -66,7 +69,7 @@ export function rewardExplanation(row, result, options, metadata) {
       metadata.discovery_types?.find(value => value.token === `faction:${row.faction}`)?.name ?? row.faction;
     lines.push(`Delivery: +${row.bonus} goodwill to ${recipient}, capped at ${row.cap} per faction. Repeated rewards can increase goodwill until those native caps.`);
   } else if (row.effect === "convenience") {
-    lines.push("Delivery: +5 kg carry capacity per reward, capped at +15 kg after three copies. Further copies do not increase the cap.");
+    lines.push(`Delivery: +${options.carry_capacity_kg ?? 5} kg carry capacity per reward. Maximum cumulative AP bonus: +${(options.carry_capacity_rewards ?? 3) * (options.carry_capacity_kg ?? 5)} kg. This adds to other carry modifiers and spawns no item.`);
   } else if (row.effect === "artefact_melter") {
     lines.push(`Delivery: a physical ${contentList([row.melter_section], result.rewards).join(", ")} to inventory. New tool-use contracts use a separate permission reward with a free kit instead.`);
   } else lines.push("Delivery follows the category contract above; this catalogue is not a live receipt or placement report.");

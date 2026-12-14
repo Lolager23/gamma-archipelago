@@ -23,9 +23,20 @@ GROUPS = {
     "advanced_loot_stashes": ("rewards_loot_stashes", "Advanced"),
     "extra_faction_goodwill": ("rewards_faction_reputation", None),
     "stat_level_rewards": ("rewards_stat_levels", None),
+    "carry_capacity_rewards": ("rewards_convenience", None),
 }
 DEFAULT_COUNTS = {name: (0 if name == "extra_faction_goodwill" else 4) for name in GROUPS}
 DEFAULT_COUNTS["basic_toolkits"] = 0
+DEFAULT_COUNTS["carry_capacity_rewards"] = 3
+
+
+def carry_reward_name(configuration: "SeedConfiguration") -> str:
+    """Keep the published +5 kg identity literal; other amounts use a new identity."""
+    return (
+        "Carry Capacity +5 kg"
+        if configuration.option("carry_capacity_kg") == 5
+        else "Carry Capacity Increase"
+    )
 
 
 def requested(configuration: "SeedConfiguration") -> Counter[str]:
@@ -45,6 +56,9 @@ def requested(configuration: "SeedConfiguration") -> Counter[str]:
             )
             and (tier is None or row["name"].startswith(tier + " Loot Stash:"))
             and not row.get("filler_family")
+            and (
+                category != "rewards_convenience" or row["name"] == carry_reward_name(configuration)
+            )
             and (
                 category != "rewards_stat_levels"
                 or (row["skill"] == "all") == bool(configuration.option("combined_skill_rewards"))

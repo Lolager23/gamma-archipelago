@@ -134,7 +134,7 @@ def test_settings_metadata_covers_every_bounded_option_and_roster():
             assert all(type(value) is int and 0 <= value <= row["maximum"] for value in values)
         else:
             assert row["key"].endswith(
-                ("_discovery_count", "_filler_tail", "_ceiling", "_condition")
+                ("_discovery_count", "_filler_tail", "_ceiling", "_condition", "_rubles")
             )
 
 
