@@ -1,9 +1,12 @@
 # Documentation
 
-Current distribution: [v0.2.0-beta.1 release and upgrade guide](releases/v0.2.0-beta.1.md).
+Start with the [play mode comparison](../README.md#choose-how-to-play).
+The [local generator](generator/generator-web-app.md) supports both modes.
 
-Start with the [project overview](../README.md). Players should use the
-[portable setup guide](portable-client.md) and [local generator guide](generator/generator-web-app.md).
+- [Standalone setup and save recovery](standalone.md) covers solo play with a seed mod.
+- [Archipelago hosting and joining](../README.md#archipelago) covers server play. Each GAMMA player needs the [packaged companion](portable-client.md).
+- The [v0.2.0-beta.1 release and upgrade guide](releases/v0.2.0-beta.1.md) applies to the server-only prerelease. Standalone support arrived later on `main`.
+
 Contributors should read the [architecture](architecture.md),
 [coding standard](coding-standard.md), [Git workflow](git-workflow.md) and
 [testing policy](testing-policy.md).

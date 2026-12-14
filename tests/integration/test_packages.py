@@ -36,6 +36,9 @@ def test_packages_are_reproducible_and_load_from_apworld(tmp_path):
                 "paths",
                 "protocol",
                 "state",
+                "seed_hash",
+                "standalone",
+                "solo_tracker",
                 "game",
                 "actions",
                 "mcm",
@@ -124,6 +127,9 @@ def test_packages_are_reproducible_and_load_from_apworld(tmp_path):
             "gamedata/configs/ui/textures_descr/ui_gamma_ap_shop.xml",
             "gamedata/textures/ui/gamma_ap_shop.dds",
         }
+    with ZipFile(outputs[3]) as archive:
+        guide = (ROOT / "docs/portable-client.md").read_text(encoding="utf-8")
+        assert archive.read("GAMMA-README.md").decode("utf-8") == guide
     with ZipFile(outputs[2]) as archive:
         assert set(archive.namelist()) == {
             f"gamedata/scripts/gamma_ap_probe_{name}.script" for name in ("capture", "game")
