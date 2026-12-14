@@ -36,6 +36,9 @@ def test_packages_are_reproducible_and_load_from_apworld(tmp_path):
                 "paths",
                 "protocol",
                 "state",
+                "seed_hash",
+                "standalone",
+                "solo_tracker",
                 "game",
                 "actions",
                 "mcm",
@@ -124,6 +127,9 @@ def test_packages_are_reproducible_and_load_from_apworld(tmp_path):
             "gamedata/configs/ui/textures_descr/ui_gamma_ap_shop.xml",
             "gamedata/textures/ui/gamma_ap_shop.dds",
         }
+    with ZipFile(outputs[3]) as archive:
+        guide = (ROOT / "docs/portable-client.md").read_text(encoding="utf-8")
+        assert archive.read("GAMMA-README.md").decode("utf-8") == guide
     with ZipFile(outputs[2]) as archive:
         assert set(archive.namelist()) == {
             f"gamedata/scripts/gamma_ap_probe_{name}.script" for name in ("capture", "game")
@@ -199,3 +205,38 @@ assert build_configuration(defaults()).goal == 'pilot_tour'
     )
     assert portable_help.returncode == 0, portable_help.stderr
     assert "--settings" in portable_help.stdout and "--configure" in portable_help.stdout
+
+
+@pytest.mark.parametrize("selection_exit", [0, 1])
+def test_passwordless_example_stops_on_cancel_even_with_cached_paths(tmp_path, selection_exit):
+    shell = shutil.which("pwsh") or shutil.which("powershell")
+    if not shell:
+        pytest.skip("The documented Windows setup example requires PowerShell")
+    guide = (ROOT / "docs/portable-client.md").read_text(encoding="utf-8")
+    section = guide.split("## Connect to a room without a password", 1)[1]
+    example = section.split("```powershell", 1)[1].split("```", 1)[0]
+    (tmp_path / "installation.json").write_text(
+        '{"game_root":"C:/Selected Game","appdata_root":"C:/Selected Game/appdata"}'
+    )
+    (tmp_path / "connection.json").write_text(
+        '{"slot":"Test Player","server":"127.0.0.1","port":38281}'
+    )
+    # Intercept both commands. Never launch a companion or enroll an installation.
+    stub = """
+    function python {
+        if ($args[0] -eq 'GammaArchipelagoConnect.py') {
+            $global:LASTEXITCODE = [int]$env:SELECTION_EXIT
+            return
+        }
+        if ($args[0] -eq 'GammaArchipelagoClient.py') { Write-Output 'CLIENT_STARTED' }
+    }
+    """
+    result = subprocess.run(
+        [shell, "-NoProfile", "-NonInteractive", "-Command", stub + example],
+        cwd=tmp_path,
+        env={**os.environ, "SELECTION_EXIT": str(selection_exit)},
+        capture_output=True,
+        timeout=15,
+    )
+    assert (b"CLIENT_STARTED" in result.stdout) == (selection_exit == 0)
+    assert (result.returncode == 0) == (selection_exit == 0)
