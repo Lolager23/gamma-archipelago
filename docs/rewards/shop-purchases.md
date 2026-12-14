@@ -102,7 +102,7 @@ Corkos and Christopher Wilson, under CC BY-NC 4.0. The source PNG and its SHA-25
 are retained with attribution. A standard-library build tool converts it to a
 64px RGBA DDS; all 4,096 pixels matched an independent Windows decoder/reduction.
 The package includes its separate licence notice. No Anomaly/GAMMA art or scripts
-are redistributed. See [licence review](licence-review.md).
+are redistributed. See [licence review](../licence-review.md).
 
 Source probes inspected the active GAMMA `UIInventory` class and its `_16` layout
 (the base XML includes that layout), `UICellContainer`, native wallet use and

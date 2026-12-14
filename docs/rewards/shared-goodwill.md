@@ -49,7 +49,7 @@ old migration: that needs the explicit repair below.
 
 ## Repairing an already-applied all-eight conversion
 
-See [manual repair](goodwill-repair.md). The old migration did not record original
+See [manual repair](../interfaces/goodwill-repair.md). The old migration did not record original
 standings or the exact per-faction delta after caps/floors, so the mod cannot claim
 an exact reconstruction of natural goodwill. The repair is deliberate and saved,
 not an automatic subtraction on load. It preserves checks, items, receipts and

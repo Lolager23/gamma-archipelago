@@ -4,8 +4,6 @@ from typing import TYPE_CHECKING, Any
 
 from BaseClasses import Item, ItemClassification, Location, Region
 
-from gamma_archipelago.catalog import LOCATION_IDS
-
 if TYPE_CHECKING:
     from . import GammaWorld
 
@@ -16,6 +14,20 @@ def add_goal_events(
     location_type: type[Location],
     item_type: type[Item],
 ) -> None:
+    if world.configuration.goal == "pilot_tour":
+        tour = location_type(
+            world.player, "Complete Three-region Tour", None, regions["l01_escape"]
+        )
+        tour.access_rule = lambda state: all(
+            state.can_reach_region(level, world.player)
+            for level in ("l01_escape", "l02_garbage", "l05_bar")
+        )
+        tour.place_locked_item(
+            item_type(
+                "Three-region Tour Complete", ItemClassification.progression, None, world.player
+            )
+        )
+        regions["l01_escape"].locations.append(tour)
     if (
         (
             world.configuration.option("psi_helmet_revision")
@@ -204,8 +216,6 @@ def set_goal_rule(world: "GammaWorld", catalog: dict[str, Any]) -> None:
             and all(state.can_reach_region(level, world.player) for level in catalog["x_labs"])
         )
     else:
-        world.multiworld.completion_condition[world.player] = lambda state: all(
-            state.can_reach_region(row["level"], world.player)
-            for row in catalog["locations"]
-            if row["id"] in LOCATION_IDS
+        world.multiworld.completion_condition[world.player] = lambda state: state.has(
+            "Three-region Tour Complete", world.player
         )

@@ -1,11 +1,13 @@
 [build-system]
-requires = ["setuptools>=75,<81"]
+requires = ["setuptools>=77,<81"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "gamma-archipelago"
-version = "1.0.0rc1"
+version = "0.2.0b1"
 description = "An isolated Archipelago randomiser candidate for STALKER Anomaly / GAMMA"
+license = "MIT"
+license-files = ["LICENSE.txt", "NOTICE.md"]
 requires-python = ">=3.12,<3.13"
 dependencies = []
 

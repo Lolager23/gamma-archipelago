@@ -49,7 +49,7 @@ shutdown summaries, disclosure layout and absence of captured browser errors.
 The browser draft is preserved. Native source inspection corrected completion
 wording: firearm tools are planning-only, whereas some late-gear routes remain
 native observation gates; the exoskeleton observation explicitly bypasses its AP
-route assumptions. See [the explorer guide](check-logic-explorer.md).
+route assumptions. See [the explorer guide](generator/check-logic-explorer.md).
 
 Native gameplay acceptance and full release sweeps are **not run**. No game launch,
 deployment, active-session/server switch, save mutation, developer-panel change or
@@ -430,7 +430,7 @@ and Artefact Melter permissions are independent. Ordinary looting, carrying,
 buying and crafting remain available. Actual recipe input kits determine use
 requirements, never the crafted output. Class C's solver/PDA/native check
 prerequisite is Advanced capability; A/B use Basic and D uses Expert.
-The [contract and inspected native sources](tool-use-permissions.md) document
+The [contract and inspected native sources](rewards/tool-use-permissions.md) document
 new IDs, compatibility mode, delivery failure boundaries and native acceptance.
 
 The complete documented verifier passed against the pinned AP 0.6.8 source and
@@ -450,7 +450,7 @@ Normal multiplayer installations and the current development session are untouch
 
 ## 22 November 2026 — practical combat and early permissions
 
-The first [playability expansion](playability-expansion.md) increment adds the
+The first [playability expansion](progression/playability-expansion.md) increment adds the
 fresh default `playability_logic`, with omitted legacy fields retaining zero.
 Knife-only assumptions stop at five generic mutant types or 25 total kills;
 named mutants outside five weak species and faction kills require firearms.
@@ -488,7 +488,7 @@ Sin Mine Barracks and Monolith Cultural Center are filler-only because there is
 no supported goodwill reward route. Disabling faction rewards protects all six.
 The other twelve settlements remain ungated; Ecologist guards and neutral trader
 profiles are distinguished from misleading military/mercenary names. See the
-[review, thresholds and primary sources](settlement-reputation.md).
+[review, thresholds and primary sources](progression/settlement-reputation.md).
 
 Owen selected a permanent AP-earned personal goodwill floor. It derives from
 validated applied receipts, restores later losses offline and before entry, and
@@ -553,7 +553,7 @@ cases and seven Node tests (1,555 total). Owned Python line/branch coverage is
 All 111 unchanged private developer-panel checks passed against the new source.
 The full preset matrix and targeted failures were rerun after corrections.
 Ten unchanged random seed numbers generated actual Full Story archives and
-passed logical beatability/reachability analysis; see [the detailed report](regional-seed-analysis.md).
+passed logical beatability/reachability analysis; see [the detailed report](progression/regional-seed-analysis.md).
 Samples retain 273 checks, with 235 progression-eligible, and 55 progression
 rewards including 32 zone keys. No seed rerolls or game progress were used.
 
@@ -644,7 +644,7 @@ New APWorld starts are restricted to Free Stalkers and the three native presets,
 with seed-fixed Random selection and matching world/key routing. Native purchase
 validation now precedes transfers/debits. Accepted silent transition denials prefer
 inverse-route arrivals and reject full ALife/extra transition bounds, including
-unregistered/overlapping triggers. See [implementation and acceptance](ap-playthrough-guards.md).
+unregistered/overlapping triggers. See [implementation and acceptance](progression/ap-playthrough-guards.md).
 Regression/generation/server/current-head CI evidence is on the PR. Native
 acceptance is **not run**, reserved for Owen. Existing saves/seed bindings are retained.
 
@@ -653,7 +653,7 @@ acceptance is **not run**, reserved for Owen. Existing saves/seed bindings are r
 The named pilot preset selects the additive `talk_sidorovich` goal (6). Closing
 Sidorovich's native dialogue in Cordon completes the goal while other map checks
 remain available. Existing goal IDs, legacy defaults and current seeds are
-unchanged. See [quick pilot](pilot-sidorovich.md) for trigger/release policy and
+unchanged. See [quick pilot](history/pilot-sidorovich.md) for trigger/release policy and
 acceptance. Automated evidence is recorded on the PR; native acceptance is
 **not run** and reserved for Owen. The current Brain Scorcher session is preserved.
 
@@ -679,7 +679,7 @@ verifier and current-head Windows/Linux evidence are recorded on the PR. An
 independent Windows image decoder reproduced all 4,096 generated icon pixels.
 
 Native acceptance is **not run**, reserved for Owen. No game launch or current
-Brain Scorcher reset is part of this increment. See the [acceptance checklist](shop-purchases.md).
+Brain Scorcher reset is part of this increment. See the [acceptance checklist](rewards/shop-purchases.md).
 
 ## Empty stash interaction and rainbow markers: 20 November 2026
 
@@ -751,7 +751,7 @@ to installed files, 1,442 private backup files were copied and SHA-256 verified;
 the current server recorded eight checks and eight rewards. Do not reset the
 session or replace its saves. Native verification of the fix is **not run**,
 reserved for Owen; no automatic game launch is permitted. See
-[zone access keys](zone-access-keys.md) for the remaining recovery limitations.
+[zone access keys](rewards/zone-access-keys.md) for the remaining recovery limitations.
 
 ## Source-check causes in PDA announcements: 19 November 2026
 
@@ -939,7 +939,7 @@ not merge PRs or publish a release; the later authorized merge pass is separate.
 ## PDA grammar and translation resources: 19 November 2026
 
 Implemented English grammar and translation-ready whole-sentence game resources;
-see [PDA notices](pda-reward-messages.md). A baseline reproducer confirmed the old
+see [PDA notices](interfaces/pda-reward-messages.md). A baseline reproducer confirmed the old
 `a 100 Rupees` and forced player-possessive templates. Regressions now cover plural,
 currency, acronym and arbitrary-name labels, game-selected translations, fallback,
 resource parity, opaque placeholders, foreign item-ID collisions and legacy/v2
@@ -963,7 +963,7 @@ panel change or protected multiplayer write occurred.
 
 At Owen's explicit instruction, PRs #2–#35 were reviewed, fixed where required,
 verified and merged individually in dependency order. PR #36 reconciles the
-checklist and this audit. The [merge record](merge-review-record.md) lists each
+checklist and this audit. The [merge record](history/merge-review-record.md) lists each
 reviewed head, merge commit, local counts and substantive fixes. Windows and
 Ubuntu CI passed before each merge; an additional REST audit confirmed successful
 check runs on all 34 recorded review heads. The final checklist uses the same gates.
@@ -1047,7 +1047,7 @@ evidence, not numeric JavaScript coverage or GAMMA engine acceptance.
 The web generation runtime and session storage use separate tooling directories.
 The local verifier log is `D:/GAMMAAPTools/web-generator-verification.log`.
 No game launch, save changes, deployment, server start or merge occurred.
-See the [workbench guide](generator-web-app.md) for setup and estimate limits.
+See the [workbench guide](generator/generator-web-app.md) for setup and estimate limits.
 
 ## Expanded candidate automation: 19 November 2026
 
@@ -1072,7 +1072,7 @@ All thirty increments now have implementation PRs in the
 [index](implementation-status.md). No expanded engine acceptance was run: Owen
 explicitly reserved that work for after each merge and requested no further
 automated game launches. Older observations below remain dated pilot evidence.
-The [v1 checklist](version-one-release.md) records the remaining acceptance gates.
+The [v1 checklist](verification/version-one-release.md) records the remaining acceptance gates.
 
 ## Acceptance update: 19 November 2026
 
@@ -1119,7 +1119,7 @@ independent of AP receipt state and is not counted as a received AP reward.
 ## Current environment and compatibility
 
 **19 November source follow-up:** see the
-[compatibility investigation](gamma-compatibility-investigation.md). The newer
+[compatibility investigation](verification/gamma-compatibility-investigation.md). The newer
 00:35 UTC log contains none of the four historical signatures. Read-only source
 inspection still finds three enabled consumers without enabled loose providers,
 two providers installed in disabled optional mods, and a reproducible LuaJIT syntax
@@ -2016,7 +2016,7 @@ Dev log identifies Modded Exes MT-TEST 2026.05.15. Source preceding that date la
 the Lua `CUIScriptWnd.OnMouse` virtual/export assumed by the original tracker;
 newer pinned-source exports did not prove support in that installed binary.
 The former test called the Lua method directly and bypassed native dispatch.
-See [PDA tracker](pda-tracker.md) for the primary source references and limits.
+See [PDA tracker](interfaces/pda-tracker.md) for the primary source references and limits.
 
 The tracker now uses the existing actor right-mouse key-press callback, before
 native UI routing, and only acts over a visible/enabled filter on the active,
@@ -2050,7 +2050,7 @@ route (Basic/Advanced/Expert, General recipes, Crafting workshop and applicable
 gear permissions); physical equip observations still count bought/looted devices
 early. These checks do not use the firearm condition percentage. The Utilities
 baseline changes from handheld flashlight to the player headlamp. See
-[equipment classes](equipment-classes.md) for exact triggers and compatibility.
+[equipment classes](progression/equipment-classes.md) for exact triggers and compatibility.
 
 Read-only effective-source inspection covered Wildkins DAO Svarog's devices,
 Artefacts Reinvention's crafting/Grizzly definitions, native device slots and
@@ -2145,7 +2145,7 @@ increment; unrelated server/generation suites and release sweeps were not run.
 All four packages and SHA256SUMS reproduced byte-for-byte. The MO2 archive contains
 the new owned modules and localized MCM resources. Current-head Windows/Linux CI
 is checked and recorded separately on the PR. Native engine acceptance is **not
-run**, reserved for Owen; see [Lost Signal acceptance](lost-signal.md). No game
+run**, reserved for Owen; see [Lost Signal acceptance](interfaces/lost-signal.md). No game
 launch, deployment, native save edit, server restart, private developer-panel
 modification or protected normal-game write occurred. The active session and
 its current Darkscape job remain unchanged until a reviewed update and explicit
@@ -2177,7 +2177,7 @@ This is the twelve-contract catalogue revision for fresh shop-enabled seeds.
 The client rejects an older nine-contract manifest before bridge publication;
 retain its matching earlier bundle to finish that seed. Shop-disabled legacy
 configuration identity and manifests remain compatible. No save schema or
-original contract ID changed. See [shop contracts](shop-purchases.md).
+original contract ID changed. See [shop contracts](rewards/shop-purchases.md).
 
 Native acceptance and full release sweeps are **not run**. No game launch,
 deployment, active-session/server change or protected normal-game write was
@@ -2275,7 +2275,7 @@ configuration digests and item/check manifests; no active session file changed.
 Read-only native source inspection confirmed the active Sakharov upgrade dialogue,
 fee/task and calibrated pickup actions, and X16's lethal good-device requirement
 before Miracle Machine shutdown. See [resources](resources.md) and
-[psi reward contracts](progression-stash-rewards.md). Calibration and disabling
+[psi reward contracts](rewards/progression-stash-rewards.md). Calibration and disabling
 the Miracle Machine remain separate native tasks. Automated browser inspection
 passed for the fresh category label, one-reward count, calibration help and the
 new progression item in the reward explorer.

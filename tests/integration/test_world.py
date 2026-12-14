@@ -85,8 +85,10 @@ def test_world_generation_rejects_invalid_options_instead_of_ignoring_them():
 def test_one_thousand_pilot_seeds_are_fully_filled_and_beatable():
     for seed in range(1000):
         multiworld = generate(seed)
-        locations = multiworld.get_locations(1)
+        locations = network_locations(multiworld)
         assert len(locations) == 33
+        event = multiworld.get_location("Complete Three-region Tour", 1)
+        assert event.address is None and event.item.code is None
         assert {location.item.name for location in locations} == {
             name for name, identity in ITEM_NAMES.items() if identity in ITEM_SECTIONS
         }

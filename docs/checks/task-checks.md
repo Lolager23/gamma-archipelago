@@ -101,7 +101,7 @@ northern destinations before both native psi emitters are disabled. AP placement
 and the PDA require a reachable supported target region, the ordinary PDA
 permission and Utilities permission when restricted (the RF receiver's native
 `D_CUSTOM` / `i_device` classification). Access to a northern region also follows
-the world's normal zone/quest rules. The [Lost Signal adapter](lost-signal.md)
+the world's normal zone/quest rules. The [Lost Signal adapter](../interfaces/lost-signal.md)
 narrows new jobs to AP-accessible native targets and offers explicit recovery for
 older locked jobs. Access still cannot guarantee a particular NPC offers the job
 or that a native spawn succeeds. The check remains

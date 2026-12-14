@@ -1,4 +1,4 @@
-# Native session error review — 25 November 2026
+# Native session error review â€” 25 November 2026
 
 The recent development game log spans repeated load/start cycles (50 adapter
 initializations). These counts describe that whole log, rather than one load.

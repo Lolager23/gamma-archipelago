@@ -22,18 +22,18 @@ on its stated evidence basis.
 
 ## Current balancing additions
 
-The [practical progression expansion](playability-expansion.md) tracks the newer
+The [practical progression expansion](progression/playability-expansion.md) tracks the newer
 combat/shop/rank rules, weather and story content, physical tool stashes, quantity
 controls and paced analysis. These are stacked source PRs after #69, with native
 acceptance and deployment separate from the historical merged status below.
 
-The follow-up [tool-use contract](tool-use-permissions.md) replaces AP orange
+The follow-up [tool-use contract](rewards/tool-use-permissions.md) replaces AP orange
 tool-stash rewards with permanent use permissions and one free kit in fresh
 seeds. It adds Drug-making/Gunsmithing options and requires Advanced Tools for
 the Class C check. Ordinary looting/crafting remains available; legacy seeds
 retain their published stash behaviour. Native acceptance remains with Owen.
 
-Workshop Repair/Crafting/Upgrades now join the [early gear allocation](early-equipment.md)
+Workshop Repair/Crafting/Upgrades now join the [early gear allocation](progression/early-equipment.md)
 for new generations. They retain separate native permissions, tools and recipes;
 this source work never changes the current session's placements.
 
@@ -56,7 +56,7 @@ Latest complete automation: **756 tests passed** (719 covered Python/Lua,
 modules measured 100% lines/branches; Lua executable-line gates passed, without
 a Lua branch or numeric JavaScript coverage claim. Windows/Linux push and PR
 checks passed on every reviewed implementation head. See the
-[verification record](verification-record.md), [merge audit](merge-review-record.md)
+[verification record](verification-record.md), [merge audit](history/merge-review-record.md)
 and [PR #35 checks](https://github.com/Lolager23/gamma-archipelago/pull/35/checks).
 
 Foundation PR #1 had already merged. PRs #2–#35 were subsequently reviewed,
@@ -390,7 +390,7 @@ current inventory receipts prove crash-safe recovery.
 - [ ] Verify game/client/server restart, offline checks, old-save rollback and
   failed reward/display handling in disposable development saves.
 - [x] Finish translation-ready templates and English article/plural/name polish.
-  See [PDA messages](pda-reward-messages.md); native visual acceptance is not run.
+  See [PDA messages](interfaces/pda-reward-messages.md); native visual acceptance is not run.
 
 Exit: a live two-player or mixed-game test proves both directions and names;
 reconnect/load do not spam or create rewards twice because a notice failed.
@@ -533,7 +533,7 @@ xrRazom co-op remains a separate investigation and installation.
 - [ ] Calibrate playtime ranges and useful reward/progression balance with real
   GAMMA runs. Browser/server acceptance does not close engine gates above.
 
-The app is **local-only**, as requested. See its [guide](generator-web-app.md)
+The app is **local-only**, as requested. See its [guide](generator/generator-web-app.md)
 and the latest [QA evidence](verification-record.md). No hosted deployment is planned.
 
 ## Structure and verification rules

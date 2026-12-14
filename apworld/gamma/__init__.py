@@ -303,6 +303,9 @@ class GammaWorld(World):
     def get_filler_item_name(self) -> str:
         from gamma_archipelago.filler_rewards import candidates
 
+        # AP item-link groups have no player configuration or generation stages.
+        if self.player in self.multiworld.groups:
+            return "Bandage"
         if not self.configuration.option("varied_filler"):
             return "Bandage"
         rows = candidates(self.configuration)

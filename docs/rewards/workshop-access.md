@@ -14,12 +14,12 @@ requirements. In particular, a recipe book does not bypass an AP recipe-group
 permission. Progressive Tools remains independent: when both systems are on,
 both the action/group permission and its relevant tool tier are required.
 
-Ordinary [inventory repair consumables](inventory-repair-permissions.md) are
+Ordinary [inventory repair consumables](../progression/inventory-repair-permissions.md) are
 exempt: their native dialog needs neither Workshop Access: Repair nor Basic Tools.
 The native item/condition/supply checks and consumption remain authoritative.
 
 For fresh content/playability activity pools, all three workshop permissions now
-use the [early equipment allocation](early-equipment.md). Local rewards arrive
+use the [early equipment allocation](../progression/early-equipment.md). Local rewards arrive
 through nearby, currently reachable low-grind checks before unrelated zone-key
 or rank chains. Non-local workshops use upstream early-item requests. Existing
 gifts/plando and sparse exploration fallback remain authoritative. This is an

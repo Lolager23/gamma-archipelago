@@ -26,7 +26,7 @@ boar, flesh and dog. Other starting regions retain a maximum of five, and each
 additional supported reachable region contributes at most two. This bounds
 generic logical availability without choosing particular rare species or rejecting
 an actual early discovery. Later artefact quotas also require recipes. See
-[regional story balance](regional-story-balance.md) for the current contract;
+[regional story balance](../progression/regional-story-balance.md) for the current contract;
 historical configuration and save compatibility below still apply.
 
 Merge-review correction: saved distinct observations must belong to an enabled,

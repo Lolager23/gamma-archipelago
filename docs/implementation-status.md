@@ -8,7 +8,7 @@ increments below retain their historical status and evidence.
 
 All thirty increments below have been reviewed, verified and merged individually,
 along with MCM #3, planning #4, diagnostic probes #2 and the local generator #35.
-The [merge audit](merge-review-record.md) records exact reviewed heads, merge
+The [merge audit](history/merge-review-record.md) records exact reviewed heads, merge
 commits, fixes and evidence. This final status reconciliation is PR #36.
 Merged implementation and engine acceptance are distinct; this is not a public release.
 
@@ -54,10 +54,10 @@ presets expose 257 network checks and 87 potential item IDs, with finite subsets
 selected by options. Local events never become extra network locations.
 
 The additional [generator web app PR #35](https://github.com/Lolager23/gamma-archipelago/pull/35)
-was reviewed and merged after #34. Its [guide](generator-web-app.md) covers local seed generation,
+was reviewed and merged after #34. Its [guide](generator/generator-web-app.md) covers local seed generation,
 catalogue displays and provisional playtime estimates.
 
-The [v1 checklist](version-one-release.md) owns release gates; the
-[acceptance matrix](multiworld-acceptance.md) owns playtests. Earlier planning and
+The [v1 checklist](verification/version-one-release.md) owns release gates; the
+[acceptance matrix](verification/multiworld-acceptance.md) owns playtests. Earlier planning and
 pilot documents remain as dated design/evidence; this index describes the
 implemented candidate, not acceptance of the finished game.

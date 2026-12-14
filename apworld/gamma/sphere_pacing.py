@@ -1,6 +1,6 @@
 """Bounded placement repair using existing access rules, never invented check gates."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
@@ -33,6 +33,23 @@ class Trace:
         # a later sphere may be necessary before another swap can separate it.
         waves = sorted(number for _, _, _, number, rows in self.collisions for _ in rows[1:])
         return self.score, tuple(-number for number in waves)
+
+
+@dataclass
+class RepairBudget:
+    remaining: int = 256
+
+    def trace(self, multiworld: MultiWorld, players: set[int]) -> Trace:
+        # Bound expensive rule evaluations, not just the outer repair iterations.
+        # This is deterministic across machines; exhaustion never exports bad pacing.
+        if self.remaining == 0:
+            raise OptionError(
+                "Cannot separate progressive tiers within the bounded repair budget. "
+                "Enable more gated checks, increase initial tiers, revise fixed placements, "
+                "or disable progressive_sphere_pacing."
+            )
+        self.remaining -= 1
+        return _trace(multiworld, players)
 
 
 def _worlds(multiworld: MultiWorld) -> list["GammaWorld"]:
@@ -149,35 +166,57 @@ def _candidates(
             or row.address is None
             or row.locked
             or _progressive(row, players)
-            or row.item.advancement
+            or (row.item.advancement and row.item.player not in players)
         ):
             continue
         if row.can_fill(trace.state, item, False) and source.can_fill(trace.state, row.item, False):
             candidates.append(row)
+    occupied = {
+        model: Counter(
+            wave
+            for row, wave in mapping.items()
+            if row is not source
+            and row.address is not None
+            and row.item
+            and (row.item.player, row.item.name) == (item.player, item.name)
+        )
+        for model, mapping in trace.waves.items()
+    }
     world.random.shuffle(candidates)
-    # Prefer delaying a copy, but a collision in the final sphere can only be
-    # repaired by moving one copy earlier. Trial tracing still rejects broken
-    # access, another tier collision or an early-recipe violation.
+    # An earlier slot may contain a zone key rather than filler. Unlocked GAMMA
+    # progression can be exchanged too; foreign progression remains untouched.
+    # Complete trial validation still decides whether access and recipes survive.
     candidates.sort(
         key=lambda row: (
-            trace.waves[model][row] < number,
+            # Try an unused sphere for this chain before spending a full trace
+            # on merely moving its collision. Both views still need validation.
+            sum(counts[trace.waves[view].get(row, 0)] for view, counts in occupied.items()),
             abs(trace.waves[model][row] - number),
+            trace.waves[model][row] < number,
+            row.item.advancement,
         )
     )
     return candidates[:256]
 
 
 def _improve(
-    world: "GammaWorld", worlds: list["GammaWorld"], trace: Trace, players: set[int]
+    world: "GammaWorld",
+    worlds: list["GammaWorld"],
+    trace: Trace,
+    players: set[int],
+    budget: RepairBudget | None = None,
 ) -> Trace | None:
+    budget = budget if budget is not None else RepairBudget()
     for model, _, _, number, rows in trace.collisions:
         movable = [row for row in rows if not row.locked]
         world.random.shuffle(movable)
         for source in movable:
             for destination in _candidates(world, trace, players, source, model, number):
+                if budget.remaining == 0:
+                    return None
                 swap_location_item(source, destination)
                 try:
-                    candidate = _trace(world.multiworld, players)
+                    candidate = budget.trace(world.multiworld, players)
                     usable = (
                         candidate.valid
                         and candidate.priority < trace.priority
@@ -208,11 +247,12 @@ def pace(multiworld: MultiWorld) -> None:
     players = _owners(multiworld, worlds)
     snapshot = {row: (row.item, row.locked) for row in multiworld.get_filled_locations()}
     complete = False
+    budget = RepairBudget()
     try:
         for attempt in range(4):
             if attempt:
                 _restore(snapshot)
-            trace = _trace(multiworld, players)
+            trace = budget.trace(multiworld, players)
             for _ in range(64 * len(worlds)):
                 if trace.valid and not trace.collisions and _recipes_on_time(worlds):
                     for row in snapshot:
@@ -220,7 +260,11 @@ def pace(multiworld: MultiWorld) -> None:
                             row.locked = True
                     complete = True
                     return
-                trace = _improve(worlds[0], worlds, trace, players) if trace.collisions else None
+                trace = (
+                    _improve(worlds[0], worlds, trace, players, budget)
+                    if trace.collisions
+                    else None
+                )
                 if trace is None:
                     break
         raise OptionError(

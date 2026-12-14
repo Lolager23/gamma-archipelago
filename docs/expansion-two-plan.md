@@ -116,7 +116,7 @@ Anomaly API evidence:
 
 ## Natural progression correction and remaining modelling
 
-The 23 November [reward variety and generator controls](reward-variety-and-controls.md)
+The 23 November [reward variety and generator controls](rewards/reward-variety-and-controls.md)
 increment plan tracks randomized stash contents, two dependable opening faction
 opportunities, useful reward variety and the generator control overhaul.
 
@@ -128,7 +128,7 @@ opportunities, useful reward variety and the generator control overhaul.
 - Implemented in source: replace the global all-zones activity guard with
   catalogue-backed regional/capability requirements, shared by AP and the PDA.
   Distinct quotas count supported sources; unresolved sources stay filler-only.
-  See [regional activity logic](regional-activity-logic.md). Native acceptance pending.
+  See [regional activity logic](progression/regional-activity-logic.md). Native acceptance pending.
 - Validate: cross-player keys, generated progression spheres, usable opening
   checks, rare/missable protections and Owen's native pacing experience. No strict
   tiers were requested. Existing seeds are not rewritten or reset.

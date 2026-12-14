@@ -4,12 +4,12 @@
 
 The 30-step candidate now implements expanded checks/rewards, options, permissions
 and alternate goals. Start with the [implementation index](implementation-status.md)
-and [preset matrix](configuration-and-balance.md). Owen performs engine acceptance
+and [preset matrix](progression/configuration-and-balance.md). Owen performs engine acceptance
 after each merge; do not launch/load the game automatically. Always use the
 isolated development MO2 launcher for actual playtests.
 
 For baseline script failures, use the dated
-[GAMMA compatibility investigation](gamma-compatibility-investigation.md) and
+[GAMMA compatibility investigation](verification/gamma-compatibility-investigation.md) and
 `tools/inspect_probe_sources.py`. Candidate presence and source compilation do not
 establish the engine's loaded winner or in-game compatibility.
 
@@ -86,6 +86,19 @@ remain a separate owner action and must not be marked passed.
 `dist/gamma-archipelago-mo2.zip` and `dist/SHA256SUMS`. Only owned code and data are
 packaged. The Lua and AP world catalogue copies are generated from
 `src/gamma_archipelago/catalog.json`; edit that source rather than either copy.
+
+The APWorld bundles an explicit manifest of the required owned shared Python modules
+under `worlds.gamma._shared`. Build-time import/resource rewriting keeps it
+independent of the companion installer, without global package aliases. The
+authoritative source runtime and companion still use `src/gamma_archipelago`.
+Only archive manifests contain AP container-format fields; source manifests omit
+them. Package regressions load the APWorld before installing the companion.
+
+On an explicitly published GitHub release, both full verification jobs must pass
+before the release job attaches `gamma.apworld` and its SHA-256 file. This creates
+the stable direct download required by the external world index. PRs and ordinary
+pushes never upload release assets, and existing assets are not overwritten.
+See [index verification](verification/index-verification.md) for its separate core/fuzz checks.
 
 The separately packaged `dist/gamma-archipelago-probes.zip` contains only the
 opt-in diagnostic add-on. See [callback probes](callback-probes.md) for deployment,

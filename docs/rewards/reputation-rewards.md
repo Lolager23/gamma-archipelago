@@ -1,4 +1,4 @@
-For corrected allied sharing and the current-run repair, see [shared goodwill](shared-goodwill.md) and [manual repair](goodwill-repair.md).
+For corrected allied sharing and the current-run repair, see [shared goodwill](shared-goodwill.md) and [manual repair](../interfaces/goodwill-repair.md).
 
 # Step 16: faction goodwill rewards
 
@@ -7,7 +7,7 @@ credit all eight supported factions. That document also defines the explicit,
 session-bound migration for an existing run. The faction-specific behavior below
 is retained for legacy seeds without that migration.
 
-Current extension: [settlement reputation access](settlement-reputation.md)
+Current extension: [settlement reputation access](../progression/settlement-reputation.md)
 guarantees five progression copies each for Military, Bandits and Mercenaries
 when their hostile settlement gates are enabled. Other faction bonuses retain
 the useful pool. Legacy seeds retain the native bonus and retry contract below.

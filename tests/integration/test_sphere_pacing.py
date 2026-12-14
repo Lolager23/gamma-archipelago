@@ -131,7 +131,7 @@ def test_equal_collision_counts_prefer_separating_the_earliest_sphere():
     assert pacing.Trace(trace.waves, [], True, trace.state).priority < after.priority
 
 
-def test_final_sphere_collision_can_use_earlier_non_progression_checks():
+def test_final_sphere_collision_can_use_earlier_unlocked_checks():
     multi = filled()
     world = multi.worlds[1]
     trace = pacing._trace(multi, {1})
@@ -143,8 +143,53 @@ def test_final_sphere_collision_can_use_earlier_non_progression_checks():
     final = pacing.Trace({"network": mapping}, [], trace.valid, trace.state)
     destinations = pacing._candidates(world, final, {1}, source, "network", 2)
     assert destinations
-    assert all(mapping[row] < 2 and not row.item.advancement for row in destinations)
+    assert all(mapping[row] < 2 for row in destinations)
+    assert any(row.item.advancement for row in destinations)
     assert all(not row.locked and not pacing._progressive(row, {1}) for row in destinations)
+
+
+def test_unused_chain_spheres_are_tried_before_moving_a_collision_to_a_nearer_sphere():
+    multi = filled()
+    world = multi.worlds[1]
+    trace = pacing._trace(multi, {1})
+    source = trace.collisions[0][4][0]
+    near, far = pacing._candidates(world, trace, {1}, source, "network", 1)[:2]
+    mapping = dict.fromkeys(multi.get_filled_locations(), 2)
+    mapping[source], mapping[far] = 1, 4
+    # The nearer sphere already contains another receipt of this chain. A farther
+    # unused sphere can separate it without first moving the collision around.
+    simulated = pacing.Trace(
+        {"network": mapping, "upstream": mapping}, [], trace.valid, trace.state
+    )
+    choices = pacing._candidates(world, simulated, {1}, source, "network", 1)
+    assert choices.index(far) < choices.index(near)
+
+
+@pytest.mark.parametrize("name", ["living_legend", "full_story", "full_labs"])
+@pytest.mark.parametrize("seed", [692, 753])
+def test_valid_presets_repair_within_the_original_trace_budget(name, seed, monkeypatch):
+    multi = filled(seed, name)
+    before = inventory(multi)
+    budget = pacing.RepairBudget()
+    assert budget.remaining == 256
+    monkeypatch.setattr(pacing, "RepairBudget", lambda: budget)
+    pacing.pace(multi)
+    pacing.validate(multi)
+    assert pacing._trace(multi, {1}).score == 0
+    assert 0 <= budget.remaining < 256
+    assert inventory(multi) == before
+
+
+def test_progression_swap_candidates_preserve_foreign_world_progression():
+    multi = setup_multiworld(
+        [GammaWorld, APQuestWorld], options=presets()["living_legend"], seed=83
+    )
+    distribute_items_restrictive(multi)
+    trace = pacing._trace(multi, {1})
+    source = trace.collisions[0][4][0]
+    candidates = pacing._candidates(multi.worlds[1], trace, {1}, source, "network", 1)
+    assert candidates
+    assert all(not row.item.advancement or row.item.player == 1 for row in candidates)
 
 
 def test_new_option_is_bound_and_missing_saved_option_keeps_legacy_wire_and_digest():
@@ -195,7 +240,7 @@ def test_repair_limit_is_bounded_even_if_a_trial_returns_stale_progress(monkeypa
     multi = filled()
     calls = []
 
-    def stale(world, worlds, trace, players):
+    def stale(world, worlds, trace, players, budget):
         calls.append(1)
         return trace
 
@@ -203,6 +248,35 @@ def test_repair_limit_is_bounded_even_if_a_trial_returns_stale_progress(monkeypa
     with pytest.raises(OptionError, match="Cannot separate"):
         pacing.pace(multi)
     assert len(calls) == 256
+
+
+def test_trial_budget_is_deterministic_and_restores_a_swap_when_exhausted():
+    multi = filled()
+    trace = pacing._trace(multi, {1})
+    before = {row: (row.item, row.locked) for row in multi.get_filled_locations()}
+    budget = pacing.RepairBudget(remaining=1)
+    assert budget.trace(multi, {1}).waves == trace.waves
+    assert budget.remaining == 0
+    with pytest.raises(OptionError, match="bounded repair budget"):
+        budget.trace(multi, {1})
+    assert pacing._improve(multi.worlds[1], [multi.worlds[1]], trace, {1}, budget) is None
+    assert all(
+        (row.item, row.locked) == value and row.item.location is row
+        for row, value in before.items()
+    )
+
+
+def test_pacing_restores_the_entire_snapshot_on_budget_exhaustion(monkeypatch):
+    multi = filled()
+    before = {row: (row.item, row.locked) for row in multi.get_filled_locations()}
+    budget = pacing.RepairBudget(remaining=0)
+    monkeypatch.setattr(pacing, "RepairBudget", lambda: budget)
+    with pytest.raises(OptionError, match="bounded repair budget"):
+        pacing.pace(multi)
+    assert all(
+        (row.item, row.locked) == value and row.item.location is row
+        for row, value in before.items()
+    )
 
 
 def test_item_link_owners_and_synthetic_group_worlds_use_real_player_scope():

@@ -20,7 +20,7 @@ or forecast class requirements. Ordinary equipment-use permissions still control
 what the player can equip. Ownership without wearing the suit and insufficient
 condition do not complete the check. Its independent AP placement/PDA forecast
 requires two reachable northern maps beyond Radar/Red Forest; see
-[regional story balance](regional-story-balance.md). An early actual completion
+[regional story balance](../progression/regional-story-balance.md). An early actual completion
 remains completed through save/load even while its forecast would be blocked.
 
 Firearms and knives must be the active, usable item, rather than merely present

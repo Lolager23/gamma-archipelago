@@ -17,6 +17,12 @@ belong outside the source tree. Test paths should mirror the code they exercise.
 Keep the optional diagnostic add-on in `probes/gamedata/scripts`, packaged separately
 from `mod`. Diagnostics must not send AP checks or automatically grant rewards.
 
+Use the [documentation index](README.md) for feature ownership and the
+[workspace layout](workspace-layout.md) for source, generated output and private
+tooling. Group new feature documents by subject and update the index and relative
+links. Keep task scripts and logs together outside Git rather than adding loose
+files to the tooling root.
+
 Use lower_snake_case for files, functions and variables, PascalCase for Python
 types and UPPER_SNAKE_CASE for constants. Keep Archipelago's required framework
 names where an extension point dictates them. Prefix game scripts `gamma_ap_`.

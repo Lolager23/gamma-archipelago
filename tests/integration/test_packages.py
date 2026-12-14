@@ -114,6 +114,8 @@ def test_packages_are_reproducible_and_load_from_apworld(tmp_path):
             "gamedata/configs/ui/textures_descr/ui_gamma_ap_stash.xml",
             "gamedata/textures/ui/gamma_ap_stash.dds",
             "ARCHIPELAGO-ICON-LICENSE.txt",
+            "LICENSE.txt",
+            "NOTICE.md",
             "gamedata/configs/text/eng/st_gamma_ap_shop.xml",
             "gamedata/configs/text/eng/st_gamma_ap_guards.xml",
             "gamedata/configs/text/eng/st_gamma_ap_stashes.xml",
@@ -125,7 +127,17 @@ def test_packages_are_reproducible_and_load_from_apworld(tmp_path):
     with ZipFile(outputs[2]) as archive:
         assert set(archive.namelist()) == {
             f"gamedata/scripts/gamma_ap_probe_{name}.script" for name in ("capture", "game")
-        } | {"gamedata/scripts/gamma_ap_paths.script"}
+        } | {"gamedata/scripts/gamma_ap_paths.script", "LICENSE.txt", "NOTICE.md"}
+    for output in outputs:
+        prefix = "gamma/" if output.suffix == ".apworld" else ""
+        with ZipFile(output) as archive:
+            assert archive.read(prefix + "LICENSE.txt") == (ROOT / "LICENSE.txt").read_bytes()
+            assert archive.read(prefix + "NOTICE.md") == (ROOT / "NOTICE.md").read_bytes()
+    with ZipFile(outputs[1]) as archive:
+        assert (
+            archive.read("ARCHIPELAGO-ICON-LICENSE.txt")
+            == (ROOT / "mod/ARCHIPELAGO-ICON-LICENSE.txt").read_bytes()
+        )
     runtime = Path(os.environ.get("AP_RUNTIME_ROOT", "D:/GAMMAAPTools/ap-runtime"))
     isolated = tmp_path / "runtime"
     shutil.copytree(
@@ -133,8 +145,6 @@ def test_packages_are_reproducible_and_load_from_apworld(tmp_path):
         isolated,
         ignore=shutil.ignore_patterns("gamma", "gamma_archipelago", "user", "cache", "__pycache__"),
     )
-    with ZipFile(outputs[3]) as archive:
-        archive.extractall(isolated)
     shutil.copy2(outputs[0], isolated / "worlds/gamma.apworld")
     code = """
 import sys
@@ -152,8 +162,9 @@ container.read()
 assert container.world_version == Utils.Version(1, 0, 0)
 assert len(GammaWorld.location_name_to_id) == 20386
 import worlds.gamma.client
-import gamma_archipelago
-assert str(gamma_archipelago.__file__).startswith(sys.argv[1]), gamma_archipelago.__file__
+assert 'gamma_archipelago' not in sys.modules, 'Archive must not depend on the companion install'
+from worlds.gamma._shared.configuration import build_configuration, defaults
+assert build_configuration(defaults()).goal == 'pilot_tour'
 """
     subprocess.run(
         [sys.executable, "-c", code, str(isolated)],
@@ -165,6 +176,9 @@ assert str(gamma_archipelago.__file__).startswith(sys.argv[1]), gamma_archipelag
         },
         timeout=30,
     )
+    # The standalone world must load before the separately distributed companion.
+    with ZipFile(outputs[3]) as archive:
+        archive.extractall(isolated)
     help_result = subprocess.run(
         [sys.executable, str(isolated / "GammaArchipelagoClient.py"), "--help"],
         cwd=isolated,

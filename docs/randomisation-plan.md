@@ -173,5 +173,5 @@ Implemented source adds independent `checks_detector_tiers` (Echo through Svarog
 and `checks_nvg_tiers` (generations 1–3), enabled in the expanded story presets.
 They observe equipped tiers with skipped lower-tier credit and use the existing
 Detector/Utilities permission gates in AP logic and the tracker. The device reward
-baseline is a headlamp. See [equipment classes](equipment-classes.md) for trigger,
+baseline is a headlamp. See [equipment classes](progression/equipment-classes.md) for trigger,
 compatibility and remaining native acceptance details; this is not deployed evidence.
