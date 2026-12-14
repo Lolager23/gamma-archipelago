@@ -52,19 +52,31 @@ the corresponding connection settings for one launch.
 
 ## Connect to a room without a password
 
-The interactive launcher requires a nonempty room password. Use it once with
-`--configure` to select and confirm the installation as above, then run the
-direct client. This PowerShell example reads the paths and slot from your files.
+The interactive launcher requires a password to connect. For a passwordless
+room, use it to select the installation, then connect with the direct client.
+Run the whole block below. The first time, confirm the two paths and type
+`ENABLE`. Cancelling setup stops the block before it can reuse an older selection.
 
 ```powershell
-python GammaArchipelagoConnect.py --settings connection.json --configure
-$game = Get-Content -Raw .\installation.json | ConvertFrom-Json
-$room = Get-Content -Raw .\connection.json | ConvertFrom-Json
-$address = "$($room.server):$($room.port)"
-python GammaArchipelagoClient.py --nogui --name $room.slot --connect $address --game-root $game.game_root --appdata-root $game.appdata_root
+& {
+    $ErrorActionPreference = "Stop"
+    $selectGame = $true
+    if ($selectGame) {
+        python GammaArchipelagoConnect.py --settings connection.json --configure
+        if ($LASTEXITCODE -ne 0) { throw "Game selection failed or was cancelled." }
+    }
+    $game = Get-Content -Raw .\installation.json | ConvertFrom-Json
+    $room = Get-Content -Raw .\connection.json | ConvertFrom-Json
+    if (-not $game.game_root -or -not $game.appdata_root) {
+        throw "Missing game paths. Select the installation again."
+    }
+    $address = "$($room.server):$($room.port)"
+    python GammaArchipelagoClient.py --nogui --name $room.slot --connect $address --game-root $game.game_root --appdata-root $game.appdata_root
+}
 ```
 
-On later launches skip the first line. Keep the companion open.
+To reconnect to the same installation, set `$selectGame = $false` in the block.
+Keep the companion open while playing.
 
 ## Play and resume
 

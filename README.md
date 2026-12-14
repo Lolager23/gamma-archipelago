@@ -78,9 +78,11 @@ example path with the downloaded server ZIP. This binds to your PC only.
 
 1. Install the matching [packaged companion and APWorld](docs/portable-client.md)
    in a separate Archipelago runtime. Keep the server ZIP and player YAML out of MO2.
-2. With GAMMA closed, run the connection launcher. Select your Anomaly or
-   portable MO2 folder and confirm the active appdata path. Connect with the
-   exact slot name from generation. Use `127.0.0.1` only for a server on your own PC.
+2. With GAMMA closed, follow the steps for a room
+   [with a password](docs/portable-client.md#connect-to-a-room-with-a-password)
+   or [without a password](docs/portable-client.md#connect-to-a-room-without-a-password).
+   Confirm the game and appdata paths and use the exact slot name from generation.
+   Use `127.0.0.1` only for a server on your own PC.
 3. Keep the companion open and launch through MO2. **Show Archipelago connection
    status** in MCM reports connectivity and checks waiting for confirmation.
    Use the PDA's **Chat & hints** page for messages or commands such as `!hint`.
