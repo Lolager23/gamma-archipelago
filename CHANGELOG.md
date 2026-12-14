@@ -1,5 +1,18 @@
 # Change log
 
+## 0.3.0b1 — experimental prerelease, 14 December 2026
+
+- Generate a standalone seed mod for one player. Install it alongside the game
+  add-on to play without a running server, companion or Python process.
+- Track standalone checks and deliveries in the save, look up local hints in
+  the PDA and reject mismatched seeds when resuming.
+- Keep Archipelago server play as the default, with multiworld YAML export.
+- Configure carry capacity reward counts, weight per reward and stash cash.
+  Review category counts and reward totals in the local generator.
+- Follow separate [setup instructions](README.md#choose-how-to-play) for each
+  mode. See the [v0.3.0-beta.1 upgrade guide](docs/releases/v0.3.0-beta.1.md)
+  before updating an existing campaign.
+
 ## 0.2.0b1 — experimental prerelease, 7 December 2026
 
 - Rework the local generator with expandable category settings, editable milestone

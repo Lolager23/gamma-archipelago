@@ -5,7 +5,8 @@ The [local generator](generator/generator-web-app.md) supports both modes.
 
 - [Standalone setup and save recovery](standalone.md) covers solo play with a seed mod.
 - [Archipelago hosting and joining](../README.md#archipelago) covers server play. Each GAMMA player needs the [packaged companion](portable-client.md).
-- The [v0.2.0-beta.1 release and upgrade guide](releases/v0.2.0-beta.1.md) applies to the server-only prerelease. Standalone support arrived later on `main`.
+- The [v0.3.0-beta.1 release and upgrade guide](releases/v0.3.0-beta.1.md) covers standalone and Archipelago server play.
+- The [v0.2.0-beta.1 release and upgrade guide](releases/v0.2.0-beta.1.md) applies to the server-only prerelease.
 
 Contributors should read the [architecture](architecture.md),
 [coding standard](coding-standard.md), [Git workflow](git-workflow.md) and
