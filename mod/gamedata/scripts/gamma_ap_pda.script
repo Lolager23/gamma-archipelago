@@ -290,7 +290,8 @@ function ap_tracker_window:refresh()
     self.buttons.send_chat:Enable(ready and not view.standalone)
     self.chat_input:Enable(ready and not view.standalone)
     if not ready then
-        self:render_text("summary",{view.enabled and label("unbound","Start a matching AP session") or label("disabled","Tracker disabled by this seed")})
+        local reason = view.enabled and label("unbound","Start a matching AP session") or label("disabled","Tracker disabled by this seed")
+        self:render_text("summary",{view.standalone and view.problem or reason})
         for _,name in ipairs({"details","selection","progress","notice","hints","hint_budget",
             "discovery_artefact","discovery_faction","discovery_mutant",
             "discovery_artefact_summary","discovery_faction_summary","discovery_mutant_summary"}) do self[name]:Clear(); self.drawn[name]=nil end

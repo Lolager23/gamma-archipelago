@@ -189,6 +189,18 @@ quests without consuming network slots. The game reads the real info portions;
 neither the tracker nor a received zone key grants quest completion. Sparse key
 planning queries the same access graph rather than maintaining a second route model.
 
+## Standalone saves
+
+An enabled standalone seed mod selects local play. The game checks both the
+game data and appdata roots before opening the file. A missing file selects
+the normal companion path. An unreadable or invalid seed blocks processing.
+The [standalone format](standalone.md) binds the resolved configuration, slot
+and placements to the save. The save owns check order, applied reward receipts,
+pending notices and local hints. On load the coordinator validates that history
+and restores the seed's enabled roster before the first actor update. Loading
+an older save restores the corresponding local backlog without server replay.
+The PDA shows a recovery message if the save requires a different seed.
+
 ## State and failure boundaries
 
 [Generation pacing](progression/generation-pacing.md) keeps a pure shared pool budget separate

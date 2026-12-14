@@ -43,8 +43,18 @@ function parse(text)
     return seed
 end
 
+local function safe_root(path)
+    local root = gamma_ap_paths.appdata_root(path,true)
+    return root and not root:lower():match("^d:/anomaly/") and not root:lower():match("^d:/gamma/")
+end
+
 function read(fs,open)
-    local path = fs:update_path("$game_data$", "").."configs\\gamma_ap_standalone.txt"
+    local game_root = fs:update_path("$game_data$", "")
+    if not safe_root(game_root) or not safe_root(fs:update_path("$app_data_root$","")) then
+        return nil,"Standalone seed refused in this installation"
+    end
+    local separator = game_root:match("[/\\]$") and "" or "\\"
+    local path = game_root..separator.."configs\\gamma_ap_standalone.txt"
     local file,reason,code = open(path,"rb")
     if not file then
         if code == 2 or not reason then return nil end
@@ -52,10 +62,6 @@ function read(fs,open)
     end
     local content = file:read(262145)
     if not file:close() then return nil,"Standalone seed read failed" end
-    local root = gamma_ap_paths.appdata_root(fs:update_path("$app_data_root$",""),true)
-    if not root or root:lower():match("^d:/anomaly/") or root:lower():match("^d:/gamma/") then
-        return nil,"Standalone seed refused in this installation"
-    end
     return parse(content)
 end
 
