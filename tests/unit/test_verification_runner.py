@@ -223,3 +223,8 @@ def test_boundary_only_and_release_only_edits_do_not_run_empty_covered_pass(harn
     )
     with pytest.raises(SystemExit, match="covered regression tests"):
         runner.verify(args)
+
+
+def test_generator_unit_tests_are_not_hidden_by_matching_integration_filename():
+    assert "tests/integration/test_web_generation.py" in selection.RELEASE_ONLY_TESTS
+    assert "tests/unit/test_web_generation.py" not in selection.RELEASE_ONLY_TESTS
