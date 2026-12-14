@@ -16,6 +16,11 @@ def shop_game(lua, **options):
     game, engine, config = configured_game(lua, checks_shop_purchases=1, **options)
     engine.files[CONFIG_PATH] = encode_configuration(KEY, config, expanded=True)
     poll(game, engine)
+    setup_trader(lua)
+    return game, engine
+
+
+def setup_trader(lua):
     lua.execute("""
         engine.money=25000; engine.debits=0; engine.partner_id=1; engine.story='esc_m_trader'
         engine.shown=true; engine.mode='trade'
@@ -40,7 +45,6 @@ def shop_game(lua, **options):
             if engine.raise_after then error('debit completed then callback failed') end
         end
     """)
-    return game, engine
 
 
 def buy(game, identity=OFFER, key=KEY, npc=1):

@@ -71,6 +71,7 @@ function copy_state(state)
     local result = new_state()
     result.refused_save = state.refused_save == true
     result.session_key = state.session_key
+    result.standalone = gamma_ap_standalone.copy(state.standalone)
     result.received_count = state.received_count
     for key, value in pairs(state.checks) do result.checks[key] = value end
     for key, value in pairs(state.applied_items) do result.applied_items[key] = value end

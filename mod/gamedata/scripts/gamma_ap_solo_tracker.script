@@ -1,0 +1,59 @@
+-- Local PDA presentation. Hints reveal one unchecked match per explicit request.
+local function item_name(item)
+    return gamma_ap_catalog.tracker_item_names[item]
+end
+
+function hint(seed,state,query)
+    local data = state.standalone
+    if not data or not state.loadout_initialized then return false,"Start the matching standalone game first" end
+    if type(query) ~= "string" or #query > 128 then return false,"Enter a shorter reward name" end
+    local term = query:lower():match("^%s*(.-)%s*$")
+    if term == "" then return true,"Showing saved standalone hints" end
+    local selected
+    for id,item in pairs(seed.rewards) do
+        if not state.checks[id] and not data.hints[id] and item_name(item):lower():find(term,1,true)
+            and (not selected or id < selected) then selected = id end
+    end
+    if not selected then return false,"No new unchecked reward matches that name" end
+    data.hints[selected] = true
+    return true,"Revealed one matching reward"
+end
+
+function reward(seed,id)
+    return {item=item_name(seed.rewards[id]),player="You"}
+end
+
+function present(seed,state,view)
+    view.standalone,view.connection_status = true,"Standalone (local save)"
+    view.hints = {lines={},budget="Free local hints. Enter part of a reward name. Chat is unavailable."}
+    view.scouted,view.scouting_status = {},"Local seed"
+    local data = state.standalone
+    if not data then return view end
+    if view.scouting_enabled then
+        for id in pairs(state.scout_requests) do
+            if seed.rewards[id] then view.scouted[id] = reward(seed,id) end
+        end
+        for _,row in ipairs(view.previews) do view.scouted[row.id] = reward(seed,row.id) end
+    end
+    local lines = view.hints.lines
+    for id in pairs(data.hints) do
+        local prefix = state.checks[id] and "[Found] " or ""
+        lines[#lines+1] = prefix..item_name(seed.rewards[id]).." - "..gamma_ap_tracker.check_name(id)
+    end
+    table.sort(lines)
+    if #lines == 0 then lines[1] = "No saved hints yet." end
+    return view
+end
+
+function notify(seed,state)
+    local data = state.standalone
+    if data.announced >= state.received_count or not gamma_ap_readiness.ready() then return true end
+    local index = data.announced+1
+    local id = data.order[index-#seed.start]
+    local source = id and gamma_ap_tracker.check_name(id) or "Starting reward"
+    local message = source.." - "..item_name(state.applied_items[index])
+    local ok = pcall(function() db.actor:give_game_news("Archipelago",message,"ui_inGame2_PDA",0,5000) end)
+    if not ok then return false,"Standalone PDA message unavailable" end
+    data.announced = index
+    return true
+end
